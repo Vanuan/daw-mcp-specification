@@ -96,13 +96,22 @@ Other devices prior art (`bitwig-mcp-rs`, `agent-bridge-for-bitwig`, `LogicCuteG
 
 | ID | Server | Upstream primitive(s) | Canonical equivalent | Status | Notes |
 |---|---|---|---|---|---|
-| PRJ-01 | `bitwig-agent` | `project.save`, `project.saveAs`, `project.open`, `project.analyze`, `project.analyzeTree` | project tools | exact/partial | Timeline exports `export.audio`/`export.midi` are categorized under arrangement (ARR-05). |
+| PRJ-01 | `bitwig-agent` | `project.save`, `project.saveAs`, `project.open`, `project.analyze`, `project.analyzeTree` | project tools | exact/partial | Timeline exports `export.audio`/`export.midi` are categorized under arrangement (ARR-05). `status` exposes `projectFile`/`projectBinding` from version-gated private host reflection (`document.filePath`, `app.projectsRoot`), not prefs scanning. |
 | PRJ-02 | `LogicCuteGuy/bitwig-mcp` | `bitwig_projects`, `bitwig_read_project`, `bitwig_collect` | project tools | partial | Reads `.dawproject`/`.bwproject` offline; `bitwig_render` is arrangement (ARR-13), `bitwig_files` is media (MAT-01). |
 | PRJ-03 | `bitwig-mcp-rs` | `save_project` | `project_save` | partial | Project save only; capture/export not duplicated here. |
 | PRJ-04 | `openwig` | DAWproject export/import, save/open/clear/delete | project tools | reflection | Deep Patchbay methods via dispatcher; Windows/GPL/alpha. |
 | PRJ-05 | `beat-twin` | `project_save`, `project_save_as` | project tools | partial | Basic project persistence. |
 | PRJ-06 | `MixBridge` | `daw_project` | `project_read` | partial | Context/project inspection; measurement-first. |
 | PRJ-07 | `bitwig-api-mcp` | `bitwig_build_production`, `bitwig_export_note_window` | project tools (partial) | unverified | Partial/offline; `bitwig_export_note_window` is note-window export, not audio render. |
+
+## Project/file path handling prior art
+
+| ID | Server | Upstream primitive(s) | Canonical equivalent | Status | Notes / limitations |
+|---|---|---|---|---|---|
+| PATH-01 | `bitwig-agent` | `status` (`projectFile`, `projectBinding`), native `document.filePath` / `app.projectsRoot` | project path binding (`get_project`) | reflection | Live project path comes from private host-JAR reflection gated by exact JAR SHA-256/version name tables; untitled or unsupported hosts report `untitled`/`unknown`. Not portable to the public Controller API. |
+| PATH-02 | `bitwig-agent` | explicit `path`/`file` arguments on `project.open`, `project.saveAs`, `clips.import`, `devices.sampler.load`, `audio.analyze`, `export.*`, `render.*` | file input/output path contract (`list_audio_files` / import / render) | exact/partial | Absolute normalized paths only; `~` is not expanded; extension validates readable regular files; `saveAs` confined to `app.projectsRoot()` unless `allowAnyPath: true`; no project/recordings/samples enumeration, no `fileId` handles. |
+| PATH-03 | `bitwig-agent` | `arranger.list`, `clips.import` | `get_arrangement` audio source / offset | partial | `arranger.list` returns clip geometry/name/loop/play fields but no audio source path or source offset; `clips.import` is an import→copy→delete path flow; no `.bwproject` audio-reference scanner. |
+| PATH-04 | `bitwig-agent` | `presets.search` | media/preset library roots | partial | Offline preset library scan uses OS-default user-library and installed-packages roots with `BITWIG_PRESET_ROOTS` override; scoped to `.bwpreset`, not project audio. |
 
 ## `bitwig-mcp-ext-escape/v0` — reflection/escape prior art
 

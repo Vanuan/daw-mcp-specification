@@ -208,7 +208,7 @@ Project save/open/read and DAWproject interchange.
 
 Canonical tools: `project_save`, `project_save_as`, `project_open`, `project_read`, `project_collect`, `dawproject_export`, `dawproject_import`.
 
-Support: `bitwig-mcp-rs` (`save_project`); `bitwig-agent` (`project.save`, `project.saveAs`, `project.open`, `project.analyze`, `project.analyzeTree`); `LogicCuteGuy/bitwig-mcp` (`bitwig_projects`, `bitwig_read_project`, `bitwig_collect`); `openwig` (DAWproject export/import, save/open/clear/delete); `beat-twin` (`project_save`, `project_save_as`); `MixBridge` (`daw_project`); `bitwig-api-mcp` (`bitwig_build_production`, `bitwig_export_note_window` — partial). Timeline `export_audio`/`export_midi` are owned by `bitwig-mcp-ext-arrangement/v0`; `bitwig_render`/`bitwig_files` are owned by arrangement/matching.
+Support: `bitwig-mcp-rs` (`save_project`); `bitwig-agent` (`project.save`, `project.saveAs`, `project.open`, `project.analyze`, `project.analyzeTree`); `LogicCuteGuy/bitwig-mcp` (`bitwig_projects`, `bitwig_read_project`, `bitwig_collect`); `openwig` (DAWproject export/import, save/open/clear/delete); `beat-twin` (`project_save`, `project_save_as`); `MixBridge` (`daw_project`); `bitwig-api-mcp` (`bitwig_build_production`, `bitwig_export_note_window` — partial). Timeline `export_audio`/`export_midi` are owned by `bitwig-mcp-ext-arrangement/v0`; `bitwig_render`/`bitwig_files` are owned by arrangement/matching. `bitwig-agent` additionally exposes the live project file via version-gated private host reflection (`document.filePath`/`app.projectsRoot` → `projectFile`/`projectBinding`); no surveyed project reads Arrangement audio-source paths through the public Controller API.
 
 ### `bitwig-mcp-ext-discovery/v0`
 
