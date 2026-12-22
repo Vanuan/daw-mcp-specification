@@ -1,6 +1,6 @@
 # Conformance fixtures
 
-Fixtures for `bitwig-mcp-core/v0` use the format defined in [`../bitwig-mcp-core/v0.md`](../bitwig-mcp-core/v0.md#7-conformance-fixtures).
+Fixtures for `bitwig-mcp-core/v0`, the optional [`bitwig-drum-mcp-profile/v0`](../profiles/drum-machine.md), and extensions use the format defined in [`../bitwig-mcp-core/v0.md`](../bitwig-mcp-core/v0.md#7-conformance-fixtures) and the conformance suite in [`../conformance/README.md`](../conformance/README.md).
 
 ## Storage
 

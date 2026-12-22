@@ -1,60 +1,99 @@
-# Bitwig MCP shared specification (draft)
+# DAW MCP Specification
 
-**Profile:** `bitwig-mcp-core/v0`  
-**Status:** Draft, in-repo contract (follows ADR-0003; not yet an external standard)  
-**Date:** 2026-12-22  
-**Reference implementation:** DrumsMCP (`mcp-server/server.py` + `extension/`)
+**Independent specification and conformance benchmark for MCP servers that control Bitwig Studio.**
 
-This directory is the shared specification base for Bitwig MCP servers. It separates the small, transport-neutral **core profile** from workflow-specific **extensions**, and tracks where the surveyed implementations provide (or semantically approximate) each tool.
+**Profile version:** `bitwig-mcp-core/v0`  
+**Status:** Draft for implementation and review  
+**Date:** 2026-12-22
+
+This repository is an independent project. It is not owned by, or derived from the requirements of, any single MCP server. Servers SHOULD look at this specification, implement a clearly advertised subset, and run the conformance suite. DrumsMCP is one implementation and the reference for the optional Drum Machine profile, not the definition of the core.
+
+The specification is transport-neutral: HTTP, TCP, OSC, controller scripts, embedded servers, and stdio wrappers are backend details. What is standardized is the **observable MCP contract** — tool semantics, target resolution, verification, safety, errors, and capability declaration.
+
+## Why
+
+The Bitwig MCP ecosystem has diverged into different workflow orientations (full DAW control, Grid authoring, read-back verification, deep project access, Clip Launcher, measurement, drum machine/DSP). A single monolithic server would bloat tool lists and force conflicting write-safety philosophies to compromise.
+
+This project codifies the useful convergence:
+
+- a **small, generic core** that most Bitwig MCP servers can implement;
+- optional **profiles** for specialized domains (for example Drum Machine semantics);
+- optional **extensions** for workflow-specific tools;
+- a **conformance suite and benchmark** that evaluates each server's advertised tools instead of assuming compatibility.
 
 ## Documents
 
 | Document | Purpose |
 |---|---|
-| [`bitwig-mcp-core/v0.md`](bitwig-mcp-core/v0.md) | Core profile: 12 canonical tools, capability vocabulary, error taxonomy, safety/verification rules, fixture format, and conformance definition |
-| [`extensions.md`](extensions.md) | Extension MCP tool catalog: DSP, async jobs, Grid, modulators, arrangement, devices, measurement, MIDI hardware, project files, discovery, escape hatches |
-| [`support-matrix.md`](support-matrix.md) | Where the core tools and extension areas are supported across the surveyed Bitwig MCP servers |
+| [`bitwig-mcp-core/v0.md`](bitwig-mcp-core/v0.md) | Normative core profile: generic Bitwig MCP tools, capabilities, error taxonomy, result/verification model, safety rules, fixtures |
+| [`profiles/drum-machine.md`](profiles/drum-machine.md) | Optional Drum Machine profile: kit resolution, step-grid grammar, `.bwmcp` import, clip snapshots, arrangement print |
+| [`extensions.md`](extensions.md) | Optional workflow extensions: DSP, async jobs, arrangement, Grid, modulators, devices, mixing, measurement, MIDI, project files, discovery, escape hatches |
+| [`conformance/README.md`](conformance/README.md) | Conformance suite: certification levels, fixture execution, test matrix, how a server claims conformance |
+| [`bench/README.md`](bench/README.md) | Benchmark/evaluation methodology and scoreboard for surveyed servers |
+| [`bench/support-matrix.md`](bench/support-matrix.md) | Detailed per-capability and per-tool support matrix across the surveyed ecosystem |
 | [`fixtures/README.md`](fixtures/README.md) | Conformance fixture format and replay rules |
 
-The per-project reviews that feed the support matrix live in the companion awesome list repository: `https://github.com/Vanuan/awesome-bitwig-mcp/tree/main/reviews`.
+## Specification layers
 
-## The model in one page
+```
+┌──────────────────────────────────────────────────────────┐
+│ bitwig-mcp-core/v0  (generic, small, required base)      │
+│ capabilities · status · session · transport · tracks     │
+│ scenes · clip-slots · clip-notes · devices               │
+└──────────────────┬───────────────────────────────────────┘
+                   │ optional profiles
+       ┌───────────▼────────────┐
+       │ bitwig-drum-mcp-profile│   kit/pads, step grid, .bwmcp,
+       │         /v0            │   snapshots, arrangement print
+       └────────────────────────┘
+                   │ optional extensions
+       ┌───────────▼────────────────────────────────────────┐
+       │ bitwig-mcp-ext-*  (DSP, async, arrangement, Grid,  │
+       │ modulators, devices, mixing, measurement, MIDI,    │
+       │ project files, discovery, escape hatches, UI)      │
+       └────────────────────────────────────────────────────┘
+```
 
-Bitwig is already an externally controlled engine: MIDI controllers, control-surface scripts, OSC, and project files are all control surfaces. MCP is a higher-semantic-layer controller protocol. Servers translate MCP intent into Bitwig's observable state machine; clients do not need to know MIDI mappings, device internals, or transport details.
+### Layer rules
 
-The specification therefore defines:
+- **Core is generic.** It must not require drum-machine-specific concepts such as kit pad names or step-grid ASCII.
+- **Profiles are domain contracts.** A profile narrows and extends core semantics for a workflow domain. Servers implement profiles optionally and advertise them.
+- **Extensions are workflow capabilities.** They are independent of core and of each other; clients discover them through `tools/list` and capability metadata.
+- **Capabilities are the conformance unit.** A server advertises a subset. It MUST NOT claim a capability whose fixtures fail.
+- **No silent fallback.** If a capability or backend is unavailable, return a structured error; never serve a different backend's semantics silently.
+- **Observable behavior is the target.** Conformance is defined by state, outputs, safety side effects, and audio where applicable — not internal implementation.
 
-1. **Tool semantics** — what an operation does, what it requires, and what it returns.
-2. **State and target contract** — how tracks, pads, clips, and devices are resolved; what must be checked first; which side effects are visible.
-3. **Verification contract** — acknowledged vs read-back-verified vs unknown; snapshot/precondition semantics.
-4. **Capability declaration** — servers advertise partial conformance and reject unsupported capabilities explicitly.
-5. **Conformance fixtures** — replayable input/output pairs and state checks against a live Bitwig session or a mock.
+## Normative language
 
-### Rules
+- **MUST / MUST NOT** — required for a conformance claim at the stated level.
+- **SHOULD / SHOULD NOT** — expected; deviations should be documented.
+- **MAY** — optional.
+- **Reference implementation** — an implementation used to generate/validate fixtures; not privileged in the standard itself.
 
-- **Transport neutrality.** Do not bake HTTP `:8182`, TCP `:8417`, `:61172`, `:7779`, OSC, embedded HTTP, or controller-script details into the specification. Those are backend details.
-- **Small core, rich extensions.** Keep the core tool count small (~12). Workflow-specific features belong to extensions and are discovered through `tools/list`.
-- **Observable behavior is the contract.** The reference target is Bitwig's observable external behavior (state + audio + safety side effects), not its internal object model.
-- **Coexistence is supported, not isolation.** Bitwig allows multiple controllers, but they share selection, cursor, UI focus, undo history, and transport state. Tools must declare target resolution and side effects; claiming zero MIDI ports does not by itself make two controllers side-effect-free.
-- **No silent backend fallback.** If a requested capability is unsupported or the backend is unavailable, return a structured error instead of silently serving a different backend's semantics.
-- **Additive evolution.** Tool names and required input fields are stable within `v0`. New optional fields are additive; breaking changes bump the profile version.
+## Conformance in one page
 
-## Conformance levels
+Conformance is capability-scoped and evaluated by the suite in [`conformance/`](conformance/README.md):
 
-Conformance is **capability-scoped**, not all-or-nothing:
+1. **Declared** — the server exposes machine-readable capabilities and tool schemas.
+2. **Core conformant** — passes core fixtures for every advertised core capability.
+3. **Profile conformant** — passes the core requirements plus the fixtures for an advertised profile (for example `bitwig-drum-mcp-profile/v0`).
+4. **Extension conformant** — passes fixtures for every advertised extension.
 
-| Level | Claim | Requirement |
-|---|---|---|
-| `core/read` | Read-only core subset | Advertise capabilities for read tools; pass fixtures for `health`, `tracks`, `clip-slots`, `drum-grid`, `kit-inspect`, `snapshots` as applicable |
-| `core/safe-write` | Core writes with safety contract | All read requirements plus preconditions, snapshot/confirmation behavior, and fixture coverage for write capabilities |
-| `core/full` | Complete v0 core universe | All 12 canonical core tools implemented or explicitly advertised as unsupported with structured errors |
-| `extension/<area>` | Optional extension area | Advertise the extension area and pass fixtures for the canonical tools it exposes |
+A server does not need to implement every tool to participate. It must be honest about what it advertises and must treat unsupported capabilities as structured errors.
 
-A server claiming `bitwig-mcp-core/v0` conformance **must** advertise its capability set (for example in a `capabilities()` method or a `bitwig://capabilities` resource) and **must not** advertise a capability whose fixtures fail. The reference implementation is DrumsMCP; the Rust router after Phase 1 is the reference adapter.
+The benchmark in [`bench/`](bench/README.md) evaluates the surveyed servers against this suite. It records semantic support where exact tool names differ, and clearly distinguishes **documented support**, **fixture-verified support**, and **unverified/missing support**.
 
-## Status and versioning
+## Product independence and governance
 
-- `v0` is a draft published in-repo for the migration and for external comparison. It is not a claimed ecosystem standard.
-- Elevation to a separate project follows ADR-0003's mid-term criterion: at least two external servers with semantic equivalents for at least eight core tools.
-- A breaking change to a tool name, required input, or safety contract increments the profile version (`v1`, ...). Additive fields and new extension areas do not.
-- The support matrix is a documentation-level snapshot from the 2026-12-22 review pass, not live verification of every server.
+- This repository is not governed by the DrumsMCP project or any single vendor. Changes are versioned here.
+- Tool names and required fields are stable within a profile version. Additive optional fields and new extensions do not require a version bump; breaking changes do.
+- The conformance suite and benchmark are the source of truth for claims. A server's own documentation is evidence for the benchmark, not a substitute for fixture execution.
+- External implementation review and adoption are tracked in the benchmark; a profile remains in-repo until independently adopted, per the migration strategy that seeded it.
+
+## Quick start for server authors
+
+1. Read [`bitwig-mcp-core/v0.md`](bitwig-mcp-core/v0.md).
+2. Expose a `capabilities` tool (or equivalent machine-readable capability metadata) and implement a core subset.
+3. Add the reference fixtures under `fixtures/tools/` and run the suite.
+4. If you implement Drum Machine semantics, implement [`profiles/drum-machine.md`](profiles/drum-machine.md).
+5. Submit or link your conformance result in the benchmark.

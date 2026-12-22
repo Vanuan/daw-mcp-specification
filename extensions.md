@@ -4,7 +4,7 @@
 **Status:** Draft  
 **Date:** 2026-12-22
 
-Extensions are first-class workflow capabilities outside the small core. Each extension profile is optional and independently advertised. Canonical tool names below are **normalization targets** for this catalog; existing servers may keep their own names and provide a documented semantic mapping.
+Extensions are first-class workflow capabilities outside the small generic core. They are independent of the core and of the optional profiles (such as [`profiles/drum-machine.md`](profiles/drum-machine.md)). Each extension profile is optional and independently advertised. Canonical tool names below are **normalization targets** for this catalog; existing servers may keep their own names and provide a documented semantic mapping.
 
 An extension profile is identified as `bitwig-mcp-ext-<area>/v0`. A server may implement any subset of its tools; it must not advertise the extension unless the tools it exposes pass the matching fixtures.
 
@@ -220,4 +220,4 @@ Support: `agent-bridge-for-bitwig`, `bitwig-control-deck` (read-back verificatio
 2. Do not put extension tools in the core namespace or require the core to implement them.
 3. Extension tools must not weaken core safety invariants (no implicit overwrite, no silent fallback, explicit unknown state).
 4. Advertise only extension tools that are actually implemented; return a structured `unsupported_capability`/`unsupported_action` error otherwise.
-5. Record extension support in [`support-matrix.md`](support-matrix.md) when adding a server or tool.
+5. Record extension support in [`bench/support-matrix.md`](bench/support-matrix.md) when adding a server or tool.
