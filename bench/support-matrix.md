@@ -21,7 +21,7 @@ Core capabilities: `capabilities` (meta), `health`, `session`, `transport`, `tra
 
 | Project | capabilities | health | session | transport | tracks | scenes | clip-slots | clip-notes | devices |
 |---|---|---|---|---|---|---|---|---|---|
-| **DrumsMCP** (profile reference) | ○ | ◐ | ● | ● | ◐ | ◐ | ◐ | ◐ | ◐ |
+| **DrumsMCP** (profile reference) | ● | ● | ● | ● | ● | ◐ | ● | ◐ | ◐ |
 | `bitwig-mcp-rs` | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ |
 | `bitwig-agent` | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ |
 | `agent-bridge-for-bitwig` | ○ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ |
@@ -45,7 +45,7 @@ Core capabilities: `capabilities` (meta), `health`, `session`, `transport`, `tra
 **Reading notes:**
 
 - `capabilities` is a required meta-tool for conformance. Most surveyed servers do not yet expose a dedicated `capabilities` tool; entries marked `◐`/`?` indicate documented status/help/profile mechanisms that can be adapted or added.
-- `DrumsMCP` is the reference for the Drum Machine profile, but its current core surface is drum-oriented: generic `list_tracks`, `list_scenes`, `launch_clip`, `launch_scene`, `read_clip`, `write_clip`, `list_devices`, `set_device_param` are semantic approximations of its existing session/drum tools. The core adapter is a conformance task for the reference implementation too.
+- `DrumsMCP` is the reference for the Drum Machine profile and now exposes canonical `capabilities`, `server_status`, `get_session`, `list_tracks`, `list_scenes`, and `launch_clip`. `scenes` is partial (list only; `launch_scene` unsupported), and `clip-notes`/generic `devices` remain semantic approximations through drum-specific tools or unsupported until the bridge has a generic contract. See `bench/results/drumsmcp.1.0.0.json`.
 - `●` does not mean byte/exact schema match; only the reference profile (Drum Machine) has `●` entries.
 - Bounded/bank windows (for example 8-track/8-scene views) are semantic support only if the server documents the limit; conformance fixtures must declare the expected window.
 
@@ -98,11 +98,14 @@ Core capabilities: `capabilities` (meta), `health`, `session`, `transport`, `tra
 
 ## 4. Extension support summary
 
+Tool-level prior art for the matching workflow is categorized by canonical extension ownership and deduplicated in [`prior-art.md`](prior-art.md).
+
 | Extension profile | Projects with documented support / equivalents |
 |---|---|
 | `bitwig-mcp-ext-dsp/v0` | DrumsMCP; `bitwig-claude-connector`; `LogicCuteGuy/bitwig-mcp`; `MixBridge`; `bitwig-mcp-rs`; `bitwig-api-mcp`; `maestro-bridge` (audio-probe script only) |
 | `bitwig-mcp-ext-async/v0` | DrumsMCP; `bitwig-agent`; `bitwig-api-mcp`; `beat-twin` (orchestration/gateway plans) |
 | `bitwig-mcp-ext-audio-warp/v0` | DrumsMCP; `LogicCuteGuy/bitwig-mcp`; `openwig`; `bitwig-agent`; `bitwig-claude-connector` |
+| `bitwig-mcp-ext-matching/v0` | Specification draft (`list_audio_files`, `get_arrangement`, `bounce_clip_to_wav`, `set_audio_clip_offset`); no surveyed server documents these exact tools yet. Adjacent arrangement/export/render support in `bitwig-agent`, `bitwig-mcp-rs`, `bitwig-claude-connector`, `LogicCuteGuy/bitwig-mcp`, `openwig`, `MixBridge`. DrumsMCP is the target reference implementation. |
 | `bitwig-mcp-ext-arrangement/v0` | `bitwig-agent`; `bitwig-mcp-rs`; `bitwig-claude-connector`; `openwig`; `LogicCuteGuy/bitwig-mcp`; `bitwig-api-mcp`; `beat-twin`; `March7-code/Bitwig-mcp`; `sebbekarlsson/bitwig-claude`; DrumsMCP (profile `print_slot_to_arrangement` only). `daw-mcp` explicitly out of scope. |
 | `bitwig-mcp-ext-grid/v0` | `bitwig-agent`; `openwig`; `LogicCuteGuy/bitwig-mcp`; `bitwig-claude-connector` |
 | `bitwig-mcp-ext-modulators/v0` | `bitwig-agent`; `openwig`; `maestro-bridge` (partial); `bitwig-api-mcp` (partial). `bitwig-claude-connector` documents inability to read/add/route modulators. |

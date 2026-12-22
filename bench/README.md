@@ -10,7 +10,7 @@ Two distinct kinds of evidence are tracked:
 - **Documented support** — based on the project's README/docs/source review in `awesome-bitwig-mcp/reviews/` (2026-12-22). Semantic equivalents are marked `◐` even when tool names/schemas differ.
 - **Fixture-verified support** — a conformance result record produced by the suite in [`../conformance/README.md`](../conformance/README.md). This is the only evidence that counts for a formal conformance claim.
 
-No server is fixture-verified as of the review date; the scoreboard below is documentation-level and is a map of where each server can start conforming.
+As of 2026-12-22, DrumsMCP has a local fixture-suite record covering 16 fixtures (all pass, recorded at level `declared`): [`results/drumsmcp.1.0.0.json`](results/drumsmcp.1.0.0.json). The other entries below are documentation-level readiness observations, not fixture-verified conformance claims.
 
 ## 1. Scoring model
 
@@ -36,7 +36,7 @@ Extension areas are tracked in [`../extensions.md`](../extensions.md) and summar
 
 | Project | Core capabilities (of 8) | Drum profile (of 7) | Fixture-verified | Notes |
 |---|---:|---:|---|---|
-| **DrumsMCP** (profile reference) | 8 | 7 | No | Reference for Drum Machine profile; generic core names/capabilities tool still need an adapter |
+| **DrumsMCP** (profile reference) | 8 | 7 | Partial: 16/16 profile fixtures, core eval 11/11 | Reference for Drum Machine profile; all 12 canonical core tools exposed and 8/8 core capabilities advertised via bridge 1.2.0; non-drum MIDI live proof still pending |
 | `bitwig-agent` | 8 | 6 | No | Broadest documented coverage; Grid/modulators/arrangement; no clip snapshots |
 | `bitwig-api-mcp` | 8 | 5 | No | 192 tools; drum-pad bank, mix/note surface; snapshot semantics are session-level, not clip snapshots |
 | `bitwig-claude-connector` | 8 | 6 | No | Very broad workflow/measurement surface; snapshot-like tools have different scope |
@@ -61,7 +61,7 @@ Extension areas are tracked in [`../extensions.md`](../extensions.md) and summar
 
 ## 3. Tool-level matrix
 
-The detailed capability matrix and per-tool documented equivalents are in [`support-matrix.md`](support-matrix.md).
+The detailed capability matrix and per-tool documented equivalents are in [`support-matrix.md`](support-matrix.md). Matching-workflow prior art is categorized by specification extension and deduplicated in [`prior-art.md`](prior-art.md).
 
 ## 4. How to submit a result
 
@@ -72,9 +72,31 @@ The detailed capability matrix and per-tool documented equivalents are in [`supp
 
 A submission must include the server version, Bitwig/API version, declared capabilities, adapter mapping (if any), and per-fixture outcomes. Unsupported capabilities should be listed as unsupported, not silently omitted.
 
-## 5. Current gaps and priorities
+## 5. Executable core evaluation suite
 
-- **Capability declaration is rare.** `capabilities` is a core meta-tool; most surveyed servers do not yet expose it.
+[`eval/run_eval.py`](eval/run_eval.py) is a self-contained stdio evaluator for the generic
+`bitwig-mcp-core/v0` contract. It checks discovery/schema health, capability declaration and
+tool mapping, canonical envelopes, session/track/scene shapes, negative clip/target validation,
+transport validation, and an optional safe `setPosition` round-trip. It also records tool
+inventory, core capability coverage, and per-tool latency. See [`eval/README.md`](eval/README.md)
+for the check list and usage.
+
+Reference results (2026-12-22, Bitwig Studio 5.2 / API 19, `--include-writes`):
+
+| Server | Tools | Core capabilities | Checks | Levels | Record |
+|---|---:|---:|---|---|---|
+| `bitwig-core-mcp` 1.0.0 (`e808bec`) | 13 | 8/8 | 11 pass, 0 fail | `declared`, `core/full` | [`results/bitwig-core-mcp.1.0.0.json`](results/bitwig-core-mcp.1.0.0.json) |
+| `drum-mcp` (`drumsmcp`) 1.0.0 (`e3d8206`) | 29 | 8/8 | 11 pass, 0 fail | `declared`, `core/full` | [`results/drumsmcp.1.0.0.core-eval.json`](results/drumsmcp.1.0.0.core-eval.json) |
+
+Both expose all 12 canonical core tools and advertise all eight core capabilities, including
+`launch_scene`, `read_clip`, `write_clip`, `list_devices`, and `set_device_param` (bridge 1.2.0).
+`get_session` and transport validation errors use formatted-text wire output, which v0 permits.
+The existing [`results/drumsmcp.1.0.0.json`](results/drumsmcp.1.0.0.json) remains the separate
+16-fixture Drum Machine profile run.
+
+## 6. Current gaps and priorities
+
+- **Capability declaration is rare.** `capabilities` is a core meta-tool; DrumsMCP now exposes it, but most surveyed servers do not yet expose a dedicated capability tool.
 - **Canonical names differ.** Servers should either adopt the core names or publish an adapter mapping; the benchmark records semantic equivalents until then.
 - **Verification is uneven.** `agent-bridge-for-bitwig`, `bitwig-control-deck`, `bitwig-agent`, `beat-twin`, and `MixBridge` have the strongest write-safety models; others rely on direct dispatch.
 - **DrumsMCP uniqueness remains.** Kit-specific pad resolution, step-grid ASCII, `.bwmcp` audio-warp semantics, clip snapshots, and DSP are not implemented by other surveyed servers.

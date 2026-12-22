@@ -20,7 +20,7 @@ Conformance is **capability-scoped** and **evidence-based**: a server claims onl
 
 A server MAY advertise a subset of core capabilities (`health`, `session`, `transport`, `tracks`, `scenes`, `clip-slots`, `clip-notes`, `devices`). It MUST NOT claim `core/full` unless it addresses all core tools (implemented or explicit `unsupported_capability` responses) and passes fixtures for everything it advertises.
 
-**As of 2026-12-22 no server is fixture-verified by this repository.** The benchmark in [`../bench/`](../bench/README.md) currently records documentation-level support; fixture-verified claims will be recorded when submitted.
+**As of 2026-12-22 the reference servers pass the executable core evaluation suite at level `declared` + `core/full`:** `bitwig-core-mcp` 1.0.0 (`e808bec`) and `drum-mcp` (`drumsmcp`) 1.0.0 (`e3d8206`) each pass 11/11 checks with 8/8 core capabilities advertised and 12/12 core tools present. See [`../bench/results/bitwig-core-mcp.1.0.0.json`](../bench/results/bitwig-core-mcp.1.0.0.json) and [`../bench/results/drumsmcp.1.0.0.core-eval.json`](../bench/results/drumsmcp.1.0.0.core-eval.json). The rest of the benchmark records documentation-level support; profile/extension fixtures are tracked separately.
 
 ## 2. Evaluation protocol
 
@@ -41,6 +41,8 @@ A server MAY advertise a subset of core capabilities (`health`, `session`, `tran
 ### 2.3 Fixture replay
 
 Fixtures follow [`../fixtures/README.md`](../fixtures/README.md) and live under `fixtures/tools/` or a server-submitted fixture directory.
+
+The repository also includes an executable core evaluation runner at [`../bench/eval/run_eval.py`](../bench/eval/run_eval.py) (see [`../bench/eval/README.md`](../bench/eval/README.md)) that performs the core contract checks and writes an `evaluation-suite` result record. Profile/extension claims still require their dedicated fixture runs.
 
 Order:
 

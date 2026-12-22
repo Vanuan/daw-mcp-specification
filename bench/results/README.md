@@ -53,7 +53,7 @@ Store benchmark/conformance result records here as `<server>.<version>.json` (fo
 
 ## Rules
 
-- `method` is `fixture-suite` for automated runs, `manual-suite` for manually executed fixture checks, or `documentation-review` for the initial benchmark table (which MUST NOT be presented as a conformance claim).
+- `method` is `evaluation-suite` for the executable core benchmark in [`../eval/run_eval.py`](../eval/run_eval.py), `fixture-suite` for automated fixture replay, `manual-suite` for manually executed fixture checks, or `documentation-review` for the initial benchmark table (which MUST NOT be presented as a conformance claim).
 - `status` values are `pass`, `fail`, `skip`, `error`.
 - Do not include secrets, access tokens, personal filesystem paths, or unsanitized user project data.
 - A fixture-verified conformance claim must reference a result record with `method: "fixture-suite"` or `manual-suite` and `commit` for a released tag.

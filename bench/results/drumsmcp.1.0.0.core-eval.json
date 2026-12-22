@@ -1,0 +1,254 @@
+{
+  "suite": {
+    "core": "bitwig-mcp-core/v0",
+    "profiles": [
+      "bitwig-drum-mcp-profile/v0"
+    ],
+    "extensions": [
+      "bitwig-mcp-ext-dsp/v0",
+      "bitwig-mcp-ext-async/v0",
+      "bitwig-mcp-ext-audio-warp/v0",
+      "bitwig-mcp-ext-verification/v0"
+    ]
+  },
+  "server": {
+    "name": "drumsmcp",
+    "version": "1.0.0",
+    "repository": "https://github.com/Vanuan/bitwig-drum-mcp",
+    "commit": "e3d8206",
+    "transport": "stdio",
+    "bitwigVersion": "bitwig-5.2",
+    "apiVersion": 19,
+    "os": "Linux-7.0.0-15-generic-x86_64-with-glibc2.43"
+  },
+  "evaluatedAt": "2026-12-22",
+  "method": "evaluation-suite",
+  "declared": {
+    "capabilities": [
+      "health",
+      "session",
+      "transport",
+      "tracks",
+      "scenes",
+      "clip-slots",
+      "clip-notes",
+      "devices"
+    ],
+    "profiles": [
+      "bitwig-drum-mcp-profile/v0"
+    ],
+    "extensions": [
+      "bitwig-mcp-ext-dsp/v0",
+      "bitwig-mcp-ext-async/v0",
+      "bitwig-mcp-ext-audio-warp/v0",
+      "bitwig-mcp-ext-verification/v0"
+    ]
+  },
+  "adapter": null,
+  "results": {
+    "fixtures": [
+      {
+        "id": "tools.list",
+        "tool": "tools/list",
+        "capability": null,
+        "status": "pass",
+        "message": "29 tools; 29 with descriptions",
+        "durationMs": null
+      },
+      {
+        "id": "capabilities.present",
+        "tool": "capabilities",
+        "capability": null,
+        "status": "pass",
+        "message": "spec=bitwig-mcp-core/v0",
+        "durationMs": 4.96
+      },
+      {
+        "id": "capabilities.tool-mapping",
+        "tool": "tools/list",
+        "capability": null,
+        "status": "pass",
+        "message": "all advertised capabilities map to exposed tools",
+        "durationMs": null
+      },
+      {
+        "id": "server_status",
+        "tool": "server_status",
+        "capability": "health",
+        "status": "pass",
+        "message": "apiVersion=19",
+        "durationMs": 40.76
+      },
+      {
+        "id": "get_session",
+        "tool": "get_session",
+        "capability": "session",
+        "status": "pass",
+        "message": "wire=formatted-text",
+        "durationMs": 14.99
+      },
+      {
+        "id": "list_tracks",
+        "tool": "list_tracks",
+        "capability": "tracks",
+        "status": "pass",
+        "message": "tracks=17",
+        "durationMs": 15.59
+      },
+      {
+        "id": "list_scenes",
+        "tool": "list_scenes",
+        "capability": "scenes",
+        "status": "pass",
+        "message": "scenes=16",
+        "durationMs": 16.2
+      },
+      {
+        "id": "launch_clip.invalid-slot",
+        "tool": "launch_clip",
+        "capability": "clip-slots",
+        "status": "pass",
+        "message": "bad_request (negative slot)",
+        "durationMs": 13.89
+      },
+      {
+        "id": "launch_clip.track-not-found",
+        "tool": "launch_clip",
+        "capability": "clip-slots",
+        "status": "pass",
+        "message": "track_not_found (unknown track)",
+        "durationMs": 15.77
+      },
+      {
+        "id": "transport.validation",
+        "tool": "transport",
+        "capability": "transport",
+        "status": "pass",
+        "message": "tempo range validation (wire=text)",
+        "durationMs": 1.6
+      },
+      {
+        "id": "transport.setPosition.roundtrip",
+        "tool": "transport",
+        "capability": "transport",
+        "status": "pass",
+        "message": "setPosition(1.0) -> readback -> restore(0.0)",
+        "durationMs": 449.95,
+        "write": true
+      }
+    ],
+    "levels": [
+      "declared",
+      "core/full"
+    ],
+    "summary": {
+      "pass": 11,
+      "fail": 0,
+      "skip": 0,
+      "error": 0
+    },
+    "benchmark": {
+      "toolInventory": {
+        "count": 29,
+        "withDescriptions": 29,
+        "withInputSchema": 29,
+        "canonicalCoreToolsPresent": [
+          "capabilities",
+          "get_session",
+          "launch_clip",
+          "launch_scene",
+          "list_devices",
+          "list_scenes",
+          "list_tracks",
+          "read_clip",
+          "server_status",
+          "set_device_param",
+          "transport",
+          "write_clip"
+        ],
+        "canonicalCoreToolsMissing": []
+      },
+      "capabilityCoverage": {
+        "advertised": [
+          "health",
+          "session",
+          "transport",
+          "tracks",
+          "scenes",
+          "clip-slots",
+          "clip-notes",
+          "devices"
+        ],
+        "advertisedCount": 8,
+        "validCoreCapabilities": [
+          "health",
+          "session",
+          "transport",
+          "tracks",
+          "scenes",
+          "clip-slots",
+          "clip-notes",
+          "devices"
+        ],
+        "fraction": 1.0
+      },
+      "latencyMs": {
+        "capabilities": {
+          "calls": 1,
+          "minMs": 4.96,
+          "medianMs": 4.96,
+          "maxMs": 4.96,
+          "totalMs": 4.96
+        },
+        "get_session": {
+          "calls": 1,
+          "minMs": 14.99,
+          "medianMs": 14.99,
+          "maxMs": 14.99,
+          "totalMs": 14.99
+        },
+        "launch_clip": {
+          "calls": 2,
+          "minMs": 13.89,
+          "medianMs": 14.83,
+          "maxMs": 15.77,
+          "totalMs": 29.66
+        },
+        "list_scenes": {
+          "calls": 1,
+          "minMs": 16.2,
+          "medianMs": 16.2,
+          "maxMs": 16.2,
+          "totalMs": 16.2
+        },
+        "list_tracks": {
+          "calls": 1,
+          "minMs": 15.59,
+          "medianMs": 15.59,
+          "maxMs": 15.59,
+          "totalMs": 15.59
+        },
+        "server_status": {
+          "calls": 1,
+          "minMs": 40.76,
+          "medianMs": 40.76,
+          "maxMs": 40.76,
+          "totalMs": 40.76
+        },
+        "transport": {
+          "calls": 3,
+          "minMs": 1.6,
+          "medianMs": 222.63,
+          "maxMs": 227.32,
+          "totalMs": 451.55
+        }
+      },
+      "sessionWireFormat": "formatted-text"
+    }
+  },
+  "notes": [
+    "transport validation errors use formatted text rather than the canonical JSON failure envelope (v0 allows formatted-text wire encoding).",
+    "Advertised profiles/extensions are not scored by this core evaluation suite; run their dedicated profile/extension fixtures.",
+    "get_session uses formatted-text wire output (allowed by v0; logical fields are checked)."
+  ]
+}

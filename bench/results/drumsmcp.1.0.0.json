@@ -1,0 +1,177 @@
+{
+  "suite": {
+    "core": "bitwig-mcp-core/v0",
+    "profiles": [
+      "bitwig-drum-mcp-profile/v0"
+    ],
+    "extensions": [
+      "bitwig-mcp-ext-dsp/v0",
+      "bitwig-mcp-ext-async/v0",
+      "bitwig-mcp-ext-audio-warp/v0",
+      "bitwig-mcp-ext-verification/v0"
+    ]
+  },
+  "server": {
+    "name": "drumsmcp",
+    "version": "1.0.0",
+    "repository": "https://github.com/Vanuan/bitwig-drum-mcp",
+    "commit": "e3d8206",
+    "transport": "stdio",
+    "bitwigVersion": "bitwig-5.2",
+    "apiVersion": 19,
+    "os": "Linux-7.0.0-15-generic-x86_64-with-glibc2.43"
+  },
+  "evaluatedAt": "2026-12-22",
+  "method": "fixture-suite",
+  "declared": {
+    "capabilities": [
+      "health",
+      "session",
+      "transport",
+      "tracks",
+      "scenes",
+      "clip-slots",
+      "clip-notes",
+      "devices"
+    ],
+    "profiles": [
+      "bitwig-drum-mcp-profile/v0"
+    ],
+    "extensions": [
+      "bitwig-mcp-ext-dsp/v0",
+      "bitwig-mcp-ext-async/v0",
+      "bitwig-mcp-ext-audio-warp/v0",
+      "bitwig-mcp-ext-verification/v0"
+    ]
+  },
+  "adapter": null,
+  "results": {
+    "fixtures": [
+      {
+        "id": "capabilities",
+        "tool": "capabilities",
+        "capability": null,
+        "status": "pass",
+        "message": null
+      },
+      {
+        "id": "delete_clip",
+        "tool": "delete_clip",
+        "capability": "delete",
+        "status": "pass",
+        "message": null
+      },
+      {
+        "id": "get_session",
+        "tool": "get_session",
+        "capability": "session",
+        "status": "pass",
+        "message": null
+      },
+      {
+        "id": "import_clip",
+        "tool": "import_clip",
+        "capability": "import",
+        "status": "pass",
+        "message": null
+      },
+      {
+        "id": "inspect_drum_kit",
+        "tool": "inspect_drum_kit",
+        "capability": "kit-inspect",
+        "status": "pass",
+        "message": null
+      },
+      {
+        "id": "launch_clip",
+        "tool": "launch_clip",
+        "capability": "clip-slots",
+        "status": "pass",
+        "message": null
+      },
+      {
+        "id": "list_scenes",
+        "tool": "list_scenes",
+        "capability": "scenes",
+        "status": "pass",
+        "message": null
+      },
+      {
+        "id": "list_snapshots",
+        "tool": "list_snapshots",
+        "capability": "snapshots",
+        "status": "pass",
+        "message": null
+      },
+      {
+        "id": "list_tracks",
+        "tool": "list_tracks",
+        "capability": "tracks",
+        "status": "pass",
+        "message": null
+      },
+      {
+        "id": "print_slot_to_arrangement",
+        "tool": "print_slot_to_arrangement",
+        "capability": "arrangement-print",
+        "status": "pass",
+        "message": null
+      },
+      {
+        "id": "read_drum_pattern",
+        "tool": "read_drum_pattern",
+        "capability": "drum-grid",
+        "status": "pass",
+        "message": null
+      },
+      {
+        "id": "restore_snapshot",
+        "tool": "restore_snapshot",
+        "capability": "snapshots",
+        "status": "pass",
+        "message": null
+      },
+      {
+        "id": "server_status",
+        "tool": "server_status",
+        "capability": "health",
+        "status": "pass",
+        "message": null
+      },
+      {
+        "id": "set_drum_params",
+        "tool": "set_drum_params",
+        "capability": "kit-params",
+        "status": "pass",
+        "message": null
+      },
+      {
+        "id": "transport",
+        "tool": "transport",
+        "capability": "transport",
+        "status": "pass",
+        "message": null
+      },
+      {
+        "id": "write_drum_pattern",
+        "tool": "write_drum_pattern",
+        "capability": "drum-grid",
+        "status": "pass",
+        "message": null
+      }
+    ],
+    "levels": [
+      "declared"
+    ],
+    "summary": {
+      "pass": 16,
+      "fail": 0,
+      "skip": 0,
+      "error": 0
+    }
+  },
+  "notes": [
+    "clip-notes is implemented via the generic /v1/clip/grid endpoints; live write/readback was verified on the Drum Machine track. The baseline session has no non-drum MIDI instrument track for a separate non-drum live proof.",
+    "scenes and generic devices are implemented via bridge 1.2.0 (/v1/scene, /v1/devices, /v1/device/param); this fixture suite covers the Drum Machine profile and the 16-tool fixture set."
+  ]
+}

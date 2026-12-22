@@ -33,3 +33,4 @@ Fixtures for `bitwig-mcp-core/v0`, the optional [`bitwig-drum-mcp-profile/v0`](.
 - Write fixtures must declare `preconditions`/`postconditions` and be safe to replay on a disposable session (or restore via snapshot/undo).
 - `server_specific: false` fixtures are part of cross-server conformance; `true` fixtures document reference-implementation-only details.
 - The runner compares logical fields; set `"exact": true` only when byte-identical text output is part of the contract.
+- Optional runner fields: `ignore_paths` (volatile/environment paths ignored during comparison), `write` (skip unless write fixtures are enabled), `cleanup` (list of follow-up tool calls such as slot cleanup), `expect_error`/`expected_error_contains` for negative fixtures, and `note` for limitations. The reference repository's `fixtures/tools/README.md` documents an example runner.

@@ -1,0 +1,846 @@
+#!/usr/bin/env python3
+"""Executable benchmark/evaluation suite for bitwig-mcp-core/v0.
+
+Connects to a stdio MCP server, checks the core discovery/capability/tool contract,
+and writes a benchmark result record compatible with bench/results/README.md.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import os
+import platform
+import shlex
+import statistics
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+SPEC = "bitwig-mcp-core/v0"
+VALID_VERIFICATION = {"verified", "acknowledged", "unknown"}
+
+CORE_CAPABILITIES = [
+    "health",
+    "session",
+    "transport",
+    "tracks",
+    "scenes",
+    "clip-slots",
+    "clip-notes",
+    "devices",
+]
+
+CANONICAL_CORE_TOOLS = [
+    "capabilities",
+    "server_status",
+    "get_session",
+    "transport",
+    "list_tracks",
+    "list_scenes",
+    "launch_clip",
+    "launch_scene",
+    "read_clip",
+    "write_clip",
+    "list_devices",
+    "set_device_param",
+]
+
+TOOLS_BY_CAPABILITY = {
+    "health": ["server_status"],
+    "session": ["get_session"],
+    "transport": ["transport"],
+    "tracks": ["list_tracks"],
+    "scenes": ["list_scenes", "launch_scene"],
+    "clip-slots": ["launch_clip"],
+    "clip-notes": ["read_clip", "write_clip"],
+    "devices": ["list_devices", "set_device_param"],
+}
+
+READ_CAPABILITIES = {"health", "session", "tracks", "scenes", "clip-notes", "devices"}
+
+
+def parse_json_text(text: str | None) -> Any:
+    if not text:
+        return None
+    stripped = text.strip()
+    try:
+        return json.loads(stripped)
+    except (ValueError, TypeError):
+        pass
+    start = stripped.find("{")
+    if start < 0:
+        return None
+    try:
+        obj, _ = json.JSONDecoder().raw_decode(stripped[start:])
+        return obj
+    except ValueError:
+        return None
+
+
+def envelope_errors(obj: Any) -> list[str]:
+    errors: list[str] = []
+    if not isinstance(obj, dict):
+        return ["output is not a JSON object"]
+    if obj.get("ok") is not True:
+        errors.append("ok != true")
+    if obj.get("backend") != "bitwig":
+        errors.append("backend != bitwig")
+    if obj.get("verification") not in VALID_VERIFICATION:
+        errors.append(f"verification invalid ({obj.get('verification')!r})")
+    if not isinstance(obj.get("data"), dict):
+        errors.append("data missing or not an object")
+    return errors
+
+
+def tool_schema(tool: Any) -> Any:
+    schema = getattr(tool, "inputSchema", None)
+    if schema is None:
+        schema = getattr(tool, "input_schema", None)
+    return schema
+
+
+def latency_stats(values: list[float]) -> dict | None:
+    if not values:
+        return None
+    rounded = [round(v, 2) for v in values]
+    return {
+        "calls": len(rounded),
+        "minMs": round(min(rounded), 2),
+        "medianMs": round(statistics.median(rounded), 2),
+        "maxMs": round(max(rounded), 2),
+        "totalMs": round(sum(rounded), 2),
+    }
+
+
+async def evaluate(args: argparse.Namespace) -> int:
+    from mcp import ClientSession, StdioServerParameters
+    from mcp.client.stdio import stdio_client
+
+    command_parts = shlex.split(args.command)
+    if not command_parts:
+        print("error: --command is empty", file=sys.stderr)
+        return 2
+
+    env = {**os.environ}
+    for item in args.env:
+        if "=" not in item:
+            print(f"error: --env expects KEY=VALUE, got {item!r}", file=sys.stderr)
+            return 2
+        key, value = item.split("=", 1)
+        env[key] = value
+
+    checks: list[dict] = []
+    timings: dict[str, list[float]] = {}
+    observations: list[str] = []
+
+    def add_check(
+        check_id: str,
+        tool: str,
+        capability: str | None,
+        status: str,
+        message: str | None = None,
+        duration_ms: float | None = None,
+        write: bool = False,
+    ) -> dict:
+        entry = {
+            "id": check_id,
+            "tool": tool,
+            "capability": capability,
+            "status": status,
+            "message": message,
+            "durationMs": round(duration_ms, 2) if duration_ms is not None else None,
+        }
+        if write:
+            entry["write"] = True
+        checks.append(entry)
+        return entry
+
+    params = StdioServerParameters(
+        command=command_parts[0],
+        args=command_parts[1:],
+        env=env,
+        cwd=str(args.cwd) if args.cwd else None,
+    )
+
+    async with stdio_client(params) as (read, write):
+        async with ClientSession(read, write) as session:
+            await session.initialize()
+
+            async def call(name: str, arguments: dict) -> tuple[Any, str, float]:
+                started = time.perf_counter()
+                result = await session.call_tool(name, arguments)
+                elapsed_ms = (time.perf_counter() - started) * 1000
+                timings.setdefault(name, []).append(elapsed_ms)
+                text = result.content[0].text if result.content else ""
+                return result, text, elapsed_ms
+
+            # ---------------- discovery ----------------
+            tools_result = await session.list_tools()
+            tool_list = tools_result.tools
+            tool_names = {t.name for t in tool_list}
+            schemas_ok = [bool(t.name) and isinstance(tool_schema(t), dict) for t in tool_list]
+            described = [bool(getattr(t, "description", None)) for t in tool_list]
+            if not tool_list:
+                add_check("tools.list", "tools/list", None, "fail", "server returned no tools")
+            else:
+                bad = [t.name for t, ok in zip(tool_list, schemas_ok) if not ok]
+                if bad:
+                    add_check(
+                        "tools.list",
+                        "tools/list",
+                        None,
+                        "fail",
+                        f"tools missing parseable inputSchema: {', '.join(bad)}",
+                    )
+                else:
+                    add_check(
+                        "tools.list",
+                        "tools/list",
+                        None,
+                        "pass",
+                        f"{len(tool_list)} tools; {sum(described)} with descriptions",
+                    )
+
+            # ---------------- capabilities ----------------
+            declared = {"capabilities": [], "profiles": [], "extensions": []}
+            server_name = args.label
+            server_version = None
+            capabilities_ok = False
+
+            if "capabilities" not in tool_names:
+                add_check(
+                    "capabilities.present",
+                    "capabilities",
+                    None,
+                    "fail",
+                    "required meta-tool capabilities is missing",
+                )
+            else:
+                res, text, elapsed = await call("capabilities", {})
+                obj = parse_json_text(text) if not res.isError else None
+                errors: list[str] = []
+                if res.isError:
+                    errors.append(f"tool error: {text[:160]}")
+                elif not isinstance(obj, dict):
+                    errors.append("output is not JSON")
+                else:
+                    errors.extend(envelope_errors(obj))
+                    data = obj.get("data") if isinstance(obj.get("data"), dict) else {}
+                    if data.get("spec") != SPEC:
+                        errors.append(f"data.spec != {SPEC} ({data.get('spec')!r})")
+                    caps = data.get("capabilities")
+                    if not isinstance(caps, list):
+                        errors.append("data.capabilities missing or not a list")
+                    else:
+                        invalid = [c for c in caps if c not in CORE_CAPABILITIES]
+                        if invalid:
+                            errors.append(f"invalid capability tags: {invalid}")
+                        if len(caps) != len(set(caps)):
+                            errors.append("duplicate capability tags")
+                    server_info = data.get("server")
+                    if not isinstance(server_info, dict) or not server_info.get("name"):
+                        errors.append("data.server.name missing")
+                    else:
+                        server_name = str(server_info.get("name"))
+                        server_version = server_info.get("version")
+                    profiles = data.get("profiles", [])
+                    extensions = data.get("extensions", [])
+                    if not isinstance(profiles, list):
+                        errors.append("data.profiles not a list")
+                    if not isinstance(extensions, list):
+                        errors.append("data.extensions not a list")
+                    declared = {
+                        "capabilities": list(caps) if isinstance(caps, list) else [],
+                        "profiles": list(profiles) if isinstance(profiles, list) else [],
+                        "extensions": list(extensions) if isinstance(extensions, list) else [],
+                    }
+                status = "pass" if not errors else "fail"
+                add_check(
+                    "capabilities.present",
+                    "capabilities",
+                    None,
+                    status,
+                    "; ".join(errors) or f"spec={SPEC}",
+                    elapsed,
+                )
+                capabilities_ok = status == "pass"
+
+            if not capabilities_ok:
+                add_check(
+                    "capabilities.tool-mapping",
+                    "tools/list",
+                    None,
+                    "skip",
+                    "capabilities unavailable",
+                )
+            else:
+                missing: list[str] = []
+                if "capabilities" not in tool_names:
+                    missing.append("capabilities (meta)")
+                for cap in declared["capabilities"]:
+                    for tool in TOOLS_BY_CAPABILITY.get(cap, []):
+                        if tool not in tool_names:
+                            missing.append(f"{cap}->{tool}")
+                add_check(
+                    "capabilities.tool-mapping",
+                    "tools/list",
+                    None,
+                    "fail" if missing else "pass",
+                    ("missing tools: " + ", ".join(missing)) if missing else
+                    f"all advertised capabilities map to exposed tools",
+                )
+
+            def tool_check_availability(tool: str, capability: str | None) -> str | None:
+                """Return skip/fail status when a tool is unavailable, else None."""
+                if tool in tool_names:
+                    return None
+                if capability is not None and capability not in declared["capabilities"]:
+                    return "skip"
+                return "fail"
+
+            # ---------------- server_status ----------------
+            status_data: dict = {}
+            status_state = tool_check_availability("server_status", "health")
+            if status_state:
+                add_check(
+                    "server_status",
+                    "server_status",
+                    "health",
+                    status_state,
+                    "tool not exposed" + ("" if status_state == "fail" else "; capability not advertised"),
+                )
+            else:
+                res, text, elapsed = await call("server_status", {})
+                errors = []
+                if res.isError:
+                    errors.append(f"tool error: {text[:160]}")
+                else:
+                    obj = parse_json_text(text)
+                    errors.extend(envelope_errors(obj))
+                    if isinstance(obj, dict) and isinstance(obj.get("data"), dict):
+                        status_data = obj["data"]
+                        if status_data.get("connected") is not True:
+                            errors.append("data.connected != true")
+                        for key in ("hostVersion", "apiVersion"):
+                            if status_data.get(key) is None:
+                                errors.append(f"data.{key} missing")
+                    elif not errors:
+                        errors.append("data missing")
+                add_check(
+                    "server_status",
+                    "server_status",
+                    "health",
+                    "fail" if errors else "pass",
+                    "; ".join(errors) or f"apiVersion={status_data.get('apiVersion')}",
+                    elapsed,
+                )
+
+            # ---------------- get_session ----------------
+            session_format = None
+            session_state = tool_check_availability("get_session", "session")
+            if session_state:
+                add_check(
+                    "get_session",
+                    "get_session",
+                    "session",
+                    session_state,
+                    "tool not exposed; capability not advertised",
+                )
+            else:
+                res, text, elapsed = await call("get_session", {})
+                errors = []
+                if res.isError:
+                    errors.append(f"tool error: {text[:160]}")
+                else:
+                    obj = parse_json_text(text)
+                    if isinstance(obj, dict) and ("ok" in obj or "error" in obj):
+                        session_format = "json"
+                        errors.extend(envelope_errors(obj))
+                        data = obj.get("data") if isinstance(obj.get("data"), dict) else {}
+                        if not isinstance(data.get("transport"), dict):
+                            errors.append("data.transport missing")
+                        if not isinstance(data.get("tracks"), list):
+                            errors.append("data.tracks missing")
+                    else:
+                        session_format = "formatted-text"
+                        if "Transport:" not in text or "Tracks:" not in text:
+                            errors.append("formatted session missing Transport/Tracks sections")
+                add_check(
+                    "get_session",
+                    "get_session",
+                    "session",
+                    "fail" if errors else "pass",
+                    "; ".join(errors) or f"wire={session_format}",
+                    elapsed,
+                )
+
+            # ---------------- list_tracks ----------------
+            first_track_name: str | None = None
+            tracks_state = tool_check_availability("list_tracks", "tracks")
+            if tracks_state:
+                add_check(
+                    "list_tracks",
+                    "list_tracks",
+                    "tracks",
+                    tracks_state,
+                    "tool not exposed; capability not advertised",
+                )
+            else:
+                res, text, elapsed = await call("list_tracks", {})
+                errors = []
+                if res.isError:
+                    errors.append(f"tool error: {text[:160]}")
+                else:
+                    obj = parse_json_text(text)
+                    errors.extend(envelope_errors(obj))
+                    if isinstance(obj, dict) and isinstance(obj.get("data"), dict):
+                        data = obj["data"]
+                        tracks = data.get("tracks")
+                        if not isinstance(tracks, list) or not tracks:
+                            errors.append("data.tracks missing or empty")
+                        else:
+                            for i, track in enumerate(tracks):
+                                if not isinstance(track, dict):
+                                    errors.append(f"tracks[{i}] not an object")
+                                    break
+                                required = ("index", "name", "type", "hasDrumPads", "mute", "solo", "volume")
+                                missing_fields = [k for k in required if k not in track]
+                                if missing_fields:
+                                    errors.append(f"tracks[{i}] missing {missing_fields}")
+                                    break
+                                if not isinstance(track.get("index"), int):
+                                    errors.append(f"tracks[{i}].index not int")
+                                    break
+                                if not isinstance(track.get("name"), str):
+                                    errors.append(f"tracks[{i}].name not str")
+                                    break
+                                if not isinstance(track.get("hasDrumPads"), bool):
+                                    errors.append(f"tracks[{i}].hasDrumPads not bool")
+                                    break
+                            if data.get("count") is not None and data.get("count") != len(tracks):
+                                errors.append("data.count != len(data.tracks)")
+                            if not errors:
+                                first_track_name = tracks[0].get("name")
+                track_count = None
+                if isinstance(obj, dict) and isinstance(obj.get("data"), dict):
+                    tracks_value = obj["data"].get("tracks")
+                    if isinstance(tracks_value, list):
+                        track_count = len(tracks_value)
+                add_check(
+                    "list_tracks",
+                    "list_tracks",
+                    "tracks",
+                    "fail" if errors else "pass",
+                    "; ".join(errors) or f"tracks={track_count}",
+                    elapsed,
+                )
+
+            # ---------------- list_scenes ----------------
+            scenes_state = tool_check_availability("list_scenes", "scenes")
+            if scenes_state:
+                add_check(
+                    "list_scenes",
+                    "list_scenes",
+                    "scenes",
+                    scenes_state,
+                    "tool not exposed; capability not advertised",
+                )
+            else:
+                res, text, elapsed = await call("list_scenes", {})
+                errors = []
+                if res.isError:
+                    errors.append(f"tool error: {text[:160]}")
+                else:
+                    obj = parse_json_text(text)
+                    errors.extend(envelope_errors(obj))
+                    if isinstance(obj, dict) and isinstance(obj.get("data"), dict):
+                        data = obj["data"]
+                        scenes = data.get("scenes")
+                        if not isinstance(scenes, list):
+                            errors.append("data.scenes missing or not a list")
+                        else:
+                            for i, scene in enumerate(scenes):
+                                if not isinstance(scene, dict):
+                                    errors.append(f"scenes[{i}] not an object")
+                                    break
+                                if not isinstance(scene.get("index"), int):
+                                    errors.append(f"scenes[{i}].index not int")
+                                    break
+                                if not isinstance(scene.get("name"), str):
+                                    errors.append(f"scenes[{i}].name not str")
+                                    break
+                                if not isinstance(scene.get("occupied"), bool):
+                                    errors.append(f"scenes[{i}].occupied not bool")
+                                    break
+                                if not isinstance(scene.get("occupiedTrackCount"), int):
+                                    errors.append(f"scenes[{i}].occupiedTrackCount not int")
+                                    break
+                            if data.get("count") is not None and data.get("count") != len(scenes):
+                                errors.append("data.count != len(data.scenes)")
+                scene_count = None
+                if isinstance(obj, dict) and isinstance(obj.get("data"), dict):
+                    scenes_value = obj["data"].get("scenes")
+                    if isinstance(scenes_value, list):
+                        scene_count = len(scenes_value)
+                add_check(
+                    "list_scenes",
+                    "list_scenes",
+                    "scenes",
+                    "fail" if errors else "pass",
+                    "; ".join(errors) or f"scenes={scene_count}",
+                    elapsed,
+                )
+
+            # ---------------- launch_clip negative validation ----------------
+            launch_state = tool_check_availability("launch_clip", "clip-slots")
+            if launch_state:
+                add_check(
+                    "launch_clip.invalid-slot",
+                    "launch_clip",
+                    "clip-slots",
+                    launch_state,
+                    "tool not exposed; capability not advertised",
+                )
+            else:
+                call_args: dict[str, Any] = {"slot": -1}
+                if first_track_name is not None:
+                    call_args["track_name"] = first_track_name
+                else:
+                    call_args["track_index"] = 0
+                res, text, elapsed = await call("launch_clip", call_args)
+                errors = []
+                if not res.isError:
+                    errors.append("expected error for negative slot, got success")
+                else:
+                    obj = parse_json_text(text)
+                    if isinstance(obj, dict) and obj.get("ok") is False:
+                        if obj.get("backend") != "bitwig":
+                            errors.append("error envelope backend != bitwig")
+                        if obj.get("error") != "bad_request":
+                            errors.append(f"error != bad_request ({obj.get('error')!r})")
+                        if "slot >= 0" not in str(obj.get("message", "")):
+                            errors.append("message missing slot >= 0 validation")
+                    else:
+                        if "bad_request" not in text or "slot >= 0" not in text:
+                            errors.append("error does not expose bad_request + slot validation")
+                add_check(
+                    "launch_clip.invalid-slot",
+                    "launch_clip",
+                    "clip-slots",
+                    "fail" if errors else "pass",
+                    "; ".join(errors) or "bad_request (negative slot)",
+                    elapsed,
+                )
+
+                # Unknown track must fail with canonical track_not_found before any launch.
+                res, text, elapsed = await call(
+                    "launch_clip",
+                    {"track_name": "__nonexistent_track__", "slot": 0},
+                )
+                errors = []
+                if not res.isError:
+                    errors.append("expected error for unknown track, got success")
+                else:
+                    obj = parse_json_text(text)
+                    if isinstance(obj, dict) and obj.get("ok") is False:
+                        if obj.get("backend") != "bitwig":
+                            errors.append("error envelope backend != bitwig")
+                        if obj.get("error") != "track_not_found":
+                            errors.append(f"error != track_not_found ({obj.get('error')!r})")
+                    else:
+                        if "track_not_found" not in text and "not found" not in text.lower():
+                            errors.append("error does not expose track_not_found")
+                add_check(
+                    "launch_clip.track-not-found",
+                    "launch_clip",
+                    "clip-slots",
+                    "fail" if errors else "pass",
+                    "; ".join(errors) or "track_not_found (unknown track)",
+                    elapsed,
+                )
+
+            # ---------------- transport validation / safe write roundtrip ----------------
+            transport_state = tool_check_availability("transport", "transport")
+            if transport_state:
+                add_check(
+                    "transport.validation",
+                    "transport",
+                    "transport",
+                    transport_state,
+                    "tool not exposed; capability not advertised",
+                )
+                add_check(
+                    "transport.setPosition.roundtrip",
+                    "transport",
+                    "transport",
+                    "skip" if transport_state == "skip" else "fail",
+                    "tool not exposed; capability not advertised",
+                    write=True,
+                )
+            else:
+                res, text, elapsed = await call(
+                    "transport", {"action": "setTempo", "tempo": 1}
+                )
+                errors = []
+                error_wire = "unknown"
+                if not res.isError:
+                    errors.append("expected validation error for out-of-range tempo")
+                else:
+                    obj = parse_json_text(text)
+                    if isinstance(obj, dict) and obj.get("ok") is False:
+                        error_wire = "json"
+                        if obj.get("error") != "bad_request":
+                            errors.append(f"error != bad_request ({obj.get('error')!r})")
+                        if "tempo" not in str(obj.get("message", "")).lower():
+                            errors.append("error message missing tempo validation")
+                    else:
+                        error_wire = "text"
+                        if "tempo" not in text.lower():
+                            errors.append("error message missing tempo validation")
+                add_check(
+                    "transport.validation",
+                    "transport",
+                    "transport",
+                    "fail" if errors else "pass",
+                    "; ".join(errors) or f"tempo range validation (wire={error_wire})",
+                    elapsed,
+                )
+                if error_wire == "text":
+                    observations.append(
+                        "transport validation errors use formatted text rather than the canonical JSON "
+                        "failure envelope (v0 allows formatted-text wire encoding)."
+                    )
+
+                if not args.include_writes:
+                    add_check(
+                        "transport.setPosition.roundtrip",
+                        "transport",
+                        "transport",
+                        "skip",
+                        "write checks skipped (pass --include-writes)",
+                        write=True,
+                    )
+                else:
+                    position = None
+                    transport_info = status_data.get("transport")
+                    if isinstance(transport_info, dict) and isinstance(
+                        transport_info.get("positionBeats"), (int, float)
+                    ):
+                        position = float(transport_info["positionBeats"])
+                    if position is None:
+                        add_check(
+                            "transport.setPosition.roundtrip",
+                            "transport",
+                            "transport",
+                            "skip",
+                            "server_status did not report transport.positionBeats",
+                            write=True,
+                        )
+                    else:
+                        target = 1.0 if abs(position - 1.0) > 0.25 else 1.5
+                        errors = []
+                        duration = 0.0
+                        try:
+                            res, text, elapsed = await call(
+                                "transport", {"action": "setPosition", "beats": target}
+                            )
+                            duration += elapsed
+                            if res.isError:
+                                errors.append(f"setPosition failed: {text[:140]}")
+                            else:
+                                obj = parse_json_text(text)
+                                if not isinstance(obj, dict) or obj.get("ok") is not True:
+                                    errors.append("setPosition output missing ok=true")
+                                else:
+                                    info = obj.get("transport", {})
+                                    pos = info.get("positionBeats") if isinstance(info, dict) else None
+                                    if not isinstance(pos, (int, float)) or abs(float(pos) - target) > 0.5:
+                                        errors.append(
+                                            f"position readback mismatch (wanted {target}, got {pos!r})"
+                                        )
+                        finally:
+                            res_r, text_r, elapsed_r = await call(
+                                "transport", {"action": "setPosition", "beats": position}
+                            )
+                            duration += elapsed_r
+                            if res_r.isError:
+                                errors.append(f"restore failed: {text_r[:140]}")
+                        add_check(
+                            "transport.setPosition.roundtrip",
+                            "transport",
+                            "transport",
+                            "fail" if errors else "pass",
+                            "; ".join(errors) or f"setPosition({target}) -> readback -> restore({position})",
+                            duration,
+                            write=True,
+                        )
+
+    # ---------------- summaries and benchmark metrics ----------------
+    summary = {
+        status: sum(1 for c in checks if c["status"] == status)
+        for status in ("pass", "fail", "skip", "error")
+    }
+    by_capability: dict[str, list[dict]] = {}
+    for check in checks:
+        if check.get("capability"):
+            by_capability.setdefault(check["capability"], []).append(check)
+    checks_by_id = {c["id"]: c for c in checks}
+
+    levels: list[str] = []
+    declared_ok = (
+        checks_by_id.get("tools.list", {}).get("status") == "pass"
+        and checks_by_id.get("capabilities.present", {}).get("status") == "pass"
+    )
+    if declared_ok:
+        levels.append("declared")
+
+    advertised_read = [
+        c for c in declared["capabilities"] if c in READ_CAPABILITIES
+    ]
+    read_ok = bool(advertised_read) and all(
+        by_capability.get(cap)
+        and all(c["status"] == "pass" for c in by_capability[cap])
+        for cap in advertised_read
+    )
+    if "declared" in levels and read_ok:
+        levels.append("core/read")
+
+    # core/full requires all 12 canonical tools (or explicit unsupported handling,
+    # which this evaluator cannot infer from tools/list alone).
+    if all(t in tool_names for t in CANONICAL_CORE_TOOLS):
+        levels.append("core/full")
+
+    benchmark = {
+        "toolInventory": {
+            "count": len(tool_names),
+            "withDescriptions": sum(described),
+            "withInputSchema": sum(schemas_ok),
+            "canonicalCoreToolsPresent": sorted(t for t in CANONICAL_CORE_TOOLS if t in tool_names),
+            "canonicalCoreToolsMissing": sorted(t for t in CANONICAL_CORE_TOOLS if t not in tool_names),
+        },
+        "capabilityCoverage": {
+            "advertised": declared["capabilities"],
+            "advertisedCount": len(declared["capabilities"]),
+            "validCoreCapabilities": [c for c in declared["capabilities"] if c in CORE_CAPABILITIES],
+            "fraction": round(
+                len([c for c in declared["capabilities"] if c in CORE_CAPABILITIES])
+                / len(CORE_CAPABILITIES),
+                4,
+            ),
+        },
+        "latencyMs": {
+            tool: stats
+            for tool, values in sorted(timings.items())
+            if (stats := latency_stats(values)) is not None
+        },
+        "sessionWireFormat": session_format,
+    }
+
+    if not args.include_writes:
+        observations.append("Write checks were skipped; pass --include-writes to exercise safe write round-trips.")
+    if declared["profiles"] or declared["extensions"]:
+        observations.append(
+            "Advertised profiles/extensions are not scored by this core evaluation suite; "
+            "run their dedicated profile/extension fixtures."
+        )
+    missing_tools = benchmark["toolInventory"]["canonicalCoreToolsMissing"]
+    if missing_tools:
+        observations.append(
+            "Core tools not exposed (and not scored as failures when their capability is not advertised): "
+            + ", ".join(missing_tools)
+        )
+    if session_format == "formatted-text":
+        observations.append(
+            "get_session uses formatted-text wire output (allowed by v0; logical fields are checked)."
+        )
+
+    record = {
+        "suite": {
+            "core": SPEC,
+            "profiles": declared["profiles"],
+            "extensions": declared["extensions"],
+        },
+        "server": {
+            "name": server_name or args.label or "unknown",
+            "version": server_version,
+            "repository": args.repository,
+            "commit": args.commit,
+            "transport": "stdio",
+            "bitwigVersion": status_data.get("hostVersion"),
+            "apiVersion": status_data.get("apiVersion"),
+            "os": platform.platform(),
+        },
+        "evaluatedAt": datetime.now(timezone.utc).date().isoformat(),
+        "method": "evaluation-suite",
+        "declared": declared,
+        "adapter": None,
+        "results": {
+            "fixtures": checks,
+            "levels": levels,
+            "summary": summary,
+            "benchmark": benchmark,
+        },
+        "notes": observations,
+    }
+
+    if args.result:
+        args.result.parent.mkdir(parents=True, exist_ok=True)
+        args.result.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+
+    print(
+        f"Evaluated {record['server']['name']} {record['server']['version'] or ''}".strip()
+    )
+    print(
+        f"tools={benchmark['toolInventory']['count']} "
+        f"core tools present={len(benchmark['toolInventory']['canonicalCoreToolsPresent'])}/"
+        f"{len(CANONICAL_CORE_TOOLS)} "
+        f"capabilities={len(declared['capabilities'])}/{len(CORE_CAPABILITIES)}"
+    )
+    print(
+        "checks: "
+        + " ".join(f"{k}={v}" for k, v in summary.items())
+        + f" | levels: {', '.join(levels) if levels else '(none)'}"
+    )
+    for check in checks:
+        suffix = f" :: {check['message']}" if check.get("message") else ""
+        duration = f" ({check['durationMs']} ms)" if check.get("durationMs") is not None else ""
+        print(f"{check['status'].upper():5} {check['id']:<34}{duration}{suffix}")
+
+    failed = [c for c in checks if c["status"] in ("fail", "error")]
+    return 1 if failed else 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--command",
+        required=True,
+        help="stdio MCP server command (for example '/abs/path/run.sh' or 'python server.py')",
+    )
+    parser.add_argument("--cwd", type=Path, default=None, help="working directory for the server")
+    parser.add_argument("--label", default=None, help="fallback server name when capabilities omits it")
+    parser.add_argument("--result", type=Path, default=None, help="write a benchmark result record here")
+    parser.add_argument(
+        "--include-writes",
+        action="store_true",
+        help="run safe write round-trips (currently transport setPosition with restore)",
+    )
+    parser.add_argument("--repository", default=None, help="server repository URL for the record")
+    parser.add_argument("--commit", default=None, help="server commit/tag for the record")
+    parser.add_argument(
+        "--env",
+        action="append",
+        default=[],
+        metavar="KEY=VALUE",
+        help="extra environment variable for the server process (repeatable)",
+    )
+    args = parser.parse_args()
+    return asyncio.run(evaluate(args))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

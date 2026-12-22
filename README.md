@@ -27,10 +27,13 @@ This project codifies the useful convergence:
 |---|---|
 | [`bitwig-mcp-core/v0.md`](bitwig-mcp-core/v0.md) | Normative core profile: generic Bitwig MCP tools, capabilities, error taxonomy, result/verification model, safety rules, fixtures |
 | [`profiles/drum-machine.md`](profiles/drum-machine.md) | Optional Drum Machine profile: kit resolution, step-grid grammar, `.bwmcp` import, clip snapshots, arrangement print |
-| [`extensions.md`](extensions.md) | Optional workflow extensions: DSP, async jobs, arrangement, Grid, modulators, devices, mixing, measurement, MIDI, project files, discovery, escape hatches |
+| [`extensions.md`](extensions.md) | Optional workflow extensions: DSP, async jobs, arrangement, matching, Grid, modulators, devices, mixing, measurement, MIDI, project files, discovery, escape hatches |
+| [`extensions/matching.md`](extensions/matching.md) | `bitwig-mcp-ext-matching/v0`: audio asset listing, Arrangement readback/audio offset correction, and slot bounce render contracts |
 | [`conformance/README.md`](conformance/README.md) | Conformance suite: certification levels, fixture execution, test matrix, how a server claims conformance |
 | [`bench/README.md`](bench/README.md) | Benchmark/evaluation methodology and scoreboard for surveyed servers |
+| [`bench/eval/README.md`](bench/eval/README.md) | Executable `bitwig-mcp-core/v0` evaluation runner, checks, and benchmark metrics |
 | [`bench/support-matrix.md`](bench/support-matrix.md) | Detailed per-capability and per-tool support matrix across the surveyed ecosystem |
+| [`bench/prior-art.md`](bench/prior-art.md) | Deduplicated matching-workflow prior art categorized by specification extension |
 | [`fixtures/README.md`](fixtures/README.md) | Conformance fixture format and replay rules |
 
 ## Specification layers
@@ -94,6 +97,6 @@ The benchmark in [`bench/`](bench/README.md) evaluates the surveyed servers agai
 
 1. Read [`bitwig-mcp-core/v0.md`](bitwig-mcp-core/v0.md).
 2. Expose a `capabilities` tool (or equivalent machine-readable capability metadata) and implement a core subset.
-3. Add the reference fixtures under `fixtures/tools/` and run the suite.
+3. Add the reference fixtures under `fixtures/tools/` and run the suite; for a quick core checklist run `bench/eval/run_eval.py` (see [`bench/eval/README.md`](bench/eval/README.md)).
 4. If you implement Drum Machine semantics, implement [`profiles/drum-machine.md`](profiles/drum-machine.md).
 5. Submit or link your conformance result in the benchmark.
