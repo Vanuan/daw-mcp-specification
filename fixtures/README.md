@@ -4,7 +4,7 @@ Fixtures for `bitwig-mcp-core/v0`, the optional [`bitwig-drum-mcp-profile/v0`](.
 
 ## Storage
 
-- Profile fixtures: `fixtures/tools/<tool>.json` (internal repo harness; see `fixtures/golden/` for captured live baseline state).
+- Profile fixtures: `fixtures/tools/<tool>.json` in the server repository (the Drum Machine profile reference fixtures live in the `bitwig-drum-mcp` repository; see `fixtures/golden/` for captured live baseline state).
 - One file per tool/case; use a suffix for multiple cases: `<tool>.<case>.json`.
 - Fixtures must be immutable reference data once committed; update them with a profile version bump or a documented fixture revision.
 

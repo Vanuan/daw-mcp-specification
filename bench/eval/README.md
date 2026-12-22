@@ -8,12 +8,12 @@ It needs the MCP Python client (`mcp`) in the interpreter running the script; no
 dependencies are required. For example, use the venv of any split server:
 
 ```sh
-python spec/bench/eval/run_eval.py \
+python bench/eval/run_eval.py \
   --command "../bitwig-core-mcp/run.sh" \
   --include-writes \
   --repository "https://github.com/Vanuan/bitwig-core-mcp" \
   --commit "<sha>" \
-  --result spec/bench/results/bitwig-core-mcp.1.0.0.json
+  --result bench/results/bitwig-core-mcp.1.0.0.json
 ```
 
 Run from the specification repository root (paths above are examples; adjust to your checkout).
