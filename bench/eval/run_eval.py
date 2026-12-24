@@ -32,6 +32,7 @@ CORE_CAPABILITIES = [
     "clip-slots",
     "clip-notes",
     "devices",
+    "track-edit",
 ]
 
 CANONICAL_CORE_TOOLS = [
@@ -58,6 +59,7 @@ TOOLS_BY_CAPABILITY = {
     "clip-slots": ["launch_clip"],
     "clip-notes": ["read_clip", "write_clip"],
     "devices": ["list_devices", "set_device_param"],
+    "track-edit": ["create_track", "duplicate_track", "remove_track", "set_track_state"],
 }
 
 READ_CAPABILITIES = {"health", "session", "tracks", "scenes", "clip-notes", "devices"}
@@ -709,8 +711,9 @@ async def evaluate(args: argparse.Namespace) -> int:
     if "declared" in levels and read_ok:
         levels.append("core/read")
 
-    # core/full requires all 12 canonical tools (or explicit unsupported handling,
-    # which this evaluator cannot infer from tools/list alone).
+    # core/full requires all 12 required canonical tools (or explicit unsupported
+    # handling, which this evaluator cannot infer from tools/list alone). Optional
+    # capabilities such as track-edit are validated only when advertised.
     if all(t in tool_names for t in CANONICAL_CORE_TOOLS):
         levels.append("core/full")
 

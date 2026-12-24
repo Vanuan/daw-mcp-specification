@@ -1,7 +1,7 @@
 # Conformance suite
 
 **Status:** Draft suite specification  
-**Date:** 2026-12-22
+**Date:** 2026-12-24
 
 The conformance suite evaluates an MCP server against [`bitwig-mcp-core/v0`](../bitwig-mcp-core/v0.md), optional profiles such as [`bitwig-drum-mcp-profile/v0`](../profiles/drum-machine.md), and optional extensions from [`extensions.md`](../extensions.md).
 
@@ -14,11 +14,11 @@ Conformance is **capability-scoped** and **evidence-based**: a server claims onl
 | `declared` | Server exposes a discoverable contract | `tools/list` works; schemas are parseable; server exposes capabilities (or a documented capability resource) |
 | `core/read` | Read-only core subset | `capabilities` + `server_status` + at least one read capability; fixtures pass for every advertised read capability |
 | `core/safe-write` | Core writes with safety contract | `core/read` + write capabilities with `overwrite`/precondition/verification fixtures |
-| `core/full` | Full core universe advertised | All 12 core tools implemented or explicitly unsupported; every advertised core capability passes fixtures |
+| `core/full` | Full core universe advertised | All 12 required core tools implemented or explicitly unsupported; every advertised core capability passes fixtures (including optional `track-edit` when advertised) |
 | `profile/<name>` | Profile conformant | Core conformance plus every advertised profile capability passes profile fixtures |
 | `extension/<area>` | Extension conformant | Every advertised extension tool in that area passes fixtures |
 
-A server MAY advertise a subset of core capabilities (`health`, `session`, `transport`, `tracks`, `scenes`, `clip-slots`, `clip-notes`, `devices`). It MUST NOT claim `core/full` unless it addresses all core tools (implemented or explicit `unsupported_capability` responses) and passes fixtures for everything it advertises.
+A server MAY advertise a subset of core capabilities (`health`, `session`, `transport`, `tracks`, `scenes`, `clip-slots`, `clip-notes`, `devices`, and optional `track-edit`). It MUST NOT claim `core/full` unless it addresses all required core tools (implemented or explicit `unsupported_capability` responses) and passes fixtures for everything it advertises.
 
 **As of 2026-12-22 the reference servers pass the executable core evaluation suite at level `declared` + `core/full`:** `bitwig-core-mcp` 1.0.0 (`e808bec`) and `drum-mcp` (`drumsmcp`) 1.0.0 (`e3d8206`) each pass 11/11 checks with 8/8 core capabilities advertised and 12/12 core tools present. See [`../bench/results/bitwig-core-mcp.1.0.0.json`](../bench/results/bitwig-core-mcp.1.0.0.json) and [`../bench/results/drumsmcp.1.0.0.core-eval.json`](../bench/results/drumsmcp.1.0.0.core-eval.json). The rest of the benchmark records documentation-level support; profile/extension fixtures are tracked separately.
 

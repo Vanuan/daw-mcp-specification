@@ -4,7 +4,7 @@
 
 **Profile version:** `bitwig-mcp-core/v0`  
 **Status:** Draft for implementation and review  
-**Date:** 2026-12-22
+**Date:** 2026-12-24
 
 This repository is an independent project. It is not owned by, or derived from the requirements of, any single MCP server. Servers SHOULD look at this specification, implement a clearly advertised subset, and run the conformance suite. DrumsMCP is one implementation and the reference for the optional Drum Machine profile, not the definition of the core.
 
@@ -42,7 +42,7 @@ This project codifies the useful convergence:
 ┌──────────────────────────────────────────────────────────┐
 │ bitwig-mcp-core/v0  (generic, small, required base)      │
 │ capabilities · status · session · transport · tracks     │
-│ scenes · clip-slots · clip-notes · devices               │
+│ scenes · clip-slots · clip-notes · devices · track-edit  │
 └──────────────────┬───────────────────────────────────────┘
                    │ optional profiles
        ┌───────────▼────────────┐

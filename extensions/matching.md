@@ -1,13 +1,15 @@
 # bitwig-mcp-ext-matching/v0
 
 **Status:** Draft extension contract  
-**Date:** 2026-12-22  
+**Date:** 2026-12-22
 **Parent:** [`bitwig-mcp-core/v0`](../bitwig-mcp-core/v0.md)  
 **Related:** [`bitwig-mcp-ext-arrangement/v0`](../extensions.md#bitwig-mcp-ext-arrangementv0), [`bitwig-mcp-ext-dsp/v0`](../extensions.md#bitwig-mcp-ext-dspv0), [`bitwig-mcp-ext-verification/v0`](../extensions.md#bitwig-mcp-ext-verificationv0-cross-cutting)
 
 This extension closes the workflow gap between locating an existing audio asset, reading its Arrangement placement, rendering a Clip Launcher slot for comparison, and correcting an Arrangement audio clip's placement/source offset without resampling.
 
 It is an **extension**, not part of `bitwig-mcp-core/v0`: the core 8-capability count is unchanged. A server advertises the extension as `bitwig-mcp-ext-matching/v0` in `capabilities().data.extensions`. Extension capability tags are extension-scoped and do not count toward the core capability universe.
+
+> **Implementation status (2026-12-24):** The reference `DrumsMCP`, `bitwig-core-mcp`, and `voice-mcp` `list_audio_files` implementation uses scoped audio roots (`project`, `recordings`, `samples`, `assets`) and short `fileId` handles (`rec:`/`smp:`/`proj:`/`asset:`), plus header-only `soundfile.info` metadata; `bitwig-core-mcp` also exposes `list_project_audio_references`. Normalizing the contract below to that scoped-root/`fileId` shape is a pending spec decision. `get_arrangement`, `bounce_clip_to_wav`, and `set_audio_clip_offset` are not yet implemented by the reference servers.
 
 | Extension capability tag | Tools |
 |---|---|
