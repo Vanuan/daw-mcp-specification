@@ -319,13 +319,13 @@
 }
 
 .miso-keybed {
-  --hex-h: clamp(50px, 5.2vw, 76px);
+  --hex-h: clamp(40px, 4.5vw, 64px);
   --hex-w: calc(var(--hex-h) * 0.866);
   display: flex;
   flex-direction: column;
-  width: max-content;
+  width: calc(var(--hex-w) * 13.5);
   margin: 0 auto;
-  padding: 2px calc(var(--hex-w) * 0.5);
+  padding: 2px 0;
 }
 
 .miso-hex-row {
@@ -335,10 +335,6 @@
 
 .miso-hex-row + .miso-hex-row {
   margin-top: calc(var(--hex-h) * -0.25);
-}
-
-.miso-hex-row:nth-child(even) {
-  margin-left: calc(var(--hex-w) * 0.5);
 }
 
 .miso-hex-cell {
@@ -410,6 +406,32 @@
   line-height: 1;
   opacity: 0.52;
   pointer-events: none;
+}
+
+/* Full QWERTY overlay keycaps on the irregular MISO board */
+.miso-hex-cell.is-keycap .miso-hex-note {
+  font-size: clamp(9px, calc(var(--hex-h) * 0.24), 17px);
+  letter-spacing: -0.01em;
+}
+
+.miso-hex-cell.is-keycap.len-3 .miso-hex-note {
+  font-size: clamp(8px, calc(var(--hex-h) * 0.19), 13px);
+}
+
+.miso-hex-cell.is-keycap.len-4 .miso-hex-note {
+  font-size: clamp(7px, calc(var(--hex-h) * 0.155), 11px);
+}
+
+.miso-hex-cell.is-keycap.len-5 .miso-hex-note {
+  font-size: clamp(6px, calc(var(--hex-h) * 0.13), 9px);
+}
+
+.miso-hex-cell.is-qwerty.is-blank {
+  filter: saturate(0.92);
+}
+
+.miso-hex-cell.is-qwerty.is-blank:hover {
+  filter: brightness(1.06) saturate(1);
 }
 
 /* App footer: piano toggle + tuning pills */
@@ -1031,7 +1053,7 @@
 }
 
 .miso-stage:fullscreen .miso-keybed {
-  --hex-h: clamp(52px, 4.9vw, 76px);
+  --hex-h: clamp(34px, 3.7vw, 52px);
 }
 
 /* --------------------------------------------------------------------------
@@ -1132,7 +1154,7 @@
   }
 
   .miso-keybed {
-    --hex-h: clamp(42px, 11.5vw, 52px);
+    --hex-h: clamp(30px, 8vw, 40px);
   }
 
   .miso-keybed-wrap {
