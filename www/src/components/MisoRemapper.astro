@@ -1,0 +1,2442 @@
+---
+import '../styles/miso-remapper.css';
+---
+
+<section class="miso-remap" id="miso-remap-root" hidden aria-label="MISO multi-segment QWERTY remapper">
+  <div class="remap-head card">
+    <div class="remap-head-copy">
+      <div class="remap-title-row">
+        <h2 id="remapTitle">3-MISO Segment Remapper</h2>
+        <span class="badge" id="remapBadge">93 keys · 3×31</span>
+      </div>
+      <p id="remapDescription">
+        Remap the three-tile 31-key board, edit four QWERTY layers, drag to swap keys, share
+        configurations with the Text DSL, and export JSON or QMK matrices.
+      </p>
+    </div>
+
+    <div class="actions-row">
+      <span class="badge">
+        <span class="dot-green" style="margin-right:6px;"></span>
+        <strong id="assignedCount">72</strong>&nbsp;/ <span id="totalCount">93</span> &nbsp;·&nbsp; <span id="emptyCount">21 empty</span>
+      </span>
+      <div class="tabs">
+        <button id="btnUndo" class="btn-icon btn" style="border:none;background:transparent;" type="button" title="Undo (Ctrl+Z)">↺</button>
+        <button id="btnRedo" class="btn-icon btn" style="border:none;background:transparent;" type="button" title="Redo (Ctrl+Y)">↻</button>
+      </div>
+      <button id="btnImportJson" class="btn btn-sm" type="button">Import JSON</button>
+      <button id="btnExportModal" class="btn btn-sm btn-pill" type="button">Export JSON/QMK</button>
+      <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" />
+    </div>
+  </div>
+
+  <div class="card toolbar-card">
+    <div class="actions-row">
+      <span class="remap-tip">Click hex to select · Press key to bind · Drag hex onto another to swap</span>
+    </div>
+    <div class="actions-row">
+      <button id="toggleTint" class="btn btn-sm btn-pill" type="button">Tint Colors</button>
+      <button id="toggleIds" class="btn btn-sm" type="button">Key IDs</button>
+      <button id="toggleCoords" class="btn btn-sm" type="button">Coords (q,r)</button>
+      <button id="toggleUnmapped" class="btn btn-sm" type="button">Highlight Empty</button>
+      <button id="toggleBorders" class="btn btn-sm btn-pill" type="button">Segment Borders</button>
+    </div>
+  </div>
+
+  <section class="card kb-card">
+    <div class="legend-row">
+      <div class="legend-items" id="legendItems">
+        <span><span class="swatch" style="background:var(--seg-left);"></span>Left (L0–L30)</span>
+        <span><span class="swatch" style="background:var(--seg-mid);"></span>Middle (M0–M30)</span>
+        <span><span class="swatch" style="background:var(--seg-right);"></span>Right (R0–R30)</span>
+      </div>
+      <span id="statusBadge" style="font-weight:500;">No key selected</span>
+    </div>
+
+    <div class="svg-wrap" id="svgWrapper">
+      <svg id="misoSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+
+    <div class="remap-presets-row">
+      <span class="remap-note" id="remapBoardNote">Levelled bottom edge (+16.10° CCW rotation)</span>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <div class="panel-title">
+        <span>Key Inspector</span>
+        <span id="inspectorKeyId" class="badge mono">—</span>
+      </div>
+
+      <label for="labelInput" id="keyInspectorLabel">Custom Key Label</label>
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <input id="labelInput" type="text" placeholder="e.g. MO(1), Bksp, Tab, Caps..." disabled />
+        <button id="btnClearKey" class="btn btn-danger" type="button" disabled>Clear</button>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <label style="margin:0;">Key Accent Color Override</label>
+        <button id="btnResetAccent" class="btn btn-sm" type="button" disabled>Reset</button>
+      </div>
+      <div class="accent-row" id="accentSwatches">
+        <button data-color="" disabled title="Segment Default" class="accent-btn" type="button" style="background:linear-gradient(135deg,#fff 46%,#9ca3af 48%,#9ca3af 52%,#fff 54%);"></button>
+        <button data-color="#fde68a" disabled title="Amber" class="accent-btn" type="button" style="background:#fde68a;"></button>
+        <button data-color="#fecaca" disabled title="Coral" class="accent-btn" type="button" style="background:#fecaca;"></button>
+        <button data-color="#bbf7d0" disabled title="Mint" class="accent-btn" type="button" style="background:#bbf7d0;"></button>
+        <button data-color="#bae6fd" disabled title="Sky" class="accent-btn" type="button" style="background:#bae6fd;"></button>
+        <button data-color="#ddd6fe" disabled title="Lavender" class="accent-btn" type="button" style="background:#ddd6fe;"></button>
+        <button data-color="#ff9f43" disabled title="Orange" class="accent-btn" type="button" style="background:#ff9f43;"></button>
+        <button data-color="#1a1a1a" disabled title="Dark Pill" class="accent-btn" type="button" style="background:#1a1a1a;"></button>
+      </div>
+
+      <div class="meta-bar mono" id="inspectorMeta">
+        <span>Segment: —</span>
+        <span>Axial: —</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="panel-title" style="flex-wrap:wrap;">
+        <span>Quick Key Palette</span>
+        <div class="tabs" id="paletteTabs"></div>
+      </div>
+      <div class="palette-grid" id="paletteGrid"></div>
+      <p class="remap-note" style="margin:10px 0 0;">
+        Select any hexagon on the keyboard above, then click a chip to assign it immediately.
+      </p>
+    </div>
+  </section>
+
+  <div id="exportModal" class="modal-backdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+      <div class="modal-head">
+        <div>
+          <h3 id="exportModalTitle" style="margin:0;font-size:15px;font-weight:600;">Export Keymap</h3>
+          <p id="exportModalDesc" style="margin:2px 0 0;font-size:12px;color:var(--muted);">Copy or download your 3-segment MISO layout</p>
+        </div>
+        <button id="closeExportModal" class="btn btn-icon" type="button" aria-label="Close export modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="tabs" style="align-self:flex-start;">
+          <button id="exportTabJson" class="tab-btn active" type="button">JSON (All Layers)</button>
+          <button id="exportTabQmk" class="tab-btn" type="button">QMK Matrix (Current Layer)</button>
+        </div>
+        <textarea id="exportTextarea" readonly class="mono"></textarea>
+      </div>
+      <div class="modal-foot">
+        <button id="btnCopyExport" class="btn" type="button">Copy to Clipboard</button>
+        <button id="btnDownloadJson" class="btn btn-pill" type="button">Download JSON</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="renameModal" class="modal-backdrop">
+    <div class="modal" style="max-width:400px;" role="dialog" aria-modal="true" aria-labelledby="renameModalTitle">
+      <div class="modal-head">
+        <h3 id="renameModalTitle" style="margin:0;font-size:15px;font-weight:600;">Rename Active Layer</h3>
+        <button id="closeRenameModal" class="btn btn-icon" type="button" aria-label="Close rename modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <label for="renameInput">Layer Name</label>
+        <input id="renameInput" type="text" maxlength="24" placeholder="e.g. Base, Fn, Nav, Gaming" />
+      </div>
+      <div class="modal-foot">
+        <button id="cancelRename" class="btn" type="button">Cancel</button>
+        <button id="saveRename" class="btn btn-pill" type="button">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="dragGhost"></div>
+  <div id="toast"></div>
+</section>
+
+<script>
+  import type {
+    Action,
+    AccentMap,
+    ColorAnimation,
+    ColorMap,
+    ColorPresetSetting,
+    Domain,
+    LayerMap,
+    MappingTarget,
+    MisoConfig,
+    MisoHex,
+    MisoState,
+    MusicPresetSetting,
+    NoteMap,
+    StackConfig,
+    StackInput,
+    StackTopology,
+    Tuning,
+  } from '../lib/miso/types';
+  import {
+    COLOR_PALETTE,
+    colorPresetFor,
+    colorPresetToDsl,
+    formatAnimationSpeed,
+    normalizeAnimationSpeed,
+    normalizeColorAnimation,
+    normalizeColorAnimationType,
+    normalizeColorPreset,
+    parseColor,
+  } from '../lib/miso/colors';
+  import {
+    DEFAULT_STACK_3,
+    DEFAULT_STACK_4,
+    normalizeStack,
+    parseStackHeader,
+    stackDirective,
+    stackKey,
+    stackStorageKey,
+  } from '../lib/miso/stack';
+  import { normalizeTuning } from '../lib/miso/tuning';
+  import {
+    midiFromNoteName,
+    musicPresetToDsl,
+    normalizeMusicPreset,
+    noteNameFromMidi,
+    notesPresetFor,
+  } from '../lib/miso/notes';
+  import {
+    buildHexGeometry,
+    rotationPolicyForTopology,
+    segmentsForStack,
+    type BorderEdge,
+    type SegmentDef,
+  } from '../lib/miso/geometry';
+  import {
+    parseMappingHeader,
+    parseMetaHeaders,
+    resolveKeyReference as resolveKeyReferencePure,
+    serializeDslDocument,
+  } from '../lib/miso/dsl';
+  import { getMisoController } from '../lib/miso/store';
+
+  interface HexNode {
+    g: SVGGElement;
+    poly: SVGPolygonElement;
+    labelText: SVGTextElement;
+    subText: SVGTextElement;
+    hex: MisoHex;
+  }
+
+  interface BoardConfig {
+    stack: StackConfig;
+    topology: StackTopology;
+    tileCount: number;
+    keyCount: number;
+    segments: SegmentDef[];
+    storageKey: string;
+    layoutId: string;
+    exportTitle: string;
+    exportDesc: string;
+    description: string;
+    fillToast: string;
+    rotationPolicy: 'strip' | 'quad';
+    rowCounts?: number[] | null;
+    defaultRows?: string[][] | null;
+    extraCoords?: Array<[number, number, string]>;
+    extraLabels?: string[];
+    layer1?: Array<[number, number, string]> | null;
+    layer2?: Array<[number, number, string]> | null;
+    reference2x2?: boolean;
+  }
+
+  interface Board {
+    stack: StackConfig;
+    cfg: BoardConfig;
+    tileCount: number;
+    keyCount: number;
+    hexes: MisoHex[];
+    hexById: Map<string, MisoHex>;
+    hexByAxial: Map<string, MisoHex>;
+    defaultLayer0: LayerMap;
+    extrasLayer0: LayerMap;
+    defaultLayer1: LayerMap;
+    defaultLayer2: LayerMap;
+    viewBox: string;
+    borderEdges: BorderEdge[];
+    state: MisoState;
+    undoStack: string[];
+    redoStack: string[];
+  }
+
+  interface DragState {
+    active: boolean;
+    dragging: boolean;
+    src: string | null;
+    over: string | null;
+    sx: number;
+    sy: number;
+  }
+
+  type PaletteCategory =
+    | 'Alpha'
+    | 'Numbers'
+    | 'Punctuation'
+    | 'Modifiers'
+    | 'Navigation'
+    | 'Function'
+    | 'Media / Blank';
+
+  interface StateSnapshot {
+    layers: LayerMap[];
+    accents: AccentMap[];
+    layerNames: string[];
+    notes?: NoteMap;
+    musicPreset?: unknown;
+    colors?: ColorMap;
+    colorPreset?: unknown;
+    colorAnimation?: unknown;
+  }
+
+  (() => {
+    'use strict';
+
+    const rootEl = document.getElementById('miso-remap-root');
+    const page = document.querySelector<HTMLElement>('.miso-page');
+    if (!rootEl) return;
+    const root = rootEl;
+
+    const byId = <T extends Element = HTMLElement>(id: string): T =>
+      document.getElementById(id) as unknown as T;
+    const closestFromEvent = <T extends HTMLElement>(event: Event, selector: string): T | null =>
+      (event.target as Element | null)?.closest<T>(selector) ?? null;
+    const controller = getMisoController();
+
+    function domainForMappingTarget(target: MappingTarget): Domain {
+      if (target === 'colors') return 'colors';
+      if (target === 'qwerty') return 'qwerty';
+      return 'music';
+    }
+
+    function defaultColorAnimation(): ColorAnimation {
+      return { type: 'static', speed: 1 };
+    }
+
+    const BASE_ROW_COUNTS: number[] = [15, 15, 17, 16, 15, 15];
+    const BASE_DEFAULT_ROWS: string[][] = [
+      ['', '', 'Esc', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', '', ''],
+      ['', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', '', ''],
+      ['', '', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', '\\', '', ''],
+      ['', '', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", 'Enter', '', ''],
+      ['', 'Shift', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', 'Shift', '', ''],
+      ['', 'Fn', 'Ctrl', 'Win', 'Alt', 'Space', 'Alt', 'Win', 'Ctrl', '', '←', '↑', '↓', '→', ''],
+    ];
+    const BOARD4_DEFAULT_ROWS: string[][] = [
+      ['', ''],
+      ['', '', '', ''],
+      ['', '', '', '', '', '', '', ''],
+      ['Esc', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10'],
+      ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '='],
+      ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', '\\'],
+      ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", 'Enter'],
+      ['Shift', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', 'Shift'],
+      ['Fn', 'Ctrl', 'Win', 'Alt', 'Space', 'Alt', 'Win', 'Ctrl', '', '←', '↑', '↓', '→'],
+      ['', '', '', '', '', '', '', '', '', '', '', ''],
+      ['', '', '', '', '', '', '', '', '', '', ''],
+      ['', '', '', '', '', '', '', ''],
+      ['', '', '', ''],
+      ['', ''],
+    ];
+    const BASE_EXTRAS: Array<[number, number, string]> = [
+      [0, 0, 'F11'], [0, 1, 'F12'], [0, 13, 'PrtSc'], [0, 14, 'Del'],
+      [1, 0, '`'], [1, 13, 'Bksp'], [1, 14, 'Home'],
+      [2, 0, 'Tab'], [2, 1, 'Caps'], [2, 15, 'PgUp'], [2, 16, 'End'],
+      [3, 0, 'MO(1)'], [3, 1, 'Ins'], [3, 14, 'PgDn'], [3, 15, 'Pause'],
+      [4, 0, 'Mute'], [4, 13, 'Vol-'], [4, 14, 'Vol+'],
+      [5, 0, 'Play'], [5, 9, 'MO(2)'], [5, 14, 'Menu'],
+    ];
+    const BASE_LAYER1: Array<[number, number, string]> = [
+      [0, 2, '~'], [0, 3, 'Vol-'], [0, 4, 'Vol+'], [0, 5, 'Mute'], [0, 6, 'Play'],
+      [1, 1, '!'], [1, 2, '@'], [1, 3, '#'], [1, 4, '$'], [1, 5, '%'], [1, 6, '^'],
+      [1, 7, '&'], [1, 8, '*'], [1, 9, '('], [1, 10, ')'], [1, 11, '_'], [1, 12, '+'],
+      [5, 10, 'Home'], [5, 11, 'PgUp'], [5, 12, 'PgDn'], [5, 13, 'End'], [5, 1, 'TO(0)'],
+    ];
+    const BASE_LAYER2: Array<[number, number, string]> = [
+      [2, 3, 'PgUp'], [2, 4, '↑'], [2, 5, 'PgDn'],
+      [3, 3, '←'], [3, 4, '↓'], [3, 5, '→'], [3, 6, 'Home'], [3, 7, 'End'],
+    ];
+    const BOARD4_LAYER1: Array<[number, number, string]> = [
+      [0, 0, 'Vol-'], [0, 1, 'Vol+'],
+      [1, 0, 'Prev'], [1, 1, 'Play'], [1, 2, 'Next'], [1, 3, 'Mute'],
+      [2, 0, 'F11'], [2, 1, 'F12'], [2, 2, 'PrtSc'], [2, 3, 'Del'],
+      [2, 4, 'Home'], [2, 5, 'PgUp'], [2, 6, 'PgDn'], [2, 7, 'End'],
+      [4, 0, '!'], [4, 1, '@'], [4, 2, '#'], [4, 3, '$'], [4, 4, '%'], [4, 5, '^'],
+      [4, 6, '&'], [4, 7, '*'], [4, 8, '('], [4, 9, ')'], [4, 10, '_'], [4, 11, '+'],
+      [8, 0, 'TO(0)'], [8, 1, 'Ins'], [8, 9, 'Home'], [8, 10, 'PgUp'], [8, 11, 'PgDn'], [8, 12, 'End'],
+    ];
+    const BOARD4_LAYER2: Array<[number, number, string]> = [
+      [5, 2, 'PgUp'], [5, 3, '↑'], [5, 4, 'PgDn'],
+      [6, 2, '←'], [6, 3, '↓'], [6, 4, '→'], [6, 5, 'Home'], [6, 6, 'End'],
+    ];
+    const EXTRA4_LABELS: string[] = [
+      'Num', '/', '*', '-', '+', 'NP Ent', '7', '8', '9',
+      '4', '5', '6', '1', '2', '3', '0', '.',
+      'Next', 'Prev', 'Stop', 'Eject', 'AltGr', 'RAlt', 'RCtrl', 'Compose',
+      'Hyper', 'Super', 'TG(1)', 'TO(0)', 'MO(3)', 'Reset',
+    ];
+    const BOARD4_EXTRA_LABELS = [...BASE_EXTRAS.map(([, , v]) => v), ...EXTRA4_LABELS];
+
+    function centerRow(row: string[], targetLength: number): string[] {
+      if (row.length >= targetLength) return row.slice(0, targetLength);
+      const left = Math.floor((targetLength - row.length) / 2);
+      const right = targetLength - row.length - left;
+      return [...Array<string>(left).fill(''), ...row, ...Array<string>(right).fill('')];
+    }
+
+    const BOARD1x4_ROW_COUNTS: number[] = [20, 20, 23, 21, 20, 20];
+    const BOARD1x4_SHIFT: number[] = BOARD1x4_ROW_COUNTS.map((n, i) => Math.floor((n - BASE_ROW_COUNTS[i]) / 2));
+    const shiftSpec = (spec: Array<[number, number, string]>): Array<[number, number, string]> =>
+      spec.map(([r, c, v]) => [r, c + BOARD1x4_SHIFT[r], v]);
+    const BOARD1x4_DEFAULT_ROWS = BOARD1x4_ROW_COUNTS.map((n, i) => centerRow(BASE_DEFAULT_ROWS[i], n));
+    const BOARD1x4_EXTRAS = shiftSpec(BASE_EXTRAS);
+    const BOARD1x4_LAYER1 = shiftSpec(BASE_LAYER1);
+    const BOARD1x4_LAYER2 = shiftSpec(BASE_LAYER2);
+
+    function emptyLayerMapFor(hexList: ReadonlyArray<{ keyId: string }>): LayerMap {
+      const m: LayerMap = {};
+      hexList.forEach((h) => {
+        m[h.keyId] = '';
+      });
+      return m;
+    }
+
+    function makeBoardConfig(stack: StackConfig): BoardConfig {
+      const { topology, rot } = stack;
+      const tileCount = topology === '1x3' || topology === '1x2+1' ? 3 : 4;
+      const keyCount = tileCount * 31;
+      const segments = segmentsForStack(stack);
+      const descriptionByTopology: Record<StackTopology, string> = {
+        '1x3': 'Remap the three-tile 31-key board, edit four QWERTY layers, drag to swap keys, share configurations with the Text DSL, and export JSON or QMK matrices.',
+        '1x4': 'Remap the four-tile horizontal MISO strip, edit four QWERTY layers, drag to swap keys, share configurations with the Text DSL, and export JSON or QMK matrices.',
+        '1x2+1': 'Remap a compact three-tile MISO L-stack, edit four QWERTY layers, drag to swap keys, share configurations with the Text DSL, and export JSON or QMK matrices.',
+        '2x2': 'Remap the original irregular four-tile MISO board, edit four QWERTY layers, drag to swap keys, share configurations with the Text DSL, and export JSON or QMK matrices.',
+      };
+      const base: BoardConfig = {
+        stack,
+        topology,
+        tileCount,
+        keyCount,
+        segments,
+        storageKey: stackStorageKey(stack),
+        layoutId: `MISO-${topology.toUpperCase().replace('+', 'P')}-${keyCount}`,
+        exportTitle: `MISO ${topology} Keymap`,
+        exportDesc: `Copy or download your ${topology} MISO stack`,
+        description: descriptionByTopology[topology],
+        fillToast: `Filled all ${keyCount} keys`,
+        rotationPolicy: rotationPolicyForTopology(topology),
+      };
+      if (topology === '1x3') {
+        return {
+          ...base,
+          rowCounts: [15, 15, 17, 16, 15, 15],
+          defaultRows: BASE_DEFAULT_ROWS,
+          extraCoords: BASE_EXTRAS,
+          layer1: BASE_LAYER1,
+          layer2: BASE_LAYER2,
+        };
+      }
+      if (topology === '1x4') {
+        return {
+          ...base,
+          rowCounts: BOARD1x4_ROW_COUNTS,
+          defaultRows: BOARD1x4_DEFAULT_ROWS,
+          extraCoords: BOARD1x4_EXTRAS,
+          extraLabels: EXTRA4_LABELS,
+          layer1: BOARD1x4_LAYER1,
+          layer2: BOARD1x4_LAYER2,
+        };
+      }
+      if (topology === '2x2' && rot === 0) {
+        return {
+          ...base,
+          rowCounts: null,
+          defaultRows: BOARD4_DEFAULT_ROWS,
+          extraLabels: BOARD4_EXTRA_LABELS,
+          layer1: BOARD4_LAYER1,
+          layer2: BOARD4_LAYER2,
+        };
+      }
+      return {
+        ...base,
+        rowCounts: null,
+        defaultRows: null,
+        extraLabels: BOARD4_EXTRA_LABELS,
+        layer1: null,
+        layer2: null,
+        reference2x2: true,
+      };
+    }
+
+    function buildBoard(stackInput: StackInput | string): Board {
+      const stack = normalizeStack(stackInput);
+      const cfg = makeBoardConfig(stack);
+      const { hexes, hexById, hexByAxial, viewBox, borderEdges } = buildHexGeometry(stack, cfg.segments);
+
+      const refBoard = cfg.reference2x2 ? getReference2x2() : null;
+      const sortedByY = [...hexes].sort((a, b) => b.rotY - a.rotY || a.cx - b.cx);
+      let rowCounts = cfg.rowCounts;
+      if (!rowCounts) {
+        const groups: MisoHex[][] = [];
+        for (const h of sortedByY) {
+          const last = groups[groups.length - 1];
+          if (!last || Math.abs(last[0].rotY - h.rotY) > 1e-6) groups.push([h]);
+          else last.push(h);
+        }
+        rowCounts = groups.map((g) => g.length);
+      }
+      const findCell = (row: number, col: number) => hexes.find((h) => h.row === row && h.col === col);
+      const defaultLayer0: LayerMap = {};
+      const extrasLayer0: LayerMap = {};
+      let cursor = 0;
+
+      rowCounts.forEach((count, rowIdx) => {
+        const band = sortedByY.slice(cursor, cursor + count).sort((a, b) => a.cx - b.cx);
+        cursor += count;
+        band.forEach((hex, colIdx) => {
+          hex.row = rowIdx;
+          hex.col = colIdx;
+          let lbl = '';
+          if (refBoard) lbl = refBoard.defaultLayer0[hex.keyId] || '';
+          else lbl = cfg.defaultRows?.[rowIdx]?.[colIdx] || '';
+          defaultLayer0[hex.keyId] = lbl;
+          extrasLayer0[hex.keyId] = lbl;
+        });
+      });
+
+      if (cfg.extraCoords) {
+        cfg.extraCoords.forEach(([r, c, v]) => {
+          const t = findCell(r, c);
+          if (t && !extrasLayer0[t.keyId]) extrasLayer0[t.keyId] = v;
+        });
+      }
+
+      const extraLabels = cfg.extraLabels;
+      if (extraLabels) {
+        const empties = hexes
+          .filter((h) => !extrasLayer0[h.keyId])
+          .sort((a, b) => a.row - b.row || a.col - b.col);
+        empties.forEach((h, i) => {
+          if (extraLabels[i]) extrasLayer0[h.keyId] = extraLabels[i];
+        });
+      }
+
+      const defaultLayer1 = emptyLayerMapFor(hexes);
+      const defaultLayer2 = emptyLayerMapFor(hexes);
+      if (refBoard) {
+        hexes.forEach((h) => {
+          if (refBoard.defaultLayer1[h.keyId]) defaultLayer1[h.keyId] = refBoard.defaultLayer1[h.keyId];
+          if (refBoard.defaultLayer2[h.keyId]) defaultLayer2[h.keyId] = refBoard.defaultLayer2[h.keyId];
+        });
+      } else {
+        (cfg.layer1 ?? []).forEach(([r, c, v]) => {
+          const t = findCell(r, c);
+          if (t) defaultLayer1[t.keyId] = v;
+        });
+        (cfg.layer2 ?? []).forEach(([r, c, v]) => {
+          const t = findCell(r, c);
+          if (t) defaultLayer2[t.keyId] = v;
+        });
+      }
+
+      function createDefaultState(): MisoState {
+        return {
+          activeLayer: 0,
+          layerNames: ['Base', 'Layer 1 / Fn', 'Layer 2 / Nav', 'Layer 3 / Custom'],
+          layers: [{ ...defaultLayer0 }, { ...defaultLayer1 }, { ...defaultLayer2 }, emptyLayerMapFor(hexes)],
+          accents: [{}, {}, {}, {}],
+          notes: notesPresetFor(hexes, 'wicki'),
+          musicPreset: 'wicki',
+          colors: colorPresetFor(hexes, 'rainbow'),
+          colorPreset: 'rainbow',
+          colorAnimation: defaultColorAnimation(),
+          options: { showTint: true, showIds: false, showCoords: false, highlightEmpty: false, showBorders: true },
+        };
+      }
+
+      function loadState(): MisoState {
+        try {
+          const raw = localStorage.getItem(cfg.storageKey);
+          if (!raw) return createDefaultState();
+          const p = JSON.parse(raw);
+          if (!p || !Array.isArray(p.layers) || p.layers.length < 1) return createDefaultState();
+          while (p.layers.length < 4) p.layers.push(emptyLayerMapFor(hexes));
+          const names = Array.isArray(p.layerNames)
+            ? p.layerNames
+            : ['Base', 'Layer 1 / Fn', 'Layer 2 / Nav', 'Layer 3 / Custom'];
+          while (names.length < 4) names.push(`Layer ${names.length}`);
+          const accents = Array.isArray(p.accents) ? p.accents : [{}, {}, {}, {}];
+          while (accents.length < 4) accents.push({});
+          const notes: NoteMap = p.notes && typeof p.notes === 'object' ? { ...p.notes } : notesPresetFor(hexes, 'wicki');
+          const musicPreset: MusicPresetSetting =
+            normalizeMusicPreset(p.musicPreset) || (p.notes ? 'custom' : 'wicki');
+          const colors: ColorMap =
+            p.colors && typeof p.colors === 'object'
+              ? { ...p.colors }
+              : colorPresetFor(hexes, 'rainbow');
+          const colorPreset: ColorPresetSetting =
+            normalizeColorPreset(p.colorPreset) || (p.colors ? 'custom' : 'rainbow');
+          const colorAnimation: ColorAnimation =
+            normalizeColorAnimation(p.colorAnimation) ?? defaultColorAnimation();
+          return {
+            activeLayer: Math.min(Math.max(0, p.activeLayer || 0), 3),
+            layerNames: names.slice(0, 4),
+            layers: p.layers.slice(0, 4),
+            accents: accents.slice(0, 4),
+            notes,
+            musicPreset,
+            colors,
+            colorPreset,
+            colorAnimation,
+            options: Object.assign(
+              { showTint: true, showIds: false, showCoords: false, highlightEmpty: false, showBorders: true },
+              p.options || {},
+            ),
+          };
+        } catch (e) {
+          return createDefaultState();
+        }
+      }
+
+      return {
+        stack,
+        cfg,
+        tileCount: cfg.tileCount,
+        keyCount: cfg.keyCount,
+        hexes,
+        hexById,
+        hexByAxial,
+        defaultLayer0,
+        extrasLayer0,
+        defaultLayer1,
+        defaultLayer2,
+        viewBox,
+        borderEdges,
+        state: loadState(),
+        undoStack: [],
+        redoStack: [],
+      };
+    }
+
+    // ============================================================
+    // 2. STATE, PALETTE & PERSISTENCE
+    // ============================================================
+    const KEY_PALETTE: Record<PaletteCategory, string[]> = {
+      Alpha: 'A B C D E F G H I J K L M N O P Q R S T U V W X Y Z'.split(' '),
+      Numbers: '1 2 3 4 5 6 7 8 9 0'.split(' '),
+      Punctuation: ['`', '~', '!', '@', '#', '$', '%', '^', '&', '*', '(', ')', '-', '_', '=', '+', '[', ']', '{', '}', '\\', '|', ';', ':', "'", '"', ',', '.', '/', '<', '>', '?'],
+      Modifiers: ['Ctrl', 'Shift', 'Alt', 'Win', 'Fn', 'Tab', 'Caps', 'Bksp', 'Enter', 'Esc', 'Del', 'Space', 'Ins', 'Menu', 'PrtSc'],
+      Navigation: ['←', '↑', '↓', '→', 'Home', 'End', 'PgUp', 'PgDn', 'Pause'],
+      Function: ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12'],
+      'Media / Blank': ['Vol+', 'Vol-', 'Mute', 'Play', 'Next', 'Prev', 'MO(1)', 'MO(2)', 'TO(0)', 'TG(1)', 'Reset', '_'],
+    };
+
+    const boards = new Map<string, Board>();
+    let board: Board = null as unknown as Board;
+    let currentStack: StackConfig = DEFAULT_STACK_3;
+    let state: MisoState = null as unknown as MisoState;
+    let hexes: MisoHex[] = [];
+    let hexById = new Map<string, MisoHex>();
+    let hexByAxial = new Map<string, MisoHex>();
+    let defaultLayer0: LayerMap = {};
+    let extrasLayer0: LayerMap = {};
+    let viewBox = '';
+    let borderEdges: BorderEdge[] = [];
+    let undoStack: string[] = [];
+    let redoStack: string[] = [];
+
+    let selectedKeyId: string | null = null;
+    let listenForKey = true;
+    let swapMode = false;
+    let swapSourceKeyId: string | null = null;
+    let activePaletteCat: PaletteCategory = 'Modifiers';
+    let mappingTarget: MappingTarget = 'notes';
+    let exportMode: 'json' | 'qmk' = 'json';
+    let remapActive = false;
+    const MAX_HISTORY = 40;
+    const TUNING_STORAGE_KEY = 'miso_tuning_v1';
+
+    function loadTuning(): Tuning {
+      try {
+        return normalizeTuning(localStorage.getItem(TUNING_STORAGE_KEY)) ?? 12;
+      } catch (e) {
+        return 12;
+      }
+    }
+
+    let tuning = loadTuning();
+
+    function syncTuningUI() {
+      document.querySelectorAll<HTMLButtonElement>('[data-tuning]').forEach((b) => {
+        const active = Number(b.dataset.tuning) === tuning;
+        b.classList.toggle('active', active);
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
+
+    function setTuning(value: unknown, opts: { silent?: boolean } = {}) {
+      const next = normalizeTuning(value);
+      if (next == null || next === tuning) {
+        syncTuningUI();
+        return;
+      }
+      tuning = next;
+      try {
+        localStorage.setItem(TUNING_STORAGE_KEY, String(tuning));
+      } catch (e) {
+        // Ignore storage restrictions.
+      }
+      syncTuningUI();
+      if (!opts.silent) emitConfig();
+    }
+
+    document.querySelectorAll<HTMLButtonElement>('[data-tuning]').forEach((b) => {
+      b.addEventListener('click', () => setTuning(b.dataset.tuning));
+    });
+
+    function syncMusicPresetUI() {
+      const kind = state?.musicPreset || '';
+      document.querySelectorAll<HTMLButtonElement>('[data-music-preset]').forEach((b) => {
+        const active = b.dataset.musicPreset === kind;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
+
+    function syncColorPresetUI() {
+      const kind = state?.colorPreset || '';
+      document.querySelectorAll<HTMLButtonElement>('[data-color-preset]').forEach((b) => {
+        const active = b.dataset.colorPreset === kind;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
+
+    function syncColorAnimationUI() {
+      const animation = state?.colorAnimation || defaultColorAnimation();
+      document.querySelectorAll<HTMLButtonElement>('[data-color-animation]').forEach((b) => {
+        const active = b.dataset.colorAnimation === animation.type;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      const speedInput = document.getElementById('miso-color-speed') as HTMLInputElement | null;
+      if (speedInput) speedInput.value = String(animation.speed);
+      const readout = document.getElementById('miso-color-speed-readout');
+      if (readout) readout.textContent = `${formatAnimationSpeed(animation.speed)}×`;
+    }
+
+    function getReference2x2(): Board {
+      const refStack = normalizeStack({ topology: '2x2', rot: 0, level: 'auto' });
+      const key = stackKey(refStack);
+      const existing = boards.get(key);
+      if (existing) return existing;
+      const next = buildBoard(refStack);
+      boards.set(key, next);
+      return next;
+    }
+
+    function getBoard(stackInput: StackInput | string): Board {
+      const stack = normalizeStack(stackInput);
+      const key = stackKey(stack);
+      const existing = boards.get(key);
+      if (existing) return existing;
+      const next = buildBoard(stack);
+      boards.set(key, next);
+      return next;
+    }
+
+    function emptyLayerMap() {
+      return emptyLayerMapFor(hexes);
+    }
+
+    function activateBoard(stackInput: StackInput | string): boolean {
+      const stack = normalizeStack(stackInput);
+      const next = getBoard(stack);
+      currentStack = stack;
+      if (board === next) return false;
+      board = next;
+      state = board.state;
+      hexes = board.hexes;
+      hexById = board.hexById;
+      hexByAxial = board.hexByAxial;
+      defaultLayer0 = board.defaultLayer0;
+      extrasLayer0 = board.extrasLayer0;
+      viewBox = board.viewBox;
+      borderEdges = board.borderEdges;
+      undoStack = board.undoStack;
+      redoStack = board.redoStack;
+      selectedKeyId = null;
+      swapSourceKeyId = null;
+      swapMode = false;
+      return true;
+    }
+
+    function saveState() {
+      if (!board) return;
+      try {
+        localStorage.setItem(board.cfg.storageKey, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage restrictions.
+      }
+    }
+
+    function pushUndo() {
+      undoStack.push(JSON.stringify({
+        layers: state.layers,
+        accents: state.accents,
+        layerNames: state.layerNames,
+        notes: state.notes,
+        musicPreset: state.musicPreset,
+        colors: state.colors,
+        colorPreset: state.colorPreset,
+        colorAnimation: state.colorAnimation,
+      }));
+      if (undoStack.length > MAX_HISTORY) undoStack.shift();
+      redoStack.length = 0;
+      updateUndoRedo();
+    }
+
+    function updateUndoRedo() {
+      byId<HTMLButtonElement>('btnUndo').disabled = !undoStack.length;
+      byId<HTMLButtonElement>('btnRedo').disabled = !redoStack.length;
+    }
+
+    let toastTimer: number | undefined;
+    function showToast(msg: string) {
+      const toast = byId('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function copyText(text: string, msg = 'Copied!') {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        (document as unknown as { execCommand(commandId: string): boolean }).execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(msg);
+      } catch (e) {
+        showToast('Copy failed');
+      }
+    }
+
+    // ============================================================
+    // 3. SVG RENDERING
+    // ============================================================
+    const svgEl = byId<SVGSVGElement>('misoSvg');
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const el = <K extends keyof SVGElementTagNameMap>(
+      tag: K,
+      attrs: Record<string, string | number> = {},
+    ): SVGElementTagNameMap[K] => {
+      const node = document.createElementNS(SVG_NS, tag) as SVGElementTagNameMap[K];
+      Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, String(v)));
+      return node;
+    };
+
+    const hexNodes = new Map<string, HexNode>();
+    let bordersGroup: SVGGElement | null = null;
+    let focusRingPoly: SVGPolygonElement | null = null;
+
+    function initSvg() {
+      svgEl.setAttribute('viewBox', viewBox);
+      svgEl.innerHTML = '';
+      hexNodes.clear();
+      const layer = el('g', { id: 'hexLayer' });
+
+      hexes.forEach((h) => {
+        const pts = h.verts.map((v) => `${v.x.toFixed(3)},${v.y.toFixed(3)}`).join(' ');
+        const g = el('g', { class: 'hex-group', 'data-key-id': h.keyId });
+        const poly = el('polygon', {
+          class: 'hex-poly',
+          points: pts,
+          fill: h.segFill,
+          stroke: 'var(--hex-stroke)',
+          'stroke-width': '0.04',
+          'stroke-linejoin': 'round',
+        });
+        const labelText = el('text', {
+          x: h.cx.toFixed(3),
+          y: h.cy.toFixed(3),
+          'text-anchor': 'middle',
+          'dominant-baseline': 'central',
+          'font-weight': '600',
+          'font-size': '0.52',
+          fill: 'var(--ink)',
+          'pointer-events': 'none',
+        });
+        const subText = el('text', {
+          x: h.cx.toFixed(3),
+          y: (h.cy + 0.56).toFixed(3),
+          'text-anchor': 'middle',
+          'dominant-baseline': 'central',
+          'font-family': 'ui-monospace, monospace',
+          'font-weight': '500',
+          'font-size': '0.22',
+          fill: 'var(--muted)',
+          'pointer-events': 'none',
+          opacity: '0',
+        });
+        g.append(poly, labelText, subText);
+        layer.appendChild(g);
+        hexNodes.set(h.keyId, { g, poly, labelText, subText, hex: h });
+      });
+      svgEl.appendChild(layer);
+
+      const borderGroup = el('g', { 'pointer-events': 'none' });
+      borderEdges.forEach((e) => borderGroup.appendChild(el('line', {
+        x1: e.x1.toFixed(3),
+        y1: e.y1.toFixed(3),
+        x2: e.x2.toFixed(3),
+        y2: e.y2.toFixed(3),
+        stroke: 'var(--seg-border)',
+        'stroke-width': '0.11',
+        'stroke-linecap': 'round',
+      })));
+      svgEl.appendChild(borderGroup);
+      bordersGroup = borderGroup;
+
+      const ring = el('polygon', {
+        fill: 'none',
+        stroke: 'var(--pill)',
+        'stroke-width': '0.14',
+        'stroke-linejoin': 'round',
+        'pointer-events': 'none',
+        opacity: '0',
+      });
+      svgEl.appendChild(ring);
+      focusRingPoly = ring;
+    }
+
+    function fontSizeFor(lbl: string): string {
+      if (!lbl) return '0.52';
+      const l = lbl.length;
+      return l <= 1 ? '0.56' : l === 2 ? '0.47' : l === 3 ? '0.39' : l === 4 ? '0.34' : l === 5 ? '0.30' : '0.25';
+    }
+
+    function isDarkColor(hex: string): boolean {
+      if (!hex || !/^#?[0-9a-f]{6}$/i.test(hex)) return false;
+      const c = hex.replace('#', '');
+      const r = parseInt(c.slice(0, 2), 16);
+      const g = parseInt(c.slice(2, 4), 16);
+      const b = parseInt(c.slice(4, 6), 16);
+      return r * 0.299 + g * 0.587 + b * 0.114 < 128;
+    }
+
+    function isSiteDark() {
+      return document.documentElement.dataset.theme === 'dark';
+    }
+
+    function buildConfigSnapshot(): MisoConfig | null {
+      if (!board) return null;
+      const layer: LayerMap = state.layers[state.activeLayer] || {};
+      const qwerty: Record<string, string> = {};
+      const notes: NoteMap = {};
+      const colors: ColorMap = {};
+      hexes.forEach((h) => {
+        qwerty[h.keyId] = (layer[h.keyId] || '').trim();
+        const midi = state.notes?.[h.keyId];
+        if (Number.isFinite(Number(midi))) notes[h.keyId] = Math.round(Number(midi));
+        const color = parseColor(state.colors?.[h.keyId]);
+        if (color) colors[h.keyId] = color;
+      });
+      return {
+        stack: { ...currentStack },
+        directive: stackDirective(currentStack),
+        topology: board.cfg.topology,
+        tileCount: board.cfg.tileCount,
+        keyCount: board.hexes.length,
+        viewBox,
+        hexes: hexes.map((h) => ({
+          keyId: h.keyId,
+          dslId: h.dslId,
+          localIdx: h.localIdx,
+          segId: h.segId,
+          segName: h.segName,
+          segPrefix: h.segPrefix,
+          segFill: h.segFill,
+          q: h.q,
+          r: h.r,
+          row: h.row,
+          col: h.col,
+          cx: h.cx,
+          cy: h.cy,
+          rotY: h.rotY,
+          verts: h.verts.map((v) => ({ x: v.x, y: v.y })),
+        })),
+        qwerty,
+        notes,
+        colors,
+        colorPreset: state.colorPreset || 'custom',
+        colorAnimation: state.colorAnimation || defaultColorAnimation(),
+        layerName: state.layerNames[state.activeLayer] || 'Base',
+        layerIndex: state.activeLayer,
+        layerNames: [...state.layerNames],
+        mappingTarget,
+        domain: domainForMappingTarget(mappingTarget),
+        mode: remapActive ? 'remap' : 'play',
+        musicPreset: state.musicPreset || 'custom',
+        preset: musicPresetToDsl(state.musicPreset || 'custom'),
+        tuning,
+      };
+    }
+
+    function emitConfig() {
+      const detail = buildConfigSnapshot();
+      if (!detail) return;
+      controller.setConfig(detail);
+    }
+
+    function renderKeyboard() {
+      const notesMode = mappingTarget === 'notes';
+      const colorsMode = mappingTarget === 'colors';
+      const layerMap = state.layers[state.activeLayer];
+      const accentMap = state.accents[state.activeLayer];
+      const { showTint, showIds, showCoords, highlightEmpty, showBorders } = state.options;
+      const darkTheme = isSiteDark();
+      let assigned = 0;
+      let empty = 0;
+
+      hexNodes.forEach(({ g, poly, labelText, subText, hex }, keyId) => {
+        const rawColor = colorsMode ? (state.colors?.[keyId] || '') : '';
+        const val = notesMode
+          ? noteNameFromMidi(state.notes?.[keyId])
+          : colorsMode
+            ? rawColor
+            : (layerMap[keyId] || '').trim();
+        const accent = colorsMode ? '' : accentMap[keyId] || '';
+        const isEmpty = !val;
+        isEmpty ? empty++ : assigned++;
+
+        const fill = colorsMode
+          ? (rawColor || 'var(--cell-neutral)')
+          : accent || (showTint ? hex.segFill : 'var(--cell-neutral)');
+        poly.setAttribute('fill', fill);
+
+        if (highlightEmpty && isEmpty) {
+          poly.setAttribute('opacity', '0.42');
+          poly.setAttribute('stroke-dasharray', '0.12 0.08');
+        } else {
+          poly.setAttribute('opacity', '1');
+          poly.removeAttribute('stroke-dasharray');
+        }
+
+        const darkFill = colorsMode
+          ? (rawColor ? isDarkColor(rawColor) : darkTheme)
+          : accent
+            ? isDarkColor(accent)
+            : darkTheme;
+        const displayVal = colorsMode ? rawColor.toUpperCase() : val;
+        labelText.textContent = displayVal;
+        labelText.setAttribute('font-size', fontSizeFor(displayVal));
+        labelText.setAttribute('fill', darkFill ? '#f4f4f5' : '#1f1f1f');
+
+        const subParts = [];
+        if (showIds) subParts.push(hex.dslId);
+        if (showCoords) subParts.push(`(${hex.q},${hex.r})`);
+        const hasSub = subParts.length > 0;
+        subText.textContent = subParts.join(' ');
+        subText.setAttribute('opacity', hasSub ? '1' : '0');
+        subText.setAttribute('fill', darkFill ? '#d4d4d8' : '#6b6b68');
+        labelText.setAttribute('y', hasSub ? (hex.cy - 0.11).toFixed(3) : hex.cy.toFixed(3));
+
+        g.classList.toggle('selected', keyId === selectedKeyId || keyId === swapSourceKeyId);
+      });
+
+      bordersGroup?.setAttribute('opacity', showBorders ? '1' : '0');
+
+      const ringId = selectedKeyId || swapSourceKeyId;
+      const ringNode = ringId ? hexNodes.get(ringId) : undefined;
+      if (ringId && ringNode && focusRingPoly) {
+        const h = ringNode.hex;
+        focusRingPoly.setAttribute('points', h.verts.map((v) => `${v.x.toFixed(3)},${v.y.toFixed(3)}`).join(' '));
+        focusRingPoly.setAttribute('stroke', swapMode && swapSourceKeyId ? '#2563eb' : 'var(--pill)');
+        focusRingPoly.setAttribute('opacity', '1');
+      } else {
+        focusRingPoly?.setAttribute('opacity', '0');
+      }
+
+      byId('assignedCount').textContent = String(assigned);
+      byId('totalCount').textContent = String(hexes.length);
+      byId('emptyCount').textContent = `${empty} empty`;
+      updateInspector();
+      syncMusicPresetUI();
+      syncColorPresetUI();
+      syncColorAnimationUI();
+      emitConfig();
+    }
+
+    function updateInspector() {
+      const badge = byId('statusBadge');
+      const idEl = byId('inspectorKeyId');
+      const inputEl = byId<HTMLInputElement>('labelInput');
+      const clearBtn = byId<HTMLButtonElement>('btnClearKey');
+      const resetBtn = byId<HTMLButtonElement>('btnResetAccent');
+      const meta = byId('inspectorMeta');
+      const swatches = root.querySelectorAll<HTMLButtonElement>('.accent-btn');
+
+      if (!selectedKeyId || !hexNodes.has(selectedKeyId)) {
+        badge.textContent = swapMode ? 'Swap Mode: Click first key' : 'No key selected';
+        idEl.textContent = '—';
+        inputEl.value = '';
+        inputEl.disabled = true;
+        clearBtn.disabled = true;
+        resetBtn.disabled = true;
+        swatches.forEach((b) => {
+          b.disabled = true;
+          b.classList.remove('selected');
+        });
+        meta.innerHTML = '<span>Segment: —</span><span>Axial: —</span>';
+        return;
+      }
+      const h = hexNodes.get(selectedKeyId)!.hex;
+      const notesMode = mappingTarget === 'notes';
+      const colorsMode = mappingTarget === 'colors';
+      const val = notesMode
+        ? noteNameFromMidi(state.notes?.[selectedKeyId])
+        : colorsMode
+          ? state.colors?.[selectedKeyId] || ''
+          : state.layers[state.activeLayer][selectedKeyId] || '';
+      const acc = colorsMode ? val : state.accents[state.activeLayer][selectedKeyId] || '';
+      const displayId = h.dslId;
+      badge.textContent = swapMode && swapSourceKeyId
+        ? `Swapping ${dslIdFor(swapSourceKeyId)} → click target`
+        : `Selected: ${displayId} (${val || 'empty'})`;
+      idEl.textContent = displayId;
+      inputEl.value = val;
+      inputEl.placeholder = notesMode
+        ? 'e.g. C4, F#3, Bb2...'
+        : colorsMode
+          ? 'e.g. #ff9f43'
+          : 'e.g. MO(1), Bksp, Tab, Caps...';
+      inputEl.disabled = false;
+      clearBtn.disabled = false;
+      resetBtn.disabled = false;
+      swatches.forEach((b) => {
+        b.disabled = false;
+        b.classList.toggle('selected', b.dataset.color === acc);
+      });
+      meta.innerHTML = `<span>Segment: ${h.segName}</span><span>Axial: (${h.q}, ${h.r})</span>`;
+    }
+
+    // ============================================================
+    // 4. TEXT DSL EXPORT / IMPORT / SHARE
+    // ============================================================
+    const dslTextarea = byId<HTMLTextAreaElement>('dslTextarea');
+    const dslFeedback = byId('dslFeedback');
+    const dslDiffMode = byId<HTMLInputElement>('dslDiffMode');
+    const dslCountInfo = byId('dslCountInfo');
+
+    function updateDslLineCount() {
+      const lines = dslTextarea.value.split('\n').length;
+      dslCountInfo.textContent = `${lines} ${lines === 1 ? 'line' : 'lines'}`;
+    }
+    dslTextarea.addEventListener('input', updateDslLineCount);
+
+    function exportDsl(allLayers = false, silent = false) {
+      const diff = dslDiffMode.checked;
+      dslTextarea.value = serializeDslDocument({
+        mode: remapActive ? 'remap' : 'play',
+        domain: domainForMappingTarget(mappingTarget),
+        mappingTarget,
+        musicPreset: state.musicPreset || 'custom',
+        colorPreset: state.colorPreset || 'custom',
+        colorAnimation: state.colorAnimation || defaultColorAnimation(),
+        colors: state.colors || {},
+        tuning,
+        stack: currentStack,
+        diff,
+        allLayers,
+        activeLayer: state.activeLayer,
+        layers: state.layers.map((map, layerIdx) => ({
+          layerIdx,
+          name: state.layerNames[layerIdx] || `Layer ${layerIdx}`,
+          map,
+          accents: state.accents[layerIdx] || {},
+        })),
+        notes: state.notes || {},
+        hexes,
+        defaultLayer0,
+      });
+      updateDslLineCount();
+      if (!silent) {
+        showDslFeedback(
+          'ok',
+          allLayers ? 'Exported all layers and notes to DSL.' : `Exported "${state.layerNames[state.activeLayer]}" and notes to DSL.`,
+        );
+      }
+    }
+
+    function showDslFeedback(type: 'ok' | 'error', message: string, details: string[] = []) {
+      dslFeedback.className = `dsl-feedback show ${type}`;
+      let html = `<strong>${escapeHtml(message)}</strong>`;
+      if (details.length) {
+        html += '<ul>' + details.slice(0, 8).map((d) => `<li>${escapeHtml(d)}</li>`).join('') + (details.length > 8 ? `<li>…and ${details.length - 8} more</li>` : '') + '</ul>';
+      }
+      dslFeedback.innerHTML = html;
+    }
+
+    function escapeHtml(s: string): string {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function findOrSelectLayer(name: string): number {
+      const target = name.trim().toLowerCase();
+      const exact = state.layerNames.findIndex((n) => n.toLowerCase() === target);
+      if (exact !== -1) return exact;
+      const partial = state.layerNames.findIndex((n) => n.toLowerCase().includes(target));
+      if (partial !== -1) return partial;
+      const num = /^layer\s*(\d+)$/i.exec(name.trim());
+      if (num) return Math.max(0, Math.min(3, parseInt(num[1], 10)));
+      return -1;
+    }
+
+    function resolveKeyReference(lhs: string, stack: StackConfig) {
+      return resolveKeyReferencePure(lhs, stack, {
+        axial: hexByAxial,
+        keyIds: hexById,
+      });
+    }
+
+    function importDsl(
+      text: string,
+      silentIfEmpty = false,
+      fallbackStack: StackConfig | null = null,
+      opts: { share?: boolean } = {},
+    ) {
+      if (!text.trim()) {
+        if (!silentIfEmpty) showDslFeedback('error', 'DSL text box is empty. Paste a keymap snippet first.');
+        return;
+      }
+
+      const actionBefore = remapActive ? 'remap' : 'play';
+      const header = parseStackHeader(text);
+      const meta = parseMetaHeaders(text);
+      const hasNotesLayer = /^\s*@layer\s+notes?\b/im.test(text);
+      const hasColorsLayer = /^\s*@layer\s+colors?\b/im.test(text);
+      const unified = meta.unified || hasNotesLayer || hasColorsLayer;
+      const targetStack = header.stack || normalizeStack(fallbackStack || DEFAULT_STACK_3);
+      const targetKey = stackKey(targetStack);
+      if (!board || stackKey(currentStack) !== targetKey) {
+        ensureRemapStackView(targetStack, { exportDsl: false });
+      } else {
+        activateRemapView();
+      }
+
+      const targetMapping: MappingTarget =
+        meta.domain ||
+        parseMappingHeader(text) ||
+        (hasColorsLayer ? 'colors' : hasNotesLayer ? 'notes' : 'qwerty');
+      if (mappingTarget !== targetMapping) {
+        mappingTarget = targetMapping;
+        syncMappingTargetUI();
+      }
+
+      if (meta.tuning != null) {
+        setTuning(meta.tuning, { silent: true });
+      }
+
+      const musicPreset = targetMapping === 'notes' ? normalizeMusicPreset(meta.presetRaw) : null;
+      const colorPreset = targetMapping === 'colors' ? normalizeColorPreset(meta.presetRaw) : null;
+      const qpresetRaw = String(meta.presetRaw || '').toLowerCase();
+      const qwertyPreset = targetMapping === 'qwerty'
+        ? (qpresetRaw === 'extras'
+          ? 'extras'
+          : (qpresetRaw === 'default' || qpresetRaw === 'qwerty')
+            ? 'default'
+            : null)
+        : null;
+
+      const lines = text.split(/\r?\n/);
+      const warnings: string[] = [...header.warnings, ...meta.warnings];
+      const updates: Array<{ layerIdx: number; keyId: string; label: string; color?: string }> = [];
+      const noteUpdates: Array<{ keyId: string; midi: number | null }> = [];
+      const colorUpdates: Array<{ keyId: string; color: string | null }> = [];
+      const touchedLayers = new Set<number>();
+      const clearedLayers = new Set<number>();
+      let clearedNotes = false;
+      let clearedColors = false;
+      let layerSectionsSeen = false;
+      let firstQwertyLayer: number | null = null;
+      let section: MappingTarget = targetMapping;
+      let targetLayer = state.activeLayer;
+      const keyHint = board.cfg.segments.map((seg) => `${seg.dslPrefix}.0–${seg.dslPrefix}.30`).join(', ');
+
+      lines.forEach((rawLine, i) => {
+        const lineNo = i + 1;
+        let line = rawLine.trim();
+        if (!line || line.startsWith('#')) return;
+        if (/^@(?:stack|layout|mapping|domain|mode|preset|tuning|animation)\b/i.test(line)) return;
+        line = line.replace(/\s+#(?![0-9a-fA-F]{3,6}\b).*$/, '').trim();
+        if (!line) return;
+
+        if (line.startsWith('@layer')) {
+          const lname = line.slice(6).trim();
+          if (/^notes?$/i.test(lname)) {
+            section = 'notes';
+            if (unified) clearedNotes = true;
+            return;
+          }
+          if (/^colors?$/i.test(lname)) {
+            section = 'colors';
+            if (unified) clearedColors = true;
+            return;
+          }
+          section = 'qwerty';
+          layerSectionsSeen = true;
+          const found = findOrSelectLayer(lname);
+          if (found === -1) {
+            warnings.push(`Line ${lineNo}: Unknown layer "${lname}" (using current layer).`);
+            targetLayer = state.activeLayer;
+            if (firstQwertyLayer == null) firstQwertyLayer = targetLayer;
+          } else {
+            targetLayer = found;
+            if (firstQwertyLayer == null) firstQwertyLayer = found;
+            if (unified) clearedLayers.add(found);
+          }
+          return;
+        }
+
+        const eqIdx = line.indexOf('=');
+        if (eqIdx === -1) {
+          warnings.push(`Line ${lineNo}: Expected "KEY_ID = LABEL" syntax.`);
+          return;
+        }
+
+        const lhs = line.slice(0, eqIdx).trim();
+        let rhs = line.slice(eqIdx + 1).trim();
+        if (!rhs) {
+          warnings.push(`Line ${lineNo}: Missing label after "=". Use "_" for blank.`);
+          return;
+        }
+
+        const resolved = resolveKeyReference(lhs, targetStack);
+        if (!resolved.keyId) {
+          warnings.push(`Line ${lineNo}: ${resolved.error} Use ${keyHint}, or (q,r).`);
+          return;
+        }
+        const keyId = resolved.keyId;
+
+        if (section === 'notes') {
+          const cleared = rhs === '_' || rhs.toLowerCase() === 'blank' || rhs.toLowerCase() === 'kc_no';
+          const midi = cleared ? null : midiFromNoteName(rhs);
+          if (!cleared && midi == null) {
+            warnings.push(`Line ${lineNo}: Invalid note "${rhs}". Use names like C4, F#3, or a MIDI number 0–127.`);
+            return;
+          }
+          noteUpdates.push({ keyId, midi });
+          return;
+        }
+
+        if (section === 'colors') {
+          const cleared = rhs === '_' || rhs.toLowerCase() === 'blank' || rhs.toLowerCase() === 'kc_no';
+          const parsed = cleared ? null : parseColor(rhs);
+          if (!cleared && parsed == null) {
+            warnings.push(`Line ${lineNo}: Invalid color "${rhs}". Use hex like #ff9f43 or #f93.`);
+            return;
+          }
+          colorUpdates.push({ keyId, color: parsed });
+          return;
+        }
+
+        let color: string | undefined;
+        const colorMatch = /^(.*?)\s+(#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3}))$/.exec(rhs);
+        if (colorMatch) {
+          rhs = colorMatch[1].trim();
+          color = colorMatch[2];
+          if (color.length === 4) {
+            color = '#' + color[1] + color[1] + color[2] + color[2] + color[3] + color[3];
+          }
+        }
+
+        const label = rhs === '_' || rhs.toLowerCase() === 'kc_no' || rhs.toLowerCase() === 'blank' ? '' : rhs;
+        updates.push({ layerIdx: targetLayer, keyId, label, color });
+        touchedLayers.add(targetLayer);
+      });
+
+      if (
+        !updates.length &&
+        !noteUpdates.length &&
+        !colorUpdates.length &&
+        !musicPreset &&
+        !qwertyPreset &&
+        !colorPreset &&
+        !clearedNotes &&
+        !clearedColors &&
+        !clearedLayers.size
+      ) {
+        showDslFeedback('error', 'No valid key mappings found in DSL.', warnings);
+        return;
+      }
+
+      pushUndo();
+
+      // Presets act as a baseline; explicit @layer lines override them.
+      if (musicPreset) {
+        state.notes = notesPresetFor(hexes, musicPreset);
+        state.musicPreset = musicPreset;
+      } else if (clearedNotes) {
+        state.notes = {};
+        state.musicPreset = 'custom';
+      }
+
+      let qPresetLayer = -1;
+      if (qwertyPreset && targetMapping === 'qwerty') {
+        const layerCandidate = layerSectionsSeen ? (firstQwertyLayer ?? 0) : state.activeLayer;
+        if (!layerSectionsSeen || layerCandidate === 0) {
+          qPresetLayer = layerCandidate;
+          state.layers[qPresetLayer] = { ...(qwertyPreset === 'extras' ? extrasLayer0 : defaultLayer0) };
+          state.accents[qPresetLayer] = {};
+        }
+      }
+
+      if (clearedLayers.size) {
+        clearedLayers.forEach((idx) => {
+          if (idx === qPresetLayer) return;
+          state.layers[idx] = emptyLayerMap();
+          state.accents[idx] = {};
+        });
+      }
+
+      if (colorPreset) {
+        state.colors = colorPresetFor(hexes, colorPreset);
+        state.colorPreset = colorPreset;
+      } else if (clearedColors) {
+        state.colors = {};
+        state.colorPreset = 'custom';
+      }
+      if (meta.animation) {
+        state.colorAnimation = { ...meta.animation };
+      }
+
+      updates.forEach((u) => {
+        state.layers[u.layerIdx][u.keyId] = u.label;
+        if (u.color !== undefined) state.accents[u.layerIdx][u.keyId] = u.color;
+      });
+      if (noteUpdates.length) {
+        if (!state.notes) state.notes = {};
+        noteUpdates.forEach((u) => {
+          if (u.midi == null) delete state.notes[u.keyId];
+          else state.notes[u.keyId] = u.midi;
+        });
+        if (!musicPreset) state.musicPreset = 'custom';
+      }
+      if (colorUpdates.length) {
+        if (!state.colors) state.colors = {};
+        colorUpdates.forEach((u) => {
+          if (u.color == null) delete state.colors[u.keyId];
+          else state.colors[u.keyId] = u.color;
+        });
+        if (!colorPreset) state.colorPreset = 'custom';
+      }
+
+      saveState();
+      updateUndoRedo();
+      renderLayerTabs();
+      renderPalette();
+      syncTuningUI();
+      syncMusicPresetUI();
+      renderKeyboard();
+
+      const parts = [];
+      if (updates.length) parts.push(`${updates.length} key mapping${updates.length === 1 ? '' : 's'}`);
+      if (noteUpdates.length) parts.push(`${noteUpdates.length} note mapping${noteUpdates.length === 1 ? '' : 's'}`);
+      if (colorUpdates.length) parts.push(`${colorUpdates.length} color mapping${colorUpdates.length === 1 ? '' : 's'}`);
+      const msg = parts.length ? `Imported ${parts.join(' and ')}.` : 'Applied DSL headers.';
+      showDslFeedback(warnings.length ? 'error' : 'ok', msg, warnings);
+      showToast(msg);
+
+      const targetMode = meta.mode || (opts.share ? 'remap' : actionBefore);
+      if (targetMode === 'play') activatePlayView();
+      else activateRemapView();
+    }
+
+    byId('btnDslExportLayer').addEventListener('click', () => exportDsl(false));
+    byId('btnDslExportAll').addEventListener('click', () => exportDsl(true));
+    byId('btnDslImport').addEventListener('click', () => importDsl(dslTextarea.value));
+    byId('btnDslCopy').addEventListener('click', () => copyText(dslTextarea.value, 'DSL copied!'));
+    byId('btnDslShareUrl').addEventListener('click', () => {
+      if (!dslTextarea.value.trim()) exportDsl(false);
+      const encoded = encodeURIComponent(dslTextarea.value);
+      const hashKey = board.cfg.tileCount === 4 ? '#dsl4=' : '#dsl=';
+      const url = `${location.href.split('#')[0]}${hashKey}${encoded}`;
+      copyText(url, 'Share URL copied!');
+    });
+
+    // ============================================================
+    // 5. CORE ACTIONS & INTERACTIONS
+    // ============================================================
+    function dslIdFor(keyId: string): string {
+      return hexById.get(keyId)?.dslId || keyId;
+    }
+
+    function assignKey(keyId: string, label: string) {
+      if (!keyId || !hexNodes.has(keyId)) return;
+      const val = label === '_' ? '' : label;
+      if ((state.layers[state.activeLayer][keyId] || '') === val) return;
+      pushUndo();
+      state.layers[state.activeLayer][keyId] = val;
+      saveState();
+      renderKeyboard();
+    }
+
+    function assignNote(keyId: string, midi: number | null | undefined) {
+      if (!keyId || !hexNodes.has(keyId)) return;
+      const next = midi == null ? null : Math.round(Number(midi));
+      const current = state.notes?.[keyId] ?? null;
+      if (current === next) return;
+      pushUndo();
+      if (!state.notes) state.notes = {};
+      if (next == null) delete state.notes[keyId];
+      else state.notes[keyId] = next;
+      state.musicPreset = 'custom';
+      saveState();
+      renderKeyboard();
+    }
+
+    function assignColor(keyId: string, color: string | null) {
+      if (!keyId || !hexNodes.has(keyId)) return;
+      const next = color == null ? null : parseColor(color);
+      if (color != null && next == null) return;
+      const current = parseColor(state.colors?.[keyId]);
+      if (current === next) return;
+      pushUndo();
+      if (!state.colors) state.colors = {};
+      if (next == null) delete state.colors[keyId];
+      else state.colors[keyId] = next;
+      state.colorPreset = 'custom';
+      saveState();
+      renderKeyboard();
+    }
+
+    function syncMappingTargetUI() {
+      root.dataset.remapTarget = mappingTarget;
+      document.querySelectorAll<HTMLElement>('.miso-remap').forEach((el) => {
+        el.dataset.remapTarget = mappingTarget;
+      });
+      if (page) page.dataset.domain = domainForMappingTarget(mappingTarget);
+      document.querySelectorAll<HTMLButtonElement>('[data-mapping-target]').forEach((b) => {
+        const active = b.dataset.mappingTarget === mappingTarget;
+        b.classList.toggle('active', active);
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      const inspectorLabel = byId('keyInspectorLabel');
+      if (inspectorLabel) {
+        inspectorLabel.textContent = mappingTarget === 'notes'
+          ? 'Note Assignment'
+          : mappingTarget === 'colors'
+            ? 'LED Color (hex)'
+            : 'Custom Key Label';
+      }
+      const remapDesc = byId('remapDescription');
+      if (remapDesc) {
+        remapDesc.textContent = mappingTarget === 'colors'
+          ? 'Remap LED colors per key, apply color presets, preview LED animations, and share them with the Text DSL.'
+          : mappingTarget === 'notes'
+            ? 'Remap note assignments per key, choose musical presets and tuning, and share them with the Text DSL.'
+            : board.cfg.description;
+      }
+    }
+
+    function setMappingTarget(target: string | undefined) {
+      const next: MappingTarget = target === 'notes' ? 'notes' : target === 'colors' ? 'colors' : 'qwerty';
+      mappingTarget = next;
+      syncMappingTargetUI();
+      renderPalette();
+      renderKeyboard();
+      exportDsl(false, true);
+    }
+
+    function swapKeys(a: string, b: string) {
+      if (!a || !b || a === b) return;
+      pushUndo();
+      if (mappingTarget === 'colors') {
+        if (!state.colors) state.colors = {};
+        const tv = state.colors[a] ?? null;
+        const bv = state.colors[b] ?? null;
+        if (bv == null) delete state.colors[a];
+        else state.colors[a] = bv;
+        if (tv == null) delete state.colors[b];
+        else state.colors[b] = tv;
+        state.colorPreset = 'custom';
+        selectedKeyId = b;
+        saveState();
+        renderKeyboard();
+        showToast(`Swapped ${dslIdFor(a)} ↔ ${dslIdFor(b)}`);
+        return;
+      }
+      if (mappingTarget === 'notes') {
+        if (!state.notes) state.notes = {};
+        const tv = state.notes[a] ?? null;
+        const bv = state.notes[b] ?? null;
+        if (bv == null) delete state.notes[a];
+        else state.notes[a] = bv;
+        if (tv == null) delete state.notes[b];
+        else state.notes[b] = tv;
+        selectedKeyId = b;
+        saveState();
+        renderKeyboard();
+        showToast(`Swapped ${dslIdFor(a)} ↔ ${dslIdFor(b)}`);
+        return;
+      }
+      const lm = state.layers[state.activeLayer];
+      const am = state.accents[state.activeLayer];
+      const tv = lm[a] || '';
+      lm[a] = lm[b] || '';
+      lm[b] = tv;
+      const ta = am[a] || '';
+      if (am[b]) am[a] = am[b];
+      else delete am[a];
+      if (ta) am[b] = ta;
+      else delete am[b];
+      selectedKeyId = b;
+      saveState();
+      renderKeyboard();
+      showToast(`Swapped ${dslIdFor(a)} ↔ ${dslIdFor(b)}`);
+    }
+
+    let drag: DragState = { active: false, dragging: false, src: null, over: null, sx: 0, sy: 0 };
+    const dragGhost = byId('dragGhost');
+
+    svgEl.addEventListener('pointerdown', (e) => {
+      const g = (e.target as Element | null)?.closest<SVGGElement>('.hex-group');
+      if (!g) return;
+      drag = {
+        active: true,
+        dragging: false,
+        src: g.getAttribute('data-key-id'),
+        over: null,
+        sx: e.clientX,
+        sy: e.clientY,
+      };
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!drag.active) return;
+      const src = drag.src;
+      if (!src) return;
+      if (!drag.dragging && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 6) {
+        drag.dragging = true;
+        hexNodes.get(src)?.g.classList.add('dragging');
+        dragGhost.textContent = `Swap: ${dslIdFor(src)} (${state.layers[state.activeLayer][src] || 'empty'})`;
+        dragGhost.style.display = 'block';
+      }
+      if (drag.dragging) {
+        dragGhost.style.left = `${e.clientX}px`;
+        dragGhost.style.top = `${e.clientY}px`;
+        const target = document.elementFromPoint(e.clientX, e.clientY)?.closest<SVGGElement>('.hex-group');
+        const overId = target ? target.getAttribute('data-key-id') : null;
+        if (overId !== drag.over) {
+          if (drag.over) hexNodes.get(drag.over)?.g.classList.remove('drag-over');
+          drag.over = overId;
+          if (overId && overId !== src) hexNodes.get(overId)?.g.classList.add('drag-over');
+        }
+      }
+    });
+    window.addEventListener('pointerup', () => {
+      if (!drag.active) return;
+      const { dragging, src, over } = drag;
+      if (src) hexNodes.get(src)?.g.classList.remove('dragging');
+      if (over) hexNodes.get(over)?.g.classList.remove('drag-over');
+      dragGhost.style.display = 'none';
+      if (dragging && over && over !== src && src) {
+        swapKeys(src, over);
+      } else if (!dragging && src) {
+        if (swapMode) {
+          if (!swapSourceKeyId) {
+            swapSourceKeyId = src;
+            selectedKeyId = src;
+          } else if (swapSourceKeyId === src) {
+            swapSourceKeyId = null;
+          } else {
+            const a = swapSourceKeyId;
+            swapSourceKeyId = null;
+            swapKeys(a, src);
+          }
+        } else {
+          selectedKeyId = src;
+        }
+        renderKeyboard();
+      }
+      drag.active = false;
+    });
+
+    const KEY_MAP: Record<string, string> = {
+      ' ': 'Space',
+      Escape: 'Esc',
+      Backspace: 'Bksp',
+      Delete: 'Del',
+      Control: 'Ctrl',
+      Meta: 'Win',
+      ArrowLeft: '←',
+      ArrowUp: '↑',
+      ArrowDown: '↓',
+      ArrowRight: '→',
+      CapsLock: 'Caps',
+      PageUp: 'PgUp',
+      PageDown: 'PgDn',
+      Insert: 'Ins',
+      ContextMenu: 'Menu',
+      PrintScreen: 'PrtSc',
+    };
+
+    window.addEventListener('keydown', (e) => {
+      if (!remapActive) return;
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName.toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable) return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+        e.preventDefault();
+        performUndo();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) {
+        e.preventDefault();
+        performRedo();
+        return;
+      }
+      if (mappingTarget !== 'qwerty') return;
+      if (!listenForKey || !selectedKeyId) return;
+      e.preventDefault();
+      let lbl = KEY_MAP[e.key] || e.key;
+      if (lbl.length === 1) lbl = lbl.toUpperCase();
+      assignKey(selectedKeyId, lbl);
+      showToast(`Mapped ${dslIdFor(selectedKeyId)} → ${lbl}`);
+    });
+
+    // ============================================================
+    // 6. UI WIRING (Layers, Toggles, Palette, Modals)
+    // ============================================================
+    function renderLayerTabs() {
+      const container = byId('layerTabs');
+      container.innerHTML = '';
+      state.layerNames.forEach((name, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `tab-btn${idx === state.activeLayer ? ' active' : ''}`;
+        b.textContent = name;
+        b.addEventListener('click', () => {
+          state.activeLayer = idx;
+          swapSourceKeyId = null;
+          renderLayerTabs();
+          saveState();
+          renderKeyboard();
+        });
+        container.appendChild(b);
+      });
+    }
+
+    const renameModal = byId('renameModal');
+    const renameInput = byId<HTMLInputElement>('renameInput');
+    byId('btnRenameLayer').addEventListener('click', () => {
+      renameInput.value = state.layerNames[state.activeLayer];
+      renameModal.classList.add('open');
+      renameInput.focus();
+    });
+    byId('closeRenameModal').addEventListener('click', () => renameModal.classList.remove('open'));
+    byId('cancelRename').addEventListener('click', () => renameModal.classList.remove('open'));
+    byId('saveRename').addEventListener('click', () => {
+      const v = renameInput.value.trim();
+      if (v) {
+        pushUndo();
+        state.layerNames[state.activeLayer] = v;
+        saveState();
+        renderLayerTabs();
+        showToast(`Renamed to "${v}"`);
+      }
+      renameModal.classList.remove('open');
+    });
+
+    byId('btnDupLayer').addEventListener('click', () => {
+      const nextIdx = (state.activeLayer + 1) % 4;
+      pushUndo();
+      state.layers[nextIdx] = { ...state.layers[state.activeLayer] };
+      state.accents[nextIdx] = { ...state.accents[state.activeLayer] };
+      state.activeLayer = nextIdx;
+      saveState();
+      renderLayerTabs();
+      renderKeyboard();
+      showToast(`Duplicated into "${state.layerNames[nextIdx]}"`);
+    });
+
+    const syncBtn = (id: string, active: boolean) => byId(id).classList.toggle('btn-pill', active);
+    function syncAllToggles() {
+      syncBtn('toggleTint', state.options.showTint);
+      syncBtn('toggleIds', state.options.showIds);
+      syncBtn('toggleCoords', state.options.showCoords);
+      syncBtn('toggleUnmapped', state.options.highlightEmpty);
+      syncBtn('toggleBorders', state.options.showBorders);
+    }
+
+    byId('toggleTint').addEventListener('click', () => { state.options.showTint = !state.options.showTint; syncAllToggles(); saveState(); renderKeyboard(); });
+    byId('toggleIds').addEventListener('click', () => { state.options.showIds = !state.options.showIds; syncAllToggles(); saveState(); renderKeyboard(); });
+    byId('toggleCoords').addEventListener('click', () => { state.options.showCoords = !state.options.showCoords; syncAllToggles(); saveState(); renderKeyboard(); });
+    byId('toggleUnmapped').addEventListener('click', () => { state.options.highlightEmpty = !state.options.highlightEmpty; syncAllToggles(); saveState(); renderKeyboard(); });
+    byId('toggleBorders').addEventListener('click', () => { state.options.showBorders = !state.options.showBorders; syncAllToggles(); saveState(); renderKeyboard(); });
+
+    byId('toggleListen').addEventListener('click', () => {
+      listenForKey = !listenForKey;
+      byId('toggleListen').classList.toggle('btn-pill', listenForKey);
+      const dot = byId('listenDot');
+      dot.className = listenForKey ? 'dot-green pulse' : 'dot-gray';
+    });
+    byId('toggleSwapMode').addEventListener('click', () => {
+      swapMode = !swapMode;
+      swapSourceKeyId = null;
+      byId('toggleSwapMode').classList.toggle('btn-blue', swapMode);
+      renderKeyboard();
+    });
+
+    const labelInput = byId<HTMLInputElement>('labelInput');
+    labelInput.addEventListener('input', () => {
+      if (!selectedKeyId) return;
+      if (mappingTarget === 'notes') {
+        const midi = midiFromNoteName(labelInput.value);
+        if (midi == null) return;
+        assignNote(selectedKeyId, midi);
+        return;
+      }
+      if (mappingTarget === 'colors') {
+        const raw = labelInput.value.trim();
+        if (raw === '') {
+          assignColor(selectedKeyId, null);
+          return;
+        }
+        const parsed = parseColor(raw);
+        if (parsed) assignColor(selectedKeyId, parsed);
+        return;
+      }
+      state.layers[state.activeLayer][selectedKeyId] = labelInput.value;
+      saveState();
+      renderKeyboard();
+    });
+    labelInput.addEventListener('change', () => {
+      if (!selectedKeyId) return;
+      if (mappingTarget === 'notes' || mappingTarget === 'colors') updateInspector();
+    });
+    byId('btnClearKey').addEventListener('click', () => {
+      if (!selectedKeyId) return;
+      if (mappingTarget === 'notes') {
+        assignNote(selectedKeyId, null);
+        updateInspector();
+      } else if (mappingTarget === 'colors') {
+        assignColor(selectedKeyId, null);
+        updateInspector();
+      } else {
+        assignKey(selectedKeyId, '');
+      }
+      showToast(`Cleared ${dslIdFor(selectedKeyId)}`);
+    });
+    root.querySelectorAll<HTMLButtonElement>('.accent-btn').forEach((b) => b.addEventListener('click', () => {
+      if (!selectedKeyId) return;
+      if (mappingTarget === 'colors') {
+        assignColor(selectedKeyId, b.dataset.color || null);
+        return;
+      }
+      pushUndo();
+      if (b.dataset.color) state.accents[state.activeLayer][selectedKeyId] = b.dataset.color;
+      else delete state.accents[state.activeLayer][selectedKeyId];
+      saveState();
+      renderKeyboard();
+    }));
+    byId('btnResetAccent').addEventListener('click', () => {
+      if (!selectedKeyId) return;
+      if (mappingTarget === 'colors') {
+        assignColor(selectedKeyId, null);
+        updateInspector();
+        return;
+      }
+      pushUndo();
+      delete state.accents[state.activeLayer][selectedKeyId];
+      saveState();
+      renderKeyboard();
+    });
+
+    function renderPalette() {
+      const tabs = byId('paletteTabs');
+      const grid = byId('paletteGrid');
+      if (mappingTarget === 'colors') {
+        tabs.innerHTML = '';
+        tabs.hidden = true;
+        grid.innerHTML = '';
+        COLOR_PALETTE.forEach((color) => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'chip color-chip';
+          chip.dataset.paletteColor = color;
+          chip.style.background = color;
+          chip.title = color;
+          chip.setAttribute('aria-label', `Assign ${color}`);
+          chip.addEventListener('click', () => {
+            if (!selectedKeyId) return showToast('Select a hex key first');
+            assignColor(selectedKeyId, color);
+            showToast(`Mapped ${dslIdFor(selectedKeyId)} → ${color}`);
+          });
+          grid.appendChild(chip);
+        });
+        return;
+      }
+      if (mappingTarget === 'notes') {
+        tabs.innerHTML = '';
+        tabs.hidden = true;
+        grid.innerHTML = '';
+        for (let octave = 2; octave <= 6; octave += 1) {
+          for (let pc = 0; pc < 12; pc += 1) {
+            const midi = (octave + 1) * 12 + pc;
+            const label = noteNameFromMidi(midi);
+            const c = document.createElement('button');
+            c.type = 'button';
+            c.className = 'chip';
+            c.textContent = label;
+            c.addEventListener('click', () => {
+              if (!selectedKeyId) return showToast('Select a hex key first');
+              assignNote(selectedKeyId, midi);
+              showToast(`Mapped ${dslIdFor(selectedKeyId)} → ${label}`);
+            });
+            grid.appendChild(c);
+          }
+        }
+        return;
+      }
+      tabs.hidden = false;
+      tabs.innerHTML = '';
+      (Object.keys(KEY_PALETTE) as PaletteCategory[]).forEach((cat) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `tab-btn${cat === activePaletteCat ? ' active' : ''}`;
+        b.textContent = cat;
+        b.addEventListener('click', () => {
+          activePaletteCat = cat;
+          renderPalette();
+        });
+        tabs.appendChild(b);
+      });
+      grid.innerHTML = '';
+      KEY_PALETTE[activePaletteCat].forEach((k) => {
+        const c = document.createElement('button');
+        c.type = 'button';
+        c.className = 'chip';
+        c.textContent = k === '_' ? '_ (blank)' : k;
+        c.addEventListener('click', () => {
+          if (!selectedKeyId) return showToast('Select a hex key first');
+          assignKey(selectedKeyId, k);
+          showToast(`Mapped ${dslIdFor(selectedKeyId)} → ${k === '_' ? 'blank' : k}`);
+        });
+        grid.appendChild(c);
+      });
+    }
+
+    function snapshotState(): string {
+      return JSON.stringify({
+        layers: state.layers,
+        accents: state.accents,
+        layerNames: state.layerNames,
+        notes: state.notes,
+        musicPreset: state.musicPreset,
+        colors: state.colors,
+        colorPreset: state.colorPreset,
+        colorAnimation: state.colorAnimation,
+      });
+    }
+    function restoreSnapshot(prev: StateSnapshot) {
+      state.layers = prev.layers;
+      state.accents = prev.accents;
+      state.layerNames = prev.layerNames;
+      state.notes = prev.notes || {};
+      state.musicPreset = normalizeMusicPreset(prev.musicPreset) || 'custom';
+      state.colors = prev.colors || {};
+      state.colorPreset = normalizeColorPreset(prev.colorPreset) || 'custom';
+      state.colorAnimation = normalizeColorAnimation(prev.colorAnimation) ?? defaultColorAnimation();
+    }
+    function performUndo() {
+      if (!undoStack.length) return;
+      redoStack.push(snapshotState());
+      restoreSnapshot(JSON.parse(undoStack.pop()!));
+      saveState();
+      updateUndoRedo();
+      renderLayerTabs();
+      renderKeyboard();
+      renderPalette();
+      showToast('Undone');
+    }
+    function performRedo() {
+      if (!redoStack.length) return;
+      undoStack.push(snapshotState());
+      restoreSnapshot(JSON.parse(redoStack.pop()!));
+      saveState();
+      updateUndoRedo();
+      renderLayerTabs();
+      renderKeyboard();
+      renderPalette();
+      showToast('Redone');
+    }
+    byId('btnUndo').addEventListener('click', performUndo);
+    byId('btnRedo').addEventListener('click', performRedo);
+    byId('presetQwerty').addEventListener('click', () => {
+      pushUndo();
+      state.layers[state.activeLayer] = { ...defaultLayer0 };
+      saveState();
+      renderKeyboard();
+      showToast('Applied Default QWERTY');
+    });
+    byId('presetExtras').addEventListener('click', () => {
+      pushUndo();
+      state.layers[state.activeLayer] = { ...extrasLayer0 };
+      saveState();
+      renderKeyboard();
+      showToast(board.cfg.fillToast);
+    });
+    byId('presetClear').addEventListener('click', () => {
+      pushUndo();
+      state.layers[state.activeLayer] = emptyLayerMap();
+      state.accents[state.activeLayer] = {};
+      saveState();
+      renderKeyboard();
+      showToast(`Cleared "${state.layerNames[state.activeLayer]}"`);
+    });
+
+    function applyNotesPreset(kind: string) {
+      pushUndo();
+      state.notes = kind === 'clear' ? {} : notesPresetFor(hexes, kind);
+      state.musicPreset = (kind === 'clear' ? 'custom' : kind) as MusicPresetSetting;
+      saveState();
+      renderKeyboard();
+      showToast(kind === 'clear' ? 'Cleared notes mapping' : `Applied ${kind} notes preset`);
+    }
+    byId('presetNotesWicki').addEventListener('click', () => applyNotesPreset('wicki'));
+    byId('presetNotesBosanquet').addEventListener('click', () => applyNotesPreset('bosanquet'));
+    byId('presetNotesHarmonic').addEventListener('click', () => applyNotesPreset('harmonic'));
+    byId('presetNotesQwerty')?.addEventListener('click', () => applyNotesPreset('qwerty'));
+    byId('presetNotesClear')?.addEventListener('click', () => applyNotesPreset('clear'));
+
+    function applyColorPreset(kind: string) {
+      const preset = normalizeColorPreset(kind);
+      if (!preset) return;
+      pushUndo();
+      state.colors = colorPresetFor(hexes, preset);
+      state.colorPreset = preset;
+      saveState();
+      renderKeyboard();
+      showToast(`Applied ${preset} color preset`);
+    }
+    document.querySelectorAll<HTMLButtonElement>('[data-color-preset]').forEach((b) => {
+      b.addEventListener('click', () => applyColorPreset(b.dataset.colorPreset || ''));
+    });
+
+    function setColorAnimationType(type: string | undefined) {
+      const next = normalizeColorAnimationType(type);
+      if (!next) return;
+      state.colorAnimation = {
+        type: next,
+        speed: normalizeAnimationSpeed(state.colorAnimation?.speed, 1),
+      };
+      saveState();
+      syncColorAnimationUI();
+      emitConfig();
+      showToast(`LED animation: ${next}`);
+    }
+
+    function setColorAnimationSpeed(value: unknown) {
+      state.colorAnimation = {
+        type: state.colorAnimation?.type || 'static',
+        speed: normalizeAnimationSpeed(value, 1),
+      };
+      saveState();
+      syncColorAnimationUI();
+      emitConfig();
+    }
+
+    document.querySelectorAll<HTMLButtonElement>('[data-color-animation]').forEach((b) => {
+      b.addEventListener('click', () => setColorAnimationType(b.dataset.colorAnimation));
+    });
+    const colorSpeedInput = byId<HTMLInputElement>('miso-color-speed');
+    colorSpeedInput.addEventListener('input', () => setColorAnimationSpeed(colorSpeedInput.value));
+
+    const exportModal = byId('exportModal');
+    const exportTextarea = byId<HTMLTextAreaElement>('exportTextarea');
+    function updateExportModal() {
+      byId('exportTabJson').classList.toggle('active', exportMode === 'json');
+      byId('exportTabQmk').classList.toggle('active', exportMode === 'qmk');
+      if (exportMode === 'json') {
+        exportTextarea.value = JSON.stringify(
+          {
+            version: 2,
+            layout: board.cfg.layoutId,
+            stack: stackDirective(currentStack),
+            topology: currentStack.topology,
+            layerNames: state.layerNames,
+            layers: state.layers,
+            accents: state.accents,
+            notes: state.notes || {},
+            musicPreset: state.musicPreset || 'custom',
+            colors: state.colors || {},
+            colorPreset: state.colorPreset || 'custom',
+            colorAnimation: state.colorAnimation || defaultColorAnimation(),
+            tuning,
+            mappingTarget,
+            mode: remapActive ? 'remap' : 'play',
+          },
+          null,
+          2,
+        );
+      } else {
+        const lm = state.layers[state.activeLayer];
+        const block = (p: string, lbl: string) => {
+          const vals = Array.from({ length: 31 }, (_, i) => ((lm[`${p}${i}`] || '').trim() || 'KC_NO').padEnd(6, ' '));
+          const lines = [];
+          for (let i = 0; i < vals.length; i += 6) lines.push('    ' + vals.slice(i, i + 6).join(', '));
+          return `  /* ${lbl} (31 keys) */\n${lines.join(',\n')}`;
+        };
+        const blocks = board.cfg.segments
+          .map((seg) => block(seg.prefix, `${seg.name} Segment`))
+          .join(',\n\n');
+        exportTextarea.value = `// ${board.cfg.exportTitle} - ${state.layerNames[state.activeLayer]}\n[\n${blocks}\n]`;
+      }
+    }
+    byId('btnExportModal').addEventListener('click', () => {
+      exportMode = 'json';
+      updateExportModal();
+      exportModal.classList.add('open');
+    });
+    byId('closeExportModal').addEventListener('click', () => exportModal.classList.remove('open'));
+    byId('exportTabJson').addEventListener('click', () => {
+      exportMode = 'json';
+      updateExportModal();
+    });
+    byId('exportTabQmk').addEventListener('click', () => {
+      exportMode = 'qmk';
+      updateExportModal();
+    });
+    byId('btnCopyExport').addEventListener('click', () => copyText(exportTextarea.value, 'Export copied!'));
+    byId('btnDownloadJson').addEventListener('click', () => {
+      const ext = exportMode === 'qmk' ? 'c' : 'json';
+      const blob = new Blob([exportTextarea.value], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `miso-${currentStack.topology.replace('+', 'plus')}-keymap.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(a.href);
+      showToast(exportMode === 'qmk' ? 'Downloaded QMK keymap' : 'Downloaded JSON');
+    });
+
+    const importInput = byId<HTMLInputElement>('importFileInput');
+    byId('btnImportJson').addEventListener('click', () => importInput.click());
+    importInput.addEventListener('change', (e) => {
+      const f = (e.currentTarget as HTMLInputElement).files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = (ev) => {
+        try {
+          const result = (ev.currentTarget as FileReader | null)?.result;
+          if (typeof result !== 'string') throw new Error('Missing file contents');
+          const p = JSON.parse(result);
+          if (!p || !Array.isArray(p.layers)) return showToast('Invalid JSON format');
+          pushUndo();
+          while (p.layers.length < 4) p.layers.push(emptyLayerMap());
+          state.layers = p.layers.slice(0, 4);
+          if (Array.isArray(p.layerNames)) state.layerNames = p.layerNames.slice(0, 4);
+          if (Array.isArray(p.accents)) state.accents = p.accents.slice(0, 4);
+          if (p.notes && typeof p.notes === 'object') state.notes = { ...p.notes };
+          if (p.musicPreset) state.musicPreset = normalizeMusicPreset(p.musicPreset) || 'custom';
+          if (p.colors && typeof p.colors === 'object') state.colors = { ...p.colors };
+          if (p.colorPreset) state.colorPreset = normalizeColorPreset(p.colorPreset) || 'custom';
+          if (p.colorAnimation) state.colorAnimation = normalizeColorAnimation(p.colorAnimation) ?? defaultColorAnimation();
+          if (p.tuning != null) setTuning(p.tuning, { silent: true });
+          if (p.mappingTarget === 'notes' || p.mappingTarget === 'qwerty' || p.mappingTarget === 'colors') {
+            mappingTarget = p.mappingTarget;
+            syncMappingTargetUI();
+          }
+          saveState();
+          renderLayerTabs();
+          renderPalette();
+          syncTuningUI();
+          syncColorPresetUI();
+          syncColorAnimationUI();
+          renderKeyboard();
+          showToast('Imported JSON keymap');
+        } catch (err) {
+          showToast('Failed to parse JSON');
+        }
+      };
+      r.readAsText(f);
+      importInput.value = '';
+    });
+
+    // ============================================================
+    // 7. MODE SWITCHING
+    // ============================================================
+    function renderStackControls() {
+      const renderGroup = (
+        containerId: string,
+        items: Array<{ value: string | number; label: string }>,
+        dataKey: string,
+      ) => {
+        const container = byId(containerId);
+        container.innerHTML = '';
+        items.forEach(({ value, label }) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'tab-btn';
+          b.dataset[dataKey] = String(value);
+          b.textContent = label;
+          container.appendChild(b);
+        });
+      };
+      renderGroup('stackTabs', [
+        { value: '1x3', label: '1×3' },
+        { value: '1x4', label: '1×4' },
+        { value: '1x2+1', label: '1×2+1' },
+        { value: '2x2', label: '2×2' },
+      ], 'stackTopology');
+      renderGroup('rotTabs', [
+        { value: '0', label: '0°' },
+        { value: '60', label: '60°' },
+        { value: '120', label: '120°' },
+      ], 'stackRot');
+      renderGroup('levelTabs', [
+        { value: 'auto', label: 'Auto' },
+        { value: 'none', label: 'None' },
+      ], 'stackLevel');
+      renderGroup('missingTabs', ['BR', 'BL', 'TL', 'TR'].map((v) => ({ value: v, label: v })), 'stackMissing');
+
+      byId('mappingTabs').addEventListener('click', (e) => {
+        const btn = closestFromEvent<HTMLButtonElement>(e, '[data-mapping-target]');
+        if (!btn) return;
+        setMappingTarget(btn.dataset.mappingTarget);
+      });
+      byId('stackTabs').addEventListener('click', (e) => {
+        const btn = closestFromEvent<HTMLButtonElement>(e, '[data-stack-topology]');
+        if (!btn) return;
+        applyStackFromControls(normalizeStack({ topology: btn.dataset.stackTopology }));
+      });
+      byId('rotTabs').addEventListener('click', (e) => {
+        const btn = closestFromEvent<HTMLButtonElement>(e, '[data-stack-rot]');
+        if (!btn) return;
+        applyStackFromControls({ ...currentStack, rot: Number(btn.dataset.stackRot) });
+      });
+      byId('levelTabs').addEventListener('click', (e) => {
+        const btn = closestFromEvent<HTMLButtonElement>(e, '[data-stack-level]');
+        if (!btn) return;
+        applyStackFromControls({ ...currentStack, level: btn.dataset.stackLevel });
+      });
+      byId('missingTabs').addEventListener('click', (e) => {
+        const btn = closestFromEvent<HTMLButtonElement>(e, '[data-stack-missing]');
+        if (!btn) return;
+        applyStackFromControls({ ...currentStack, missing: btn.dataset.stackMissing });
+      });
+    }
+
+    function syncStackControls() {
+      const setActive = (selector: string, attr: string, value: string | number) => {
+        document.querySelectorAll<HTMLElement>(selector).forEach((b) => {
+          const active = String(b.dataset[attr]) === String(value);
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+      };
+      setActive('#stackTabs [data-stack-topology]', 'stackTopology', currentStack.topology);
+      setActive('#rotTabs [data-stack-rot]', 'stackRot', currentStack.rot);
+      setActive('#levelTabs [data-stack-level]', 'stackLevel', currentStack.level);
+      setActive('#missingTabs [data-stack-missing]', 'stackMissing', currentStack.missing);
+      const missingControls = byId('missingControls');
+      if (missingControls) missingControls.hidden = currentStack.topology !== '1x2+1';
+      const summary = byId('misoOrientSummary');
+      if (summary) {
+        const missing = currentStack.topology === '1x2+1' ? ` · missing ${currentStack.missing}` : '';
+        summary.textContent = `${currentStack.rot}° · ${currentStack.level === 'auto' ? 'Auto' : 'None'}${missing}`;
+      }
+    }
+
+    function updateBoardUI() {
+      const cfg = board.cfg;
+      const tileCount = cfg.tileCount;
+      root.dataset.segments = String(tileCount);
+      root.dataset.topology = cfg.topology;
+      root.setAttribute('aria-label', `MISO ${cfg.topology} QWERTY remapper`);
+      byId('remapTitle').textContent = `${tileCount}-MISO Segment Remapper`;
+      byId('remapBadge').textContent = `${board.hexes.length} keys · ${cfg.topology}`;
+      byId('remapDescription').textContent = cfg.description;
+      byId('remapBoardNote').textContent = stackDirective(currentStack);
+      byId('totalCount').textContent = String(board.hexes.length);
+      byId('presetExtras').textContent = `Fill Extras (${board.hexes.length} keys)`;
+      byId('exportModalDesc').textContent = cfg.exportDesc;
+
+      const legend = byId('legendItems');
+      legend.innerHTML = '';
+      cfg.segments.forEach((seg) => {
+        const item = document.createElement('span');
+        const swatch = document.createElement('span');
+        swatch.className = 'swatch';
+        swatch.style.background = seg.cssFill;
+        const range = `${seg.dslPrefix}.0–${seg.dslPrefix}.30`;
+        item.append(swatch, document.createTextNode(`${seg.name} (${range})`));
+        legend.appendChild(item);
+      });
+
+      const isQuad = cfg.topology === '2x2' || cfg.topology === '1x2+1';
+      const notesMode = mappingTarget === 'notes';
+      const sample = isQuad ? 'TL.12 = Q\nTR.10 = P\nBL.25 = Space' : 'T0.12 = Q\nT1.18 = Space';
+      const noteSample = isQuad ? 'TL.12 = C4\nTR.10 = D4' : 'T0.12 = C4\nT1.18 = D4';
+      const colorsMode = mappingTarget === 'colors';
+      const preset = notesMode
+        ? musicPresetToDsl(state.musicPreset || 'custom')
+        : colorsMode
+          ? colorPresetToDsl(state.colorPreset || 'custom')
+          : 'qwerty';
+      const colorSample = isQuad ? 'TL.0 = #ff9f43\nTR.0 = #6cb9c5' : 'T0.0 = #ff9f43\nT1.0 = #6cb9c5';
+      const animation = state.colorAnimation || defaultColorAnimation();
+      dslTextarea.placeholder = [
+        '# MISO Keymap v2',
+        `@mode ${remapActive ? 'remap' : 'play'}`,
+        `@domain ${domainForMappingTarget(mappingTarget)}`,
+        `@preset ${preset}`,
+        `@tuning ${tuning}edo`,
+        `@animation ${animation.type} speed=${formatAnimationSpeed(animation.speed)}`,
+        stackDirective(currentStack),
+        '@layer Base',
+        sample,
+        '@layer Notes',
+        noteSample,
+        ...(colorsMode ? ['@layer Colors', colorSample] : []),
+      ].join('\n');
+    }
+
+    function selectStack(stackInput: StackInput | string, opts: { exportDsl?: boolean } = {}) {
+      const stack = normalizeStack(stackInput);
+      activateBoard(stack);
+      byId('toggleSwapMode').classList.remove('btn-blue');
+      updateBoardUI();
+      initSvg();
+      renderLayerTabs();
+      syncAllToggles();
+      updateUndoRedo();
+      syncStackControls();
+      syncMappingTargetUI();
+      renderPalette();
+      renderKeyboard();
+      if (opts.exportDsl !== false) exportDsl(false, true);
+      return board;
+    }
+
+    function syncModeButtons(mode: Action) {
+      document.querySelectorAll<HTMLButtonElement>('[data-miso-mode]').forEach((b) => {
+        const active = b.dataset.misoMode === mode;
+        b.classList.toggle('is-active', active);
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      if (page) page.dataset.action = mode;
+      controller.setMode(mode);
+    }
+
+    function activatePlayView() {
+      remapActive = false;
+      page?.classList.remove('is-remap-mode');
+      root.hidden = true;
+      root.querySelectorAll('.modal-backdrop.open').forEach((m) => m.classList.remove('open'));
+      dragGhost.style.display = 'none';
+      syncStackControls();
+      syncModeButtons('play');
+      emitConfig();
+    }
+
+    function activateRemapView() {
+      remapActive = true;
+      page?.classList.add('is-remap-mode');
+      root.hidden = false;
+      syncStackControls();
+      syncModeButtons('remap');
+      emitConfig();
+    }
+
+    function ensureRemapStackView(stackInput: StackInput | string, opts: { exportDsl?: boolean } = {}) {
+      const stack = normalizeStack(stackInput);
+      remapActive = true;
+      page?.classList.add('is-remap-mode');
+      root.hidden = false;
+      selectStack(stack, opts);
+      syncStackControls();
+      syncModeButtons('remap');
+      emitConfig();
+    }
+
+    function applyStackFromControls(stackInput: StackInput | string) {
+      const wasRemap = remapActive;
+      selectStack(normalizeStack(stackInput), { exportDsl: true });
+      if (wasRemap) {
+        remapActive = true;
+        page?.classList.add('is-remap-mode');
+        root.hidden = false;
+        syncStackControls();
+        syncModeButtons('remap');
+      } else {
+        remapActive = false;
+        page?.classList.remove('is-remap-mode');
+        root.hidden = true;
+        syncStackControls();
+        syncModeButtons('play');
+      }
+    }
+
+    document.querySelectorAll<HTMLButtonElement>('[data-miso-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        btn.blur();
+        if (btn.dataset.misoMode === 'remap') {
+          activateRemapView();
+        } else {
+          activatePlayView();
+        }
+      });
+    });
+
+    // Bootstrap
+    renderPalette();
+    renderStackControls();
+    remapActive = false;
+    page?.classList.remove('is-remap-mode');
+    root.hidden = true;
+    syncTuningUI();
+    selectStack(DEFAULT_STACK_4, { exportDsl: false });
+    syncModeButtons('play');
+
+    const themeObserver = new MutationObserver(() => renderKeyboard());
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    controller.onDslExportRequested(() => {
+      try {
+        exportDsl(false, true);
+      } catch (e) {
+        // Ignore export failures while DOM is settling.
+      }
+    });
+
+    const hash = location.hash;
+    const isDsl4 = hash.startsWith('#dsl4=');
+    const isDsl3 = hash.startsWith('#dsl=');
+    if (isDsl4 || isDsl3) {
+      try {
+        const text = decodeURIComponent(hash.slice(isDsl4 ? 6 : 5));
+        dslTextarea.value = text;
+        updateDslLineCount();
+        importDsl(text, true, isDsl4 ? DEFAULT_STACK_4 : DEFAULT_STACK_3, { share: true });
+      } catch (e) {
+        // Ignore malformed share URLs.
+      }
+    } else {
+      exportDsl(false, true);
+    }
+  })();
+</script>

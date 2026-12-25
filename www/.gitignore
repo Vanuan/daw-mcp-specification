@@ -14,3 +14,7 @@ src/data/tools.json
 # Editor / OS
 .DS_Store
 *.swp
+
+# Playwright
+playwright-report/
+test-results/

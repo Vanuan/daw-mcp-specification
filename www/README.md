@@ -34,6 +34,19 @@ BASE_PATH=/daw-mcp-specification/ SITE_URL=https://vanuan.github.io npm run buil
 All internal routes, generated markdown links, asset links, and the search index respect
 `BASE_PATH`.
 
+## Tests
+
+The MISO prototype has two test layers:
+
+```sh
+npm run test:unit   # Vitest: pure stack/notes/geometry/DSL/store modules
+npm run test:e2e    # Playwright: Play/Remap, axes, DSL drawer, share URLs, mobile
+npm test            # both
+```
+
+Playwright starts a production build and preview server automatically. Install the browser once
+with `npx playwright install chromium` if it is not already present.
+
 ## GitHub Pages deployment
 
 `.github/workflows/deploy.yml` builds and deploys the site on every push to `main` (and via manual
@@ -66,7 +79,10 @@ src/styles/tools.css       tool catalog cards, profile summaries, dedicated tool
 src/styles/tool-cards.css  tool card preview: paired widget, JSON model, inputs, safety strip
 src/data/tool-cards.ts     authored tool card content for the 16 core tools
 src/lib/json-highlight.ts  JSON syntax highlighting helper for tool output models
+src/lib/miso/              typed MISO model: stack, tuning, notes, colors, geometry, DSL, controller store
 src/styles/miso.css        MISO prototype styles: light app panel, honeycomb grid, plug-in band
+tests/miso.spec.ts         Playwright E2E coverage for the MISO prototype
+tests/unit/                Vitest unit coverage for the pure src/lib/miso modules
 design/                    hero + vision source images (processed with ImageMagick)
 public/images/             responsive hero and vision JPEG/WebP variants
 scripts/prepare-hero.sh    regenerates hero and vision image variants from design/ sources

@@ -1,0 +1,917 @@
+/* --------------------------------------------------------------------------
+   MISO stack remapper
+   Scoped to .miso-remap. Uses the site's warm paper tokens with local
+   remapper aliases so the SVG keyboard can share the segment palette.
+   -------------------------------------------------------------------------- */
+
+.miso-page.is-remap-mode .miso-play-only {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   Remapper shell + local tokens
+   -------------------------------------------------------------------------- */
+.miso-remap {
+  --surface: var(--bg-elevated);
+  --surface-alt: var(--bg-soft);
+  --remap-inset: var(--bg);
+  --hairline: var(--border);
+  --ink: var(--text);
+  --muted: var(--text-muted);
+  --pill: var(--cta-bg);
+  --pill-ink: var(--cta-text);
+  --seg-border: #4a4a4a;
+  --hex-stroke: #9a9a9a;
+  --seg-left: #f4e7da;
+  --seg-mid: #e6f1e0;
+  --seg-right: #dde8f2;
+  --seg-lavender: #f0e4f1;
+  --cell-neutral: #efefef;
+  --accent-blue: #2563eb;
+  --accent-green: #10b981;
+  --accent-red: #dc2626;
+  --accent-red-bg: #fef2f2;
+  --accent-red-border: #fecaca;
+  --shadow-sm: 0 1px 2px rgba(35, 26, 22, 0.05);
+  --shadow-md: 0 2px 10px rgba(35, 26, 22, 0.06);
+
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  width: 100%;
+  color: var(--ink);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+.miso-remap[hidden] {
+  display: none !important;
+}
+
+:root[data-theme='dark'] .miso-remap {
+  --seg-border: #d4d4d8;
+  --hex-stroke: #52525b;
+  --seg-left: #4b3c31;
+  --seg-mid: #314232;
+  --seg-right: #2f3f4f;
+  --seg-lavender: #43354b;
+  --cell-neutral: #31251f;
+  --accent-red: #f87171;
+  --accent-red-bg: rgba(220, 38, 38, 0.14);
+  --accent-red-border: rgba(248, 113, 113, 0.35);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+
+.miso-remap code,
+.miso-remap pre,
+.miso-remap textarea,
+.miso-remap .mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* --------------------------------------------------------------------------
+   Cards + toolbar
+   -------------------------------------------------------------------------- */
+.miso-remap .card {
+  min-width: 0;
+  padding: 14px 18px;
+  border: 1px solid var(--hairline);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.miso-remap .remap-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+}
+
+.miso-remap .remap-head-copy {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.miso-remap .remap-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.miso-remap .remap-title-row h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.miso-remap .remap-head-copy p {
+  max-width: 660px;
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.miso-remap .toolbar-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 16px;
+}
+
+.miso-remap .remap-tip {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.miso-remap .remap-stack-card {
+  padding: 8px 14px;
+  gap: 8px 16px;
+  border-radius: 14px;
+}
+
+.miso-remap .remap-stack-card > .actions-row {
+  flex: 1 1 auto;
+  gap: 10px 14px;
+}
+
+.miso-remap .remap-stack-card .actions-row .actions-row {
+  gap: 6px;
+}
+
+.miso-remap .remap-stack-card .tabs {
+  background: var(--surface-alt);
+}
+
+.miso-remap #missingControls[hidden],
+.miso-remap #paletteTabs[hidden] {
+  display: none !important;
+}
+
+.miso-remap .remap-notes-presets {
+  display: none;
+}
+
+.miso-remap[data-remap-target='notes'] .remap-key-presets {
+  display: none;
+}
+
+.miso-remap[data-remap-target='notes'] .remap-notes-presets {
+  display: flex;
+}
+
+.miso-remap[data-remap-target='notes'] .layer-bar {
+  display: none;
+}
+
+.miso-remap[data-remap-target='notes'] .dsl-controls .checkbox-label {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   Buttons, pills, badges, tabs
+   -------------------------------------------------------------------------- */
+.miso-remap .actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.miso-remap .layer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.miso-remap .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.12s ease,
+    border-color 0.12s ease,
+    color 0.12s ease,
+    filter 0.12s ease;
+}
+
+.miso-remap .btn:hover:not(:disabled) {
+  filter: brightness(0.96);
+}
+
+.miso-remap .btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.miso-remap .btn-pill {
+  border-color: var(--pill);
+  background: var(--pill);
+  color: var(--pill-ink);
+}
+
+.miso-remap .btn-blue {
+  border-color: var(--accent-blue);
+  background: var(--accent-blue);
+  color: #ffffff;
+}
+
+.miso-remap .btn-danger {
+  color: var(--accent-red);
+}
+
+.miso-remap .btn-danger:hover:not(:disabled) {
+  border-color: var(--accent-red-border);
+  background: var(--accent-red-bg);
+  filter: none;
+}
+
+.miso-remap .btn-sm {
+  padding: 4px 10px;
+  font-size: 11px;
+}
+
+.miso-remap .btn-icon {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 999px;
+}
+
+.miso-remap .badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid var(--hairline);
+  border-radius: 9999px;
+  background: var(--remap-inset);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.miso-remap .tabs {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--hairline);
+  border-radius: 9999px;
+  background: var(--remap-inset);
+}
+
+.miso-remap .tab-btn {
+  padding: 5px 11px;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.12s ease,
+    color 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+.miso-remap .tab-btn:hover {
+  color: var(--ink);
+}
+
+.miso-remap .tab-btn.active {
+  background: var(--pill);
+  color: var(--pill-ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.miso-remap .dot-green,
+.miso-remap .dot-gray {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.miso-remap .dot-green {
+  background: var(--accent-green);
+}
+
+.miso-remap .dot-gray {
+  background: var(--muted);
+}
+
+@keyframes remap-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+.miso-remap .pulse {
+  animation: remap-pulse 1.6s infinite;
+}
+
+/* --------------------------------------------------------------------------
+   Keyboard SVG
+   -------------------------------------------------------------------------- */
+.miso-remap .kb-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  border-radius: 24px;
+  box-shadow: var(--shadow-md);
+}
+
+.miso-remap .legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.miso-remap .legend-items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.miso-remap .swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 5px;
+  border: 1px solid var(--seg-border);
+  border-radius: 3px;
+  vertical-align: middle;
+}
+
+.miso-remap .svg-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 300px;
+  overflow: hidden;
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  background: var(--surface-alt);
+}
+
+.miso-remap[data-topology='2x2'] .svg-wrap,
+.miso-remap[data-topology='1x2+1'] .svg-wrap {
+  max-width: 680px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.miso-remap #misoSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 62vh;
+  margin: 0 auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.miso-remap .hex-poly {
+  cursor: pointer;
+  transition:
+    filter 0.12s ease,
+    opacity 0.15s ease;
+}
+
+.miso-remap .hex-group:hover .hex-poly {
+  filter: brightness(0.94);
+}
+
+.miso-remap .hex-group.selected .hex-poly {
+  filter: brightness(0.9);
+}
+
+.miso-remap .hex-group.dragging {
+  opacity: 0.42;
+}
+
+.miso-remap .hex-group.drag-over .hex-poly {
+  filter: brightness(0.84);
+}
+
+.miso-remap .remap-presets-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.miso-remap .remap-presets-label {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.miso-remap .remap-note {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+/* --------------------------------------------------------------------------
+   Text DSL panel
+   -------------------------------------------------------------------------- */
+.miso-remap .dsl-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.miso-remap .dsl-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.miso-remap .panel-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.miso-remap label {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.miso-remap .checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.2;
+  cursor: pointer;
+  user-select: none;
+}
+
+.miso-remap input[type='text'],
+.miso-remap textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  outline: none;
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-size: 13px;
+  transition:
+    border-color 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+.miso-remap input[type='text']:focus,
+.miso-remap textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.miso-remap input[type='text']:disabled {
+  opacity: 0.5;
+}
+
+.miso-remap .dsl-textarea {
+  width: 100%;
+  min-height: 185px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  font-size: 12px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.miso-remap .dsl-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.miso-remap .dsl-hint code {
+  padding: 1px 6px;
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  background: var(--remap-inset);
+  color: var(--ink);
+}
+
+.miso-remap .dsl-feedback {
+  display: none;
+  margin-top: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  background: var(--surface-alt);
+  font-size: 12px;
+}
+
+.miso-remap .dsl-feedback.show {
+  display: block;
+}
+
+.miso-remap .dsl-feedback.error {
+  border-color: var(--accent-red-border);
+  background: var(--accent-red-bg);
+  color: var(--accent-red);
+}
+
+.miso-remap .dsl-feedback.ok {
+  border-color: #86efac;
+  background: rgba(16, 185, 129, 0.1);
+  color: #059669;
+}
+
+:root[data-theme='dark'] .miso-remap .dsl-feedback.ok {
+  border-color: rgba(110, 231, 183, 0.35);
+  color: #6ee7b7;
+}
+
+.miso-remap .dsl-feedback ul {
+  margin: 6px 0 0 18px;
+  padding: 0;
+  font-size: 11px;
+}
+
+/* --------------------------------------------------------------------------
+   Inspector + palette
+   -------------------------------------------------------------------------- */
+.miso-remap .grid-2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.miso-remap .accent-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.miso-remap .accent-btn {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+}
+
+.miso-remap .accent-btn.selected {
+  outline: 2px solid var(--pill);
+  outline-offset: 2px;
+}
+
+.miso-remap .accent-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.miso-remap .meta-bar {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--hairline);
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.miso-remap .palette-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 6px;
+  min-height: 76px;
+  margin-top: 8px;
+}
+
+.miso-remap .chip {
+  padding: 5px 10px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+  cursor: pointer;
+  transition:
+    background 0.1s ease,
+    border-color 0.1s ease,
+    color 0.1s ease;
+}
+
+.miso-remap .chip:hover {
+  border-color: var(--pill);
+  background: var(--pill);
+  color: var(--pill-ink);
+}
+
+.miso-remap .color-chip {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+
+.miso-remap .color-chip:hover {
+  border-color: var(--pill);
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.miso-remap[data-remap-target='colors'] .remap-notes-presets,
+.miso-remap[data-remap-target='colors'] #toggleListen,
+.miso-remap[data-remap-target='colors'] .dsl-controls .checkbox-label {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   Modals, toast, drag ghost
+   -------------------------------------------------------------------------- */
+.miso-remap .modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.miso-remap .modal-backdrop.open {
+  display: flex;
+}
+
+.miso-remap .modal {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 680px;
+  max-height: 85vh;
+  overflow: hidden;
+  border: 1px solid var(--hairline);
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+.miso-remap .modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.miso-remap .modal-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px;
+  overflow: hidden;
+}
+
+.miso-remap .modal-body textarea {
+  flex: 1;
+  min-height: 240px;
+  font-size: 12px;
+  resize: none;
+}
+
+.miso-remap .modal-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--hairline);
+  background: var(--surface-alt);
+}
+
+.miso-remap #toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  z-index: 95;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  background: var(--pill);
+  color: var(--pill-ink);
+  font-size: 12px;
+  font-weight: 500;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity 0.18s ease;
+}
+
+.miso-remap #toast.show {
+  opacity: 1;
+}
+
+.miso-remap #dragGhost {
+  position: fixed;
+  z-index: 85;
+  display: none;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  background: var(--pill);
+  color: var(--pill-ink);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+  transform: translate(-50%, -120%);
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+@media (min-width: 1024px) {
+  .miso-remap .grid-2 {
+    grid-template-columns: 4fr 8fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .miso-remap {
+    gap: 14px;
+  }
+
+  .miso-remap .remap-head {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 720px) {
+  .miso-remap .card {
+    padding: 12px;
+    border-radius: 16px;
+  }
+
+  .miso-remap .kb-card {
+    padding: 12px;
+    border-radius: 18px;
+  }
+
+  .miso-remap .toolbar-card {
+    padding: 10px 12px;
+  }
+
+  .miso-remap .svg-wrap {
+    display: block;
+    min-height: 0;
+    padding: 6px 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .miso-remap #misoSvg {
+    width: 720px;
+    max-width: none;
+    max-height: none;
+  }
+
+  .miso-remap[data-topology='1x4'] #misoSvg {
+    width: 960px;
+  }
+
+  .miso-remap[data-topology='2x2'] #misoSvg,
+  .miso-remap[data-topology='1x2+1'] #misoSvg {
+    width: 440px;
+  }
+
+  .miso-remap .remap-head .actions-row {
+    width: 100%;
+  }
+
+
+  .miso-remap #layerTabs {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .miso-remap #layerTabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .miso-remap .dsl-header {
+    align-items: flex-start;
+  }
+
+  .miso-remap .dsl-controls {
+    width: 100%;
+  }
+
+  .miso-remap .modal-body textarea {
+    min-height: 200px;
+  }
+}
+
+
+@media (max-width: 420px) {
+  .miso-remap .remap-presets-row {
+    align-items: flex-start;
+  }
+
+  .miso-remap .modal-foot {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .miso-remap .btn,
+  .miso-remap .tab-btn,
+  .miso-remap .chip,
+  .miso-remap .hex-poly,
+  .miso-remap #toast {
+    transition: none;
+  }
+
+  .miso-remap .pulse {
+    animation: none;
+  }
+}
