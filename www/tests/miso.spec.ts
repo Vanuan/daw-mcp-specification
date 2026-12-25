@@ -313,6 +313,9 @@ test.describe('MISO prototype', () => {
 
     await page.click('[data-led-text-mode="flash"]');
     await expect(page.locator('[data-led-text-mode="flash"]')).toHaveClass(/\bactive\b/);
+    await expect
+      .poll(async () => new Set(await playFills(page)).size, { timeout: 3000 })
+      .toBeGreaterThan(2);
 
     await page.click('#miso-share-btn');
     await expect(page.locator('#miso-dsl-drawer')).toBeVisible();

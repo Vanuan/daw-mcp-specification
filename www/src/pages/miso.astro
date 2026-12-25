@@ -391,7 +391,8 @@ TL.0 = #ff9f43"></textarea>
 <script>
   import type { MisoConfig, MisoHex } from '../lib/miso/types';
   import { colorAtTime, formatAnimationSpeed, heatTrailColor, mixColors, normalizeBrightness, scaleColor } from '../lib/miso/colors';
-  import { buildPixelGrid, sampleTextFrame, type PixelGrid } from '../lib/miso/led-text';
+  import { buildPixelGrid, sampleRasterTextFrame, sampleWeightedTextFrame, type PixelGrid, type RasterTextKey } from '../lib/miso/led-text';
+  import { MISO_HEX_WEIGHTED_FONT } from '../lib/miso/font-dsl';
   import { fireColorAt, hexLifeSeed, hexLifeStep, spectrumColorFor } from '../lib/miso/led-effects';
   import { getMisoController } from '../lib/miso/store';
 
@@ -553,6 +554,7 @@ TL.0 = #ff9f43"></textarea>
   let playConfig: MisoConfig | null = controller.getConfig();
   let colorRaf: number | null = null;
   let playPixelGrid: PixelGrid | null = null;
+  let playTextKeys: RasterTextKey[] = [];
   let colorAnimStartMs = performance.now();
   let rippleState: { q: number; r: number; maxDist: number; startMs: number } | null = null;
   let playMaxCol = 0;
@@ -756,15 +758,26 @@ TL.0 = #ff9f43"></textarea>
     if (animation.type === 'text') {
       const board = playPixelGrid;
       if (!board) return;
-      const frame = sampleTextFrame(board, animation.text || 'MISO', elapsed, {
-        mode: animation.textMode || 'marquee',
+      const textOptions = {
+        mode: animation.textMode || ('marquee' as const),
         speed: animation.speed,
         fg: animation.fg || '#38bdf8',
         bg: animation.bg || '#0f172a',
         brightness,
         holdMs: animation.holdMs ?? 450,
         fadeMs: animation.fadeMs ?? 250,
-      });
+      };
+      const rawText = (animation.text || 'MISO').toUpperCase();
+      const rasterFrame = sampleRasterTextFrame(playTextKeys, rawText, elapsed, textOptions);
+      const frame =
+        rasterFrame ??
+        sampleWeightedTextFrame(
+          board,
+          rawText,
+          elapsed,
+          { ...textOptions, smooth: true },
+          MISO_HEX_WEIGHTED_FONT,
+        );
       const fills = new Map(frame.map((pixel) => [pixel.id, `rgb(${pixel.r}, ${pixel.g}, ${pixel.b})`]));
       playHexNodes.forEach(({ polygon }, keyId) => {
         polygon.setAttribute('fill', fills.get(keyId) || 'rgb(0, 0, 0)');
@@ -1003,6 +1016,11 @@ TL.0 = #ff9f43"></textarea>
     playPixelGrid = buildPixelGrid(
       cfg.hexes.map((hex) => ({ id: hex.keyId, q: Number(hex.q), r: Number(hex.r) })),
     );
+    playTextKeys = cfg.hexes.map((hex) => ({
+      id: hex.keyId,
+      cx: Number(hex.cx),
+      cy: Number(hex.cy),
+    }));
     playMaxCol = cfg.hexes.reduce((max, hex) => Math.max(max, Number(hex.col) || 0), 0);
     playMaxRow = cfg.hexes.reduce((max, hex) => Math.max(max, Number(hex.row) || 0), 0);
     lifeRun = null;

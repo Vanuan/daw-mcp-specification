@@ -3,9 +3,13 @@ import {
   axialToOffset,
   buildPixelGrid,
   compileTextTape,
+  compileWeightedTape,
   MISO_HEX_FONT,
+  sampleRasterTextFrame,
   sampleTextFrame,
+  sampleWeightedTextFrame,
 } from '../../src/lib/miso/led-text';
+import { MISO_HEX_WEIGHTED_FONT } from '../../src/lib/miso/font-dsl';
 
 function gridKeys(cols: number, rows: number) {
   const keys: Array<{ id: string; q: number; r: number }> = [];
@@ -79,11 +83,53 @@ describe('sampleTextFrame', () => {
     expect(frameB.map((p) => p.r)).not.toEqual(frameA.map((p) => p.r));
   });
 
+  it('falls back when canvas is unavailable', () => {
+    expect(sampleRasterTextFrame([{ id: 'a', cx: 0, cy: 0 }], 'MISO', 0)).toBeNull();
+  });
+
   it('flashes one glyph with a hold/fade envelope', () => {
     const hold = sampleTextFrame(board, 'AB', 0, { mode: 'flash', holdMs: 450, fadeMs: 250 });
     const midFade = sampleTextFrame(board, 'AB', 575, { mode: 'flash', holdMs: 450, fadeMs: 250 });
     expect(hold.some((p) => p.r === 56)).toBe(true);
     expect(midFade.some((p) => p.r > 0 && p.r < 56)).toBe(true);
     expect(sampleTextFrame(board, 'AB', 900, { mode: 'flash', holdMs: 450, fadeMs: 250 })).not.toEqual(hold);
+  });
+});
+
+describe('weighted hex font sampling', () => {
+  const board = buildPixelGrid(gridKeys(13, 11));
+  const flashOpts = {
+    mode: 'flash' as const,
+    fg: '#ffffff',
+    bg: '#000000',
+    holdMs: 1000,
+    fadeMs: 500,
+  };
+
+  it('compiles weighted tapes with tracking', () => {
+    const tape = compileWeightedTape('S', MISO_HEX_WEIGHTED_FONT);
+    expect(tape.height).toBe(9);
+    expect(tape.width).toBe(MISO_HEX_WEIGHTED_FONT.glyphs.S.width);
+    const tape2 = compileWeightedTape('SI', MISO_HEX_WEIGHTED_FONT);
+    expect(tape2.width).toBe(
+      MISO_HEX_WEIGHTED_FONT.glyphs.S.width +
+        MISO_HEX_WEIGHTED_FONT.tracking +
+        MISO_HEX_WEIGHTED_FONT.glyphs.I.width,
+    );
+  });
+
+  it('samples per-hex antialiased weights in flash mode', () => {
+    const frame = sampleWeightedTextFrame(board, 'S', 0, flashOpts, MISO_HEX_WEIGHTED_FONT);
+    expect(frame).toHaveLength(13 * 11);
+    const shades = new Set(frame.map((pixel) => pixel.r));
+    expect(shades.size).toBeGreaterThan(2);
+    expect(Math.max(...frame.map((pixel) => pixel.r))).toBe(255);
+  });
+
+  it('smoothly scrolls weighted marquee text', () => {
+    const opts = { mode: 'marquee' as const, fg: '#ffffff', bg: '#000000', smooth: true };
+    const frameA = sampleWeightedTextFrame(board, 'S', 0, opts, MISO_HEX_WEIGHTED_FONT);
+    const frameB = sampleWeightedTextFrame(board, 'S', 800, opts, MISO_HEX_WEIGHTED_FONT);
+    expect(frameB.map((pixel) => pixel.r)).not.toEqual(frameA.map((pixel) => pixel.r));
   });
 });
