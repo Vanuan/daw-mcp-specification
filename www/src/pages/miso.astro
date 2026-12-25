@@ -19,7 +19,7 @@ import '../styles/miso.css';
             <h1>MISO Hex Keyboard</h1>
             <p class="miso-sub">
               An unofficial, playable interpretation of the MISO hexagonal keyboard layout. Choose a
-              layout and tuning, click any hex, or use Q–U / A–J / Z–M.
+              layout — including a QWERTY piano mapping — and tuning, click any hex, or use Q–U / A–J / Z–M.
             </p>
           </div>
 
@@ -79,6 +79,7 @@ import '../styles/miso.css';
               <button type="button" data-layout="bosanquet">Bosanquet</button>
               <button type="button" data-layout="wicki" class="is-active">Wicki-Hayden</button>
               <button type="button" data-layout="harmonic">Harmonic Table</button>
+              <button type="button" data-layout="qwerty">QWERTY</button>
             </div>
             <p class="miso-layout-desc" id="miso-layout-desc">
               A compact, ergonomic layout that makes blazing through diatonic scales and arpeggios easy.
@@ -121,6 +122,33 @@ import '../styles/miso.css';
       </div>
     </section>
 
+    <section class="miso-modules-section" id="miso-modules" aria-labelledby="miso-modules-title">
+      <div class="miso-modules-inner">
+        <div class="miso-modules-copy">
+          <span class="miso-plug-kicker">Modular hardware · unofficial concept</span>
+          <h2 id="miso-modules-title">Snap together with magnets</h2>
+          <p>
+            MISO is modular: several units connect into one larger playing surface. This fan-made
+            concept shows the idea with edge magnets — join three modules for a wider keybed, or
+            slide one off to take it with you.
+          </p>
+          <p class="miso-modules-note">
+            Magnetic latching is an illustrative concept, not a published hardware detail.
+          </p>
+          <div class="miso-modules-actions">
+            <button class="miso-modules-toggle" id="miso-module-toggle" type="button" aria-controls="miso-module-row">
+              <span>Separate modules</span>
+            </button>
+            <span class="miso-modules-status" id="miso-module-status" role="status">3 modules joined</span>
+          </div>
+        </div>
+
+        <div class="miso-modules-stage" aria-hidden="true">
+          <div class="miso-module-row" id="miso-module-row"></div>
+        </div>
+      </div>
+    </section>
+
     <section class="miso-plug-section">
       <div class="miso-plug-inner">
         <div class="miso-plug-copy">
@@ -129,7 +157,7 @@ import '../styles/miso.css';
           <p>
             Miso is a class-compliant USB MIDI controller with MPE, so it works with your DAW and synths on
             Windows, macOS and Linux — no drivers needed. Set it up from the web-based companion app, with
-            nothing to install.
+            nothing to install. Units are modular, so several keyboards can connect into a wider playing surface.
           </p>
           <a class="lp-btn lp-btn-dark vp-pill-btn" href="https://misoboard.io/" target="_blank" rel="noopener noreferrer">
             Visit misoboard.io
@@ -170,6 +198,10 @@ import '../styles/miso.css';
       name: 'Harmonic Table',
       desc: 'Notes arranged by major and minor thirds so triads and seventh chords sit naturally under the fingers.',
     },
+    qwerty: {
+      name: 'QWERTY',
+      desc: 'A computer-keyboard take on the hex grid: the home row A–J plays white keys C–B, Z–M plays them an octave lower, and the row above Q–U covers the sharp side of the home row.',
+    },
   };
 
   const chordNotes: Record<string, number[]> = {
@@ -206,6 +238,7 @@ import '../styles/miso.css';
   const CENTER_COL = 7;
   const CENTER_ROW = 4;
   const keyLayout = ['QWERTYUI', 'ASDFGHJ', 'ZXCVBNM'];
+  const whiteScale = [0, 2, 4, 5, 7, 9, 11];
 
   let currentLayout = 'wicki';
   let currentTuning = 12;
@@ -227,7 +260,27 @@ import '../styles/miso.css';
     return 2 * col + row;
   }
 
+  // QWERTY mode aligns the centre three rows with a computer piano: A–J = C–B (row 4),
+  // Z–M = C–B an octave lower (row 5), and the staggered row above = one semitone above
+  // the home row. Rows above descend/ascend by octaves; columns continue diatonically.
+  function qwertySemitone(col: number, row: number) {
+    const degree = col - 4;
+    const white = whiteScale[mod(degree, 7)] + 12 * Math.floor(degree / 7);
+    if (row === 4) return white;
+    if (row === 5) return white - 12;
+    if (row === 6) return white - 24;
+    if (row === 7) return white - 36;
+    if (row === 8) return white - 48;
+    if (row === 3) return white + 1;
+    if (row === 2) return white + 13;
+    if (row === 1) return white + 25;
+    return white + 37;
+  }
+
   function midiForCell(layout: string, col: number, row: number) {
+    if (layout === 'qwerty') {
+      return 60 + mod(qwertySemitone(col, row) + 18, 36) - 18;
+    }
     const relative = stepFor(layout, col, row) - stepFor(layout, CENTER_COL, CENTER_ROW);
     return 60 + mod(relative + 18, 36) - 18;
   }
@@ -243,6 +296,7 @@ import '../styles/miso.css';
   }
 
   function spellNote(pc: number, col: number) {
+    if (currentLayout === 'qwerty') return sharpSpelling[pc];
     if (col <= 4) return flatSpelling[pc];
     if (col >= 10) return doubleSharpSpelling[pc];
     return sharpSpelling[pc];
@@ -560,9 +614,82 @@ import '../styles/miso.css';
     }
   }
 
+  const moduleRow = document.getElementById('miso-module-row');
+  const moduleToggle = document.getElementById('miso-module-toggle');
+  const moduleStatus = document.getElementById('miso-module-status');
+  let modulesSeparated = false;
+
+  function renderModules() {
+    if (!moduleRow) return;
+    moduleRow.innerHTML = '';
+    const moduleRows = 5;
+    const moduleCols = 5;
+    for (let m = 0; m < 3; m += 1) {
+      const moduleEl = document.createElement('div');
+      moduleEl.className = 'miso-module';
+
+      const label = document.createElement('div');
+      label.className = 'miso-module-label';
+      const brand = document.createElement('span');
+      brand.textContent = 'MISO';
+      const index = document.createElement('span');
+      index.textContent = `0${m + 1}`;
+      label.append(brand, index);
+      moduleEl.appendChild(label);
+
+      const grid = document.createElement('div');
+      grid.className = 'miso-module-grid';
+      for (let row = 0; row < moduleRows; row += 1) {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'miso-module-hex-row';
+        for (let col = 0; col < moduleCols; col += 1) {
+          const cell = document.createElement('span');
+          cell.className = 'miso-module-hex';
+          cell.style.setProperty(
+            '--mod-fill',
+            hexColumnPalette[(m * 4 + col + row) % hexColumnPalette.length],
+          );
+          rowEl.appendChild(cell);
+        }
+        grid.appendChild(rowEl);
+      }
+      moduleEl.appendChild(grid);
+
+      for (const side of ['left', 'right']) {
+        const magnets = document.createElement('div');
+        magnets.className = `miso-module-magnets ${side}`;
+        for (let k = 0; k < 3; k += 1) {
+          const magnet = document.createElement('span');
+          magnet.className = 'miso-magnet';
+          magnets.appendChild(magnet);
+        }
+        moduleEl.appendChild(magnets);
+      }
+      moduleRow.appendChild(moduleEl);
+    }
+  }
+
+  function updateModulesUI() {
+    moduleRow?.classList.toggle('is-separated', modulesSeparated);
+    if (moduleToggle) {
+      const label = moduleToggle.querySelector('span');
+      if (label) label.textContent = modulesSeparated ? 'Join modules' : 'Separate modules';
+    }
+    if (moduleStatus) {
+      moduleStatus.textContent = modulesSeparated ? '3 modules separated' : '3 modules joined';
+    }
+  }
+
+  moduleToggle?.addEventListener('click', () => {
+    modulesSeparated = !modulesSeparated;
+    updateModulesUI();
+  });
+
   updateLayoutUI();
   updateTuningUI();
   updateOctaveReadout();
   renderKeybed();
   renderPlugArt();
+  renderModules();
+  updateModulesUI();
 </script>

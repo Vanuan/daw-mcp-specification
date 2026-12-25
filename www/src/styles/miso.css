@@ -545,6 +545,293 @@
 }
 
 /* --------------------------------------------------------------------------
+   Modular magnets concept
+   -------------------------------------------------------------------------- */
+.miso-modules-section {
+  padding: clamp(48px, 7vw, 88px) 0;
+  border-top: 1px solid rgba(35, 26, 22, 0.08);
+  background: var(--bg);
+}
+
+:root[data-theme='dark'] .miso-modules-section {
+  border-top-color: var(--border);
+}
+
+.miso-modules-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(28px, 4.5vw, 68px);
+  align-items: center;
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.miso-modules-copy {
+  max-width: 520px;
+}
+
+.miso-modules-copy h2 {
+  margin-bottom: 16px;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.8vw, 3.1rem);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.032em;
+  color: var(--text);
+}
+
+.miso-modules-copy p {
+  max-width: 460px;
+  margin-bottom: 14px;
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.miso-modules-copy p.miso-modules-note {
+  margin-bottom: 22px;
+  color: var(--text-faint);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+  line-height: 1.55;
+}
+
+.miso-modules-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 14px;
+}
+
+.miso-modules-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--cta-bg);
+  color: var(--cta-text);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(35, 26, 22, 0.1);
+  transition:
+    transform 0.15s ease,
+    background 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.miso-modules-toggle:hover {
+  background: var(--cta-bg-hover);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.miso-modules-toggle:active {
+  transform: scale(0.985);
+}
+
+.miso-modules-status {
+  color: var(--text-muted);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+}
+
+.miso-modules-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 280px;
+  padding: 26px 18px;
+  overflow: hidden;
+  border: 1px solid rgba(35, 26, 22, 0.12);
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.9), transparent 58%),
+    linear-gradient(155deg, #e9e5df 0%, #dcd7d0 55%, #d2cdc5 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 20px 45px rgba(35, 26, 22, 0.12);
+}
+
+:root[data-theme='dark'] .miso-modules-stage {
+  border-color: rgba(213, 206, 198, 0.18);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(213, 206, 198, 0.08), transparent 58%),
+    linear-gradient(155deg, var(--bg-soft) 0%, var(--bg) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 20px 45px rgba(0, 0, 0, 0.4);
+}
+
+.miso-module-row {
+  --sep: 0;
+  --module-w: clamp(88px, 12vw, 148px);
+  --module-shift: 26px;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0;
+}
+
+.miso-module-row.is-separated {
+  --sep: 1;
+}
+
+.miso-module {
+  position: relative;
+  width: var(--module-w);
+  padding: 8px 7px 9px;
+  border: 1px solid rgba(35, 26, 22, 0.24);
+  border-radius: 13px;
+  background: linear-gradient(180deg, #fbf9f5 0%, #ece8e1 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 10px 20px -12px rgba(35, 26, 22, 0.45);
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s ease;
+  will-change: transform;
+}
+
+:root[data-theme='dark'] .miso-module {
+  border-color: rgba(244, 241, 236, 0.2);
+  background: linear-gradient(180deg, #322a25 0%, #231c18 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 10px 20px -12px rgba(0, 0, 0, 0.7);
+}
+
+.miso-module + .miso-module {
+  margin-left: -1px;
+}
+
+.miso-module:nth-child(1) {
+  transform: translateX(calc(var(--sep) * var(--module-shift) * -1));
+}
+
+.miso-module:nth-child(3) {
+  transform: translateX(calc(var(--sep) * var(--module-shift)));
+}
+
+.miso-module-row.is-separated .miso-module {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 16px 26px -14px rgba(35, 26, 22, 0.5);
+}
+
+:root[data-theme='dark'] .miso-module-row.is-separated .miso-module {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 16px 26px -14px rgba(0, 0, 0, 0.8);
+}
+
+.miso-module-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin: 0 1px 6px;
+  color: var(--text-faint);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 7.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.miso-module-grid {
+  --mod-hex-h: calc(var(--module-w) * 0.16);
+  --mod-hex-w: calc(var(--mod-hex-h) * 0.866);
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  margin: 0 auto;
+}
+
+.miso-module-hex-row {
+  display: flex;
+  width: max-content;
+}
+
+.miso-module-hex-row + .miso-module-hex-row {
+  margin-top: calc(var(--mod-hex-h) * -0.25);
+}
+
+.miso-module-hex-row:nth-child(even) {
+  margin-left: calc(var(--mod-hex-w) * 0.5);
+}
+
+.miso-module-hex {
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--mod-hex-w);
+  height: var(--mod-hex-h);
+  background: rgba(35, 26, 22, 0.22);
+  clip-path: var(--miso-hex-clip);
+}
+
+:root[data-theme='dark'] .miso-module-hex {
+  background: rgba(244, 241, 236, 0.22);
+}
+
+.miso-module-hex::before {
+  content: '';
+  position: absolute;
+  inset: 0.9px;
+  background: var(--mod-fill, #f4f1ec);
+  clip-path: var(--miso-hex-clip);
+}
+
+.miso-module-magnets {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.miso-module-magnets.left {
+  left: 1px;
+}
+
+.miso-module-magnets.right {
+  right: 1px;
+}
+
+.miso-magnet {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #ffd9a8, #e07a10 62%, #8a4b0a 100%);
+  box-shadow:
+    0 0 0 1.5px rgba(255, 255, 255, 0.85),
+    0 0 6px rgba(224, 122, 16, 0.45);
+  opacity: 0.55;
+  transition:
+    opacity 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+
+.miso-module-row.is-separated .miso-magnet {
+  opacity: 1;
+  box-shadow:
+    0 0 0 1.5px #ffffff,
+    0 0 11px rgba(224, 122, 16, 0.95);
+  transform: scale(1.12);
+}
+
+/* --------------------------------------------------------------------------
    "Plug in and play" band
    -------------------------------------------------------------------------- */
 .miso-plug-section {
@@ -751,6 +1038,19 @@
    Responsive
    -------------------------------------------------------------------------- */
 @media (max-width: 960px) {
+  .miso-modules-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+  }
+
+  .miso-modules-copy {
+    max-width: 620px;
+  }
+
+  .miso-modules-stage {
+    min-height: 270px;
+  }
+
   .miso-plug-inner {
     grid-template-columns: minmax(0, 1fr);
     gap: 34px;
@@ -853,6 +1153,29 @@
     white-space: normal;
   }
 
+  .miso-modules-section {
+    padding: 52px 0;
+  }
+
+  .miso-modules-inner {
+    padding: 0 18px;
+  }
+
+  .miso-modules-copy p {
+    font-size: 14px;
+  }
+
+  .miso-modules-stage {
+    min-height: 230px;
+    border-radius: 18px;
+    padding: 22px 10px;
+  }
+
+  .miso-module-row {
+    --module-w: clamp(78px, 22vw, 104px);
+    --module-shift: 12px;
+  }
+
   .miso-plug-section {
     padding: 52px 0;
   }
@@ -878,6 +1201,12 @@
   }
 }
 
+@media (max-width: 420px) {
+  .miso-module-row {
+    --module-shift: 8px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .miso-link-btn,
   .miso-step-btn,
@@ -886,6 +1215,9 @@
   .miso-hex-cell,
   .miso-toggle-track,
   .miso-toggle-track::after,
+  .miso-module,
+  .miso-magnet,
+  .miso-modules-toggle,
   .miso-plug-copy .lp-btn {
     transition: none;
   }
