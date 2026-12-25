@@ -41,20 +41,20 @@
 .miso-stage-inner {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 12px;
   width: 100%;
   max-width: 1380px;
   margin: 0 auto;
-  padding: clamp(22px, 3vw, 40px) 32px clamp(30px, 4vw, 52px);
+  padding: 18px 32px clamp(26px, 3.5vw, 44px);
 }
 
 /* Header */
 .miso-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 18px 28px;
+  gap: 10px 24px;
 }
 
 .miso-title-block {
@@ -84,19 +84,19 @@
 
 .miso-header h1 {
   font-family: var(--font-display);
-  font-size: clamp(1.8rem, 3.2vw, 2.7rem);
+  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
   font-weight: 700;
-  line-height: 1.06;
+  line-height: 1.1;
   letter-spacing: -0.032em;
   color: var(--text);
 }
 
 .miso-sub {
   max-width: 620px;
-  margin-top: 10px;
+  margin-top: 3px;
   color: var(--text-muted);
-  font-size: 13.5px;
-  line-height: 1.62;
+  font-size: 12.5px;
+  line-height: 1.45;
 }
 
 .miso-header-actions {
@@ -409,8 +409,8 @@
     width: auto;
   }
 
-  .miso-play-config {
-    display: none;
+  .miso-global-actions {
+    margin-left: 0;
   }
 
   .miso-share-btn {
@@ -510,8 +510,80 @@
   flex-wrap: nowrap;
 }
 
-.miso-share-btn {
+.miso-global-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
   margin-left: auto;
+}
+
+.miso-share-btn {
+  margin-left: 0;
+}
+
+.miso-edit-toggle.is-active {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.miso-board-info {
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+/* QWERTY presets popover */
+.miso-presets-popover {
+  position: relative;
+}
+
+.miso-presets-popover > summary {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 11px;
+  border: 1px solid var(--miso-panel-border);
+  border-radius: 999px;
+  background: var(--miso-chip-bg);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  list-style: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.miso-presets-popover > summary::-webkit-details-marker {
+  display: none;
+}
+
+.miso-presets-popover > summary:hover,
+.miso-presets-popover[open] > summary {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.miso-presets-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 170px;
+  padding: 8px;
+  border: 1px solid var(--miso-panel-border);
+  border-radius: 12px;
+  background: var(--miso-panel);
+  box-shadow: var(--miso-shadow);
+}
+
+.miso-presets-panel .btn {
+  justify-content: flex-start;
 }
 
 .miso-orient-popover {
@@ -622,7 +694,9 @@
   font-weight: 600;
 }
 
-.miso-page[data-action='play'] .miso-remap-only {
+.miso-page[data-action='play'] .miso-remap-only,
+.miso-page[data-action='play'] #presetExtras,
+.miso-page[data-action='play'] #presetClear {
   display: none !important;
 }
 
@@ -677,45 +751,47 @@
   color: var(--text);
 }
 
-/* Text output panel (Play → Text) */
+/* Slim typing line (Play → Typing) */
 .miso-text-panel {
   display: none;
 }
 
 .miso-page.is-play-text .miso-text-panel {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-bottom: 14px;
-}
-
-.miso-text-head {
-  display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px 12px;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 5px 8px 5px 12px;
+  border: 1px solid var(--miso-panel-border);
+  border-radius: 12px;
+  background: var(--bg);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
-.miso-text-head label {
-  color: var(--text-faint);
+.miso-page.is-play-text .miso-text-panel:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.miso-text-prompt {
+  color: var(--accent);
   font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
 }
 
 .miso-text-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-shrink: 0;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .miso-text-actions button {
   height: 28px;
-  padding: 0 11px;
+  padding: 0 10px;
   border: 1px solid var(--miso-panel-border);
   border-radius: 999px;
   background: var(--miso-chip-bg);
@@ -735,27 +811,28 @@
 
 #miso-text-status {
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: 10.5px;
+  white-space: nowrap;
 }
 
 #miso-text-output {
-  width: 100%;
-  min-height: 110px;
-  max-height: 30vh;
-  padding: 12px 14px;
-  border: 1px solid var(--miso-panel-border);
-  border-radius: 12px;
-  background: var(--bg);
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 34px;
+  max-height: 60px;
+  padding: 7px 4px;
+  border: 0;
+  background: transparent;
   color: var(--text);
   font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-size: 13px;
-  line-height: 1.55;
-  resize: vertical;
+  line-height: 1.45;
+  resize: none;
+  overflow-y: auto;
 }
 
 #miso-text-output:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
+  outline: none;
 }
 
 .miso-page.is-play-text .miso-toolbar,
@@ -1664,8 +1741,17 @@
   }
 
   #miso-text-output {
-    min-height: 92px;
+    height: 32px;
     font-size: 12.5px;
+  }
+
+  #miso-text-status {
+    display: none;
+  }
+
+  .miso-text-actions button {
+    padding: 0 8px;
+    font-size: 10.5px;
   }
 
   .miso-keybed {

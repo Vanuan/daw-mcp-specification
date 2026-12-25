@@ -13,17 +13,8 @@ import '../styles/miso.css';
       <div class="miso-stage-inner">
         <header class="miso-header">
           <div class="miso-title-block">
-            <span class="miso-kicker">
-              <span class="miso-dot"></span>
-              Unofficial prototype · Web Audio
-            </span>
             <h1>MISO Hex Keyboard</h1>
-            <p class="miso-sub">
-              An unofficial, playable interpretation of the MISO hexagonal keyboard layout. Mix three
-              independent axes — <strong>Action</strong> (Play or Remap), <strong>Domain</strong> (Music, QWERTY, or Colors),
-              and <strong>Hardware</strong> (stack topology and orientation) — then share every setting through the
-              unified <code>@mode</code> / <code>@domain</code> / <code>@animation</code> / <code>@stack</code> DSL.
-            </p>
+            <p class="miso-sub">Play, type, or map LED colors on a modular MISO hex keyboard — shared via one DSL.</p>
           </div>
 
           <div class="miso-header-actions">
@@ -44,52 +35,49 @@ import '../styles/miso.css';
 
         <div class="miso-remap miso-global-bar" id="miso-global-bar" role="group" aria-label="Global controls">
           <div class="miso-layout-group">
-            <span class="miso-layout-group-label">Action</span>
-            <div class="tabs" id="miso-mode-switch" role="group" aria-label="Action">
-              <button type="button" class="tab-btn active" data-miso-mode="play">Play</button>
-              <button type="button" class="tab-btn" data-miso-mode="remap">Remap</button>
-            </div>
-          </div>
-
-          <span class="miso-layout-divider" aria-hidden="true"></span>
-
-          <div class="miso-layout-group">
-            <span class="miso-layout-group-label">Domain</span>
-            <div class="tabs" id="mappingTabs" role="group" aria-label="Domain">
+            <div class="tabs" id="mappingTabs" role="group" aria-label="Mode">
               <button type="button" class="tab-btn active" data-mapping-target="notes">Music</button>
-              <button type="button" class="tab-btn" data-mapping-target="qwerty">QWERTY</button>
+              <button type="button" class="tab-btn" data-mapping-target="qwerty">Typing</button>
               <button type="button" class="tab-btn" data-mapping-target="colors">Colors</button>
             </div>
           </div>
 
           <span class="miso-layout-divider" aria-hidden="true"></span>
 
-          <div class="miso-layout-group">
-            <span class="miso-layout-group-label">Stack</span>
-            <div class="tabs" id="stackTabs" role="group" aria-label="Keyboard stack topology"></div>
-            <details class="miso-orient-popover" id="miso-orient-popover">
-              <summary id="misoOrientSummary">0° · Auto</summary>
-              <div class="miso-orient-panel">
-                <div class="miso-orient-row">
-                  <span class="miso-layout-group-label">Rot</span>
-                  <div class="tabs" id="rotTabs" role="group" aria-label="Per-tile rotation"></div>
-                </div>
-                <div class="miso-orient-row">
-                  <span class="miso-layout-group-label">Level</span>
-                  <div class="tabs" id="levelTabs" role="group" aria-label="Board leveling"></div>
-                </div>
-                <div class="miso-orient-row" id="missingControls">
-                  <span class="miso-layout-group-label">Missing</span>
-                  <div class="tabs" id="missingTabs" role="group" aria-label="Missing quadrant"></div>
-                </div>
+          <details class="miso-orient-popover" id="miso-orient-popover">
+            <summary id="misoBoardSummary">Board: 2×2</summary>
+            <div class="miso-orient-panel">
+              <div class="miso-orient-row">
+                <span class="miso-layout-group-label">Stack</span>
+                <div class="tabs" id="stackTabs" role="group" aria-label="Keyboard stack topology"></div>
               </div>
-            </details>
-            <span class="miso-play-config mono" id="miso-play-config">@stack 2x2 rot=0 level=auto</span>
-          </div>
+              <div class="miso-orient-row">
+                <span class="miso-layout-group-label">Rot</span>
+                <div class="tabs" id="rotTabs" role="group" aria-label="Per-tile rotation"></div>
+              </div>
+              <div class="miso-orient-row">
+                <span class="miso-layout-group-label">Level</span>
+                <div class="tabs" id="levelTabs" role="group" aria-label="Board leveling"></div>
+              </div>
+              <div class="miso-orient-row" id="missingControls">
+                <span class="miso-layout-group-label">Missing</span>
+                <div class="tabs" id="missingTabs" role="group" aria-label="Missing quadrant"></div>
+              </div>
+              <div class="miso-orient-row">
+                <span class="miso-layout-group-label">Info</span>
+                <span id="misoOrientSummary" class="miso-board-info mono">0° · Auto · 124 keys</span>
+              </div>
+            </div>
+          </details>
 
-          <button class="miso-link-btn miso-share-btn" id="miso-share-btn" type="button" aria-expanded="false" aria-controls="miso-dsl-drawer">
-            Share / DSL
-          </button>
+          <div class="miso-layout-group miso-global-actions">
+            <button class="miso-link-btn miso-edit-toggle" id="miso-edit-toggle" type="button" aria-pressed="false">
+              ✎ Edit Keys
+            </button>
+            <button class="miso-link-btn miso-share-btn" id="miso-share-btn" type="button" aria-expanded="false" aria-controls="miso-dsl-drawer">
+              Share / DSL
+            </button>
+          </div>
         </div>
 
         <div class="miso-remap miso-context-strip" id="miso-context-strip" data-remap-target="notes" aria-label="Context controls">
@@ -142,17 +130,19 @@ import '../styles/miso.css';
           </div>
 
           <div class="miso-context-group" data-context-domain="qwerty">
-            <div class="actions-row">
-              <span class="remap-presets-label">Preset</span>
-              <button id="presetQwerty" class="btn btn-sm" type="button">Default QWERTY</button>
-              <button id="presetExtras" class="btn btn-sm" type="button">Fill Extras</button>
-              <button id="presetClear" class="btn btn-sm btn-danger" type="button">Clear Layer</button>
-            </div>
             <div class="layer-bar">
               <span class="remap-presets-label">Layer</span>
               <div class="tabs" id="layerTabs" role="tablist" aria-label="Keymap layers"></div>
               <button class="btn btn-sm miso-remap-only" id="btnRenameLayer" type="button" title="Rename active layer">Rename</button>
               <button class="btn btn-sm miso-remap-only" id="btnDupLayer" type="button" title="Duplicate active layer to another slot">Duplicate</button>
+              <details class="miso-presets-popover" id="qwertyPresetPopover">
+                <summary class="miso-presets-summary">Presets ▾</summary>
+                <div class="miso-presets-panel">
+                  <button id="presetQwerty" class="btn btn-sm" type="button">Default QWERTY</button>
+                  <button id="presetExtras" class="btn btn-sm" type="button">Fill Extras</button>
+                  <button id="presetClear" class="btn btn-sm btn-danger" type="button">Clear Layer</button>
+                </div>
+              </details>
             </div>
           </div>
 
@@ -205,15 +195,13 @@ import '../styles/miso.css';
           </div>
 
           <div class="miso-text-panel">
-            <div class="miso-text-head">
-              <label for="miso-text-output">Text output</label>
-              <div class="miso-text-actions">
-                <button id="miso-text-clear" type="button">Clear</button>
-                <button id="miso-text-copy" type="button">Copy</button>
-                <span id="miso-text-status">Type on your keyboard or click a keycap.</span>
-              </div>
+            <span class="miso-text-prompt" aria-hidden="true">&gt;</span>
+            <textarea id="miso-text-output" rows="1" spellcheck="false" placeholder="Type on your keyboard or click a keycap…"></textarea>
+            <span id="miso-text-status">Type or click</span>
+            <div class="miso-text-actions">
+              <button id="miso-text-copy" type="button">Copy</button>
+              <button id="miso-text-clear" type="button">Clear</button>
             </div>
-            <textarea id="miso-text-output" spellcheck="false" placeholder="Type on your keyboard or click a keycap…"></textarea>
           </div>
 
           <div class="miso-keybed-wrap">
@@ -230,6 +218,7 @@ import '../styles/miso.css';
                 <h2 id="dslPanelTitle">Share / DSL</h2>
                 <p class="remap-note" style="margin:2px 0 0;">
                   One snippet restores the stack, orientation, action, domain, preset, tuning, LED animation, and bindings.
+                  <span id="miso-play-config" class="mono">@stack 2x2 rot=0 level=auto</span>
                 </p>
               </div>
               <button id="miso-dsl-close" class="miso-link-btn" type="button" aria-label="Close Share / DSL">Close ✕</button>

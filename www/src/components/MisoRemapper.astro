@@ -2253,10 +2253,14 @@ import '../styles/miso-remapper.css';
       setActive('#missingTabs [data-stack-missing]', 'stackMissing', currentStack.missing);
       const missingControls = byId('missingControls');
       if (missingControls) missingControls.hidden = currentStack.topology !== '1x2+1';
+      const boardSummary = byId('misoBoardSummary');
+      if (boardSummary) {
+        boardSummary.textContent = `Board: ${currentStack.topology.replace(/x/g, '×')}`;
+      }
       const summary = byId('misoOrientSummary');
       if (summary) {
         const missing = currentStack.topology === '1x2+1' ? ` · missing ${currentStack.missing}` : '';
-        summary.textContent = `${currentStack.rot}° · ${currentStack.level === 'auto' ? 'Auto' : 'None'}${missing}`;
+        summary.textContent = `${currentStack.rot}° · ${currentStack.level === 'auto' ? 'Auto' : 'None'}${missing} · ${hexes.length} keys`;
       }
     }
 
@@ -2332,12 +2336,15 @@ import '../styles/miso-remapper.css';
     }
 
     function syncModeButtons(mode: Action) {
-      document.querySelectorAll<HTMLButtonElement>('[data-miso-mode]').forEach((b) => {
-        const active = b.dataset.misoMode === mode;
-        b.classList.toggle('is-active', active);
-        b.classList.toggle('active', active);
-        b.setAttribute('aria-pressed', active ? 'true' : 'false');
-      });
+      const editToggle = document.getElementById('miso-edit-toggle');
+      if (editToggle) {
+        const editing = mode === 'remap';
+        editToggle.classList.toggle('is-active', editing);
+        editToggle.setAttribute('aria-pressed', editing ? 'true' : 'false');
+        editToggle.textContent = editing ? '✓ Done' : '✎ Edit Keys';
+      }
+      const qwertyPresets = document.getElementById('qwertyPresetPopover') as HTMLDetailsElement | null;
+      if (qwertyPresets) qwertyPresets.open = mode === 'remap';
       if (page) page.dataset.action = mode;
       controller.setMode(mode);
     }
@@ -2391,15 +2398,11 @@ import '../styles/miso-remapper.css';
       }
     }
 
-    document.querySelectorAll<HTMLButtonElement>('[data-miso-mode]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        btn.blur();
-        if (btn.dataset.misoMode === 'remap') {
-          activateRemapView();
-        } else {
-          activatePlayView();
-        }
-      });
+    const editToggle = document.getElementById('miso-edit-toggle');
+    editToggle?.addEventListener('click', () => {
+      (editToggle as HTMLElement).blur();
+      if (remapActive) activatePlayView();
+      else activateRemapView();
     });
 
     // Bootstrap

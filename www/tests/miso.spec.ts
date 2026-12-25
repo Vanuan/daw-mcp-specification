@@ -63,7 +63,8 @@ test.describe('MISO prototype', () => {
   test('starts in Play + Music on the 2x2 board', async ({ page }) => {
     await gotoMiso(page);
 
-    await expect(page.locator('[data-miso-mode="play"]')).toHaveClass(/\bactive\b/);
+    await expect(page.locator('#miso-edit-toggle')).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('#miso-edit-toggle')).toContainText('Edit Keys');
     await expect(page.locator('#mappingTabs [data-mapping-target="notes"]')).toHaveClass(/\bactive\b/);
     await expect(page.locator('#stackTabs [data-stack-topology="2x2"]')).toHaveClass(/\bactive\b/);
     await expect(page.locator('#miso-play-board .miso-play-hex')).toHaveCount(124);
@@ -118,13 +119,13 @@ test.describe('MISO prototype', () => {
   test('stack and orientation changes stay in Play', async ({ page }) => {
     await gotoMiso(page);
 
+    await page.click('#miso-orient-popover summary');
     await page.click('#stackTabs [data-stack-topology="1x3"]');
     await expect(page.locator('.miso-page')).toHaveAttribute('data-action', 'play');
     await expect(page.locator('#miso-remap-root')).toBeHidden();
     await expect(page.locator('#miso-play-board .miso-play-hex')).toHaveCount(93);
     await expect(page.locator('#stackTabs [data-stack-topology="1x3"]')).toHaveClass(/\bactive\b/);
 
-    await page.click('#miso-orient-popover summary');
     await page.click('#rotTabs [data-stack-rot="60"]');
     await expect(page.locator('#misoOrientSummary')).toContainText('60°');
     await expect(page.locator('.miso-page')).toHaveAttribute('data-action', 'play');
@@ -133,9 +134,11 @@ test.describe('MISO prototype', () => {
 
   test('Remap exposes domain-specific controls and shared hardware', async ({ page }) => {
     await gotoMiso(page);
-    await page.click('[data-miso-mode="remap"]');
+    await page.click('#miso-edit-toggle');
 
     await expect(page.locator('.miso-page')).toHaveAttribute('data-action', 'remap');
+    await expect(page.locator('#miso-edit-toggle')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#miso-edit-toggle')).toContainText('Done');
     await expect(page.locator('#miso-remap-root')).toBeVisible();
     await expect(page.locator('#remapBadge')).toContainText('124 keys');
     await expect(page.locator('.layer-bar')).toBeHidden();
@@ -148,6 +151,7 @@ test.describe('MISO prototype', () => {
     await expect(page.locator('#toggleListen')).toBeVisible();
     await expect(page.locator('#toggleSwapMode')).toBeVisible();
 
+    await page.click('#miso-orient-popover summary');
     await page.click('#stackTabs [data-stack-topology="1x4"]');
     await expect(page.locator('#remapBadge')).toContainText('1x4');
     await expect(page.locator('.miso-page')).toHaveAttribute('data-action', 'remap');
@@ -255,7 +259,7 @@ test.describe('MISO prototype', () => {
   test('Colors Remap assigns palette colors and exports LED animations to DSL', async ({ page }) => {
     await gotoMiso(page);
     await page.click('#mappingTabs [data-mapping-target="colors"]');
-    await page.click('[data-miso-mode="remap"]');
+    await page.click('#miso-edit-toggle');
 
     await expect(page.locator('#miso-remap-root')).toBeVisible();
     await expect(page.locator('[data-palette-color]')).toHaveCount(16);
@@ -332,7 +336,7 @@ test.describe('MISO prototype', () => {
     await expect(page.locator('#misoOrientSummary')).toContainText('missing TL');
     await expect(page.locator('#remapBadge')).toContainText('1x2+1');
 
-    await page.click('[data-miso-mode="play"]');
+    await page.click('#miso-edit-toggle');
     await page.keyboard.press('a');
     await expect(page.locator('#miso-text-output')).toHaveValue('a');
   });
