@@ -44,6 +44,49 @@ describe('buildHexGeometry', () => {
     }
   });
 
+  it('draws segment borders only on real segment boundaries', () => {
+    const stacks = [
+      normalizeStack('2x2'),
+      normalizeStack({ topology: '1x3', rot: 60, level: 'auto' }),
+      normalizeStack({ topology: '1x4', rot: 120, level: 'auto' }),
+      normalizeStack({ topology: '1x2+1', missing: 'TL' }),
+    ];
+    const fmt = (value: number) => {
+      const rounded = Math.round(value * 100) / 100;
+      return (rounded === 0 ? 0 : rounded).toFixed(2);
+    };
+    const edgeKey = (x1: number, y1: number, x2: number, y2: number) => {
+      const a = `${fmt(x1)},${fmt(y1)}`;
+      const b = `${fmt(x2)},${fmt(y2)}`;
+      return a < b ? `${a}|${b}` : `${b}|${a}`;
+    };
+    stacks.forEach((stack) => {
+      const geometry = buildHexGeometry(stack);
+      const owners = new Map<string, string[]>();
+      geometry.hexes.forEach((hex) => {
+        for (let i = 0; i < 6; i += 1) {
+          const p1 = hex.verts[i];
+          const p2 = hex.verts[(i + 1) % 6];
+          const key = edgeKey(p1.x, p1.y, p2.x, p2.y);
+          const list = owners.get(key) ?? [];
+          list.push(hex.keyId);
+          owners.set(key, list);
+        }
+      });
+      const expected = new Set<string>();
+      owners.forEach((ids, key) => {
+        const segIds = new Set(ids.map((id) => geometry.hexById.get(id)!.segId));
+        if (ids.length < 2 || segIds.size > 1) expected.add(key);
+      });
+      const actual = new Set<string>();
+      geometry.borderEdges.forEach((edge) => {
+        actual.add(edgeKey(edge.x1, edge.y1, edge.x2, edge.y2));
+      });
+      expect(actual.size).toBeGreaterThan(0);
+      expect(actual).toEqual(expected);
+    });
+  });
+
   it('builds 93 hexes for compact stacks and respects rotation', () => {
     const defaultStack = normalizeStack({ topology: '1x3', rot: 0, level: 'auto' });
     const rotatedStack = normalizeStack({ topology: '1x3', rot: 60, level: 'auto' });

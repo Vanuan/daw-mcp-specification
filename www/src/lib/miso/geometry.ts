@@ -57,7 +57,7 @@ export const SEGMENTS_1x4: SegmentDef[] = [
 ];
 
 const EDGE_NEIGHBORS: ReadonlyArray<readonly [number, number]> = [
-  [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1], [1, 0],
+  [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1], [1, 0],
 ];
 const VERTEX_ANGLES_RAD = [30, 90, 150, 210, 270, 330].map((d) => (d * Math.PI) / 180);
 const SQRT3 = Math.sqrt(3);
