@@ -179,6 +179,7 @@ import '../styles/miso-remapper.css';
     colorPresetToDsl,
     formatAnimationSpeed,
     normalizeAnimationSpeed,
+    normalizeBrightness,
     normalizeColorAnimation,
     normalizeColorAnimationType,
     normalizeColorPreset,
@@ -298,6 +299,7 @@ import '../styles/miso-remapper.css';
     colors?: ColorMap;
     colorPreset?: unknown;
     colorAnimation?: unknown;
+    colorBrightness?: unknown;
   }
 
   (() => {
@@ -562,6 +564,7 @@ import '../styles/miso-remapper.css';
           colors: colorPresetFor(hexes, 'rainbow'),
           colorPreset: 'rainbow',
           colorAnimation: defaultColorAnimation(),
+          colorBrightness: 1,
           options: { showTint: true, showIds: false, showCoords: false, highlightEmpty: false, showBorders: true },
         };
       }
@@ -590,6 +593,7 @@ import '../styles/miso-remapper.css';
             normalizeColorPreset(p.colorPreset) || (p.colors ? 'custom' : 'rainbow');
           const colorAnimation: ColorAnimation =
             normalizeColorAnimation(p.colorAnimation) ?? defaultColorAnimation();
+          const colorBrightness = normalizeBrightness(p.colorBrightness, 1);
           const rawTypingColorPreset = String(p.typingColorPreset || '').trim().toLowerCase();
           const typingColorPreset: TypingColorPresetSetting =
             rawTypingColorPreset === 'custom'
@@ -606,6 +610,7 @@ import '../styles/miso-remapper.css';
             colors,
             colorPreset,
             colorAnimation,
+            colorBrightness,
             options: Object.assign(
               { showTint: true, showIds: false, showCoords: false, highlightEmpty: false, showBorders: true },
               p.options || {},
@@ -746,6 +751,11 @@ import '../styles/miso-remapper.css';
       if (fgInput && document.activeElement !== fgInput) fgInput.value = animation.fg ?? '#38bdf8';
       const bgInput = document.getElementById('miso-led-bg') as HTMLInputElement | null;
       if (bgInput && document.activeElement !== bgInput) bgInput.value = animation.bg ?? '#0f172a';
+      const brightness = normalizeBrightness(state?.colorBrightness, 1);
+      const brightnessInput = document.getElementById('miso-color-brightness') as HTMLInputElement | null;
+      if (brightnessInput && document.activeElement !== brightnessInput) brightnessInput.value = String(brightness);
+      const brightnessReadout = document.getElementById('miso-color-brightness-readout');
+      if (brightnessReadout) brightnessReadout.textContent = `${Math.round(brightness * 100)}%`;
     }
 
     function syncTypingPresetsUI() {
@@ -834,6 +844,7 @@ import '../styles/miso-remapper.css';
         colors: state.colors,
         colorPreset: state.colorPreset,
         colorAnimation: state.colorAnimation,
+        colorBrightness: state.colorBrightness,
       }));
       if (undoStack.length > MAX_HISTORY) undoStack.shift();
       redoStack.length = 0;
@@ -1029,6 +1040,7 @@ import '../styles/miso-remapper.css';
         colors,
         colorPreset: state.colorPreset || 'custom',
         colorAnimation: state.colorAnimation || defaultColorAnimation(),
+        colorBrightness: normalizeBrightness(state.colorBrightness, 1),
         layerName: state.layerNames[state.activeLayer] || 'Base',
         layerIndex: state.activeLayer,
         layerNames: [...state.layerNames],
@@ -2012,6 +2024,7 @@ import '../styles/miso-remapper.css';
         colors: state.colors,
         colorPreset: state.colorPreset,
         colorAnimation: state.colorAnimation,
+        colorBrightness: state.colorBrightness,
       });
     }
     function restoreSnapshot(prev: StateSnapshot) {
@@ -2028,6 +2041,7 @@ import '../styles/miso-remapper.css';
       state.colors = prev.colors || {};
       state.colorPreset = normalizeColorPreset(prev.colorPreset) || 'custom';
       state.colorAnimation = normalizeColorAnimation(prev.colorAnimation) ?? defaultColorAnimation();
+      state.colorBrightness = normalizeBrightness(prev.colorBrightness, 1);
     }
     function performUndo() {
       if (!undoStack.length) return;
@@ -2177,6 +2191,13 @@ import '../styles/miso-remapper.css';
     ledFgInput?.addEventListener('input', () => updateColorAnimation({ fg: ledFgInput.value }));
     const ledBgInput = document.getElementById('miso-led-bg') as HTMLInputElement | null;
     ledBgInput?.addEventListener('input', () => updateColorAnimation({ bg: ledBgInput.value }));
+    const brightnessInput = document.getElementById('miso-color-brightness') as HTMLInputElement | null;
+    brightnessInput?.addEventListener('input', () => {
+      state.colorBrightness = normalizeBrightness(brightnessInput.value, 1);
+      saveState();
+      syncColorAnimationUI();
+      emitConfig();
+    });
 
     const exportModal = byId('exportModal');
     const exportTextarea = byId<HTMLTextAreaElement>('exportTextarea');

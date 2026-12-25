@@ -346,6 +346,47 @@ test.describe('MISO prototype', () => {
     await expect.poll(async () => (await playFills(page)).join(','), { timeout: 2000 }).not.toBe(beforeRipple.join(','));
   });
 
+  test('Typing Play keypress triggers a cooling heat trail', async ({ page }) => {
+    await gotoMiso(page);
+    await page.click('#mappingTabs [data-mapping-target="qwerty"]');
+    await expect.poll(async () => (await hexLabels(page, 124)).join(',')).toContain('Q');
+
+    await page.keyboard.press('q');
+    await expect.poll(async () => (await playFillByLabel(page, 'Q')) ?? '').toMatch(/^#[0-9a-f]{6}$/i);
+    await expect
+      .poll(async () => (await playFillByLabel(page, 'Q')) ?? '', { timeout: 3000 })
+      .toMatch(/^var\(--play-seg-/);
+  });
+
+  test('Music chord highlights the chord shape on the board', async ({ page }) => {
+    await gotoMiso(page);
+    await page.click('[data-chord="Cmaj9"]');
+    await expect.poll(async () => page.locator('#miso-play-board .miso-chord-line').count()).toBeGreaterThan(0);
+    await expect.poll(async () => page.locator('#miso-play-board .miso-play-hex.is-chord').count()).toBeGreaterThan(0);
+  });
+
+  test('Colors brightness and extra LED effects animate', async ({ page }) => {
+    await gotoMiso(page);
+    await page.click('#mappingTabs [data-mapping-target="colors"]');
+    await page.click('[data-color-preset="solid"]');
+    await expect(page.locator('[data-color-preset="solid"]')).toHaveClass(/\bactive\b/);
+
+    const brightFill = await firstPlayFill(page);
+    expect(brightFill).toMatch(/^#[0-9a-f]{6}$/i);
+    await page.locator('#miso-color-brightness').fill('0.5');
+    await expect(page.locator('#miso-color-brightness-readout')).toHaveText('50%');
+    await expect.poll(async () => firstPlayFill(page)).not.toBe(brightFill);
+
+    for (const mode of ['spectrum', 'fire', 'life', 'boot']) {
+      await page.click(`[data-color-animation="${mode}"]`);
+      await expect(page.locator(`[data-color-animation="${mode}"]`)).toHaveClass(/\bactive\b/);
+      const before = await playFills(page);
+      await expect
+        .poll(async () => (await playFills(page)).join(','), { timeout: 3000 })
+        .not.toBe(before.join(','));
+    }
+  });
+
   test('Colors Remap assigns palette colors and exports LED animations to DSL', async ({ page }) => {
     await gotoMiso(page);
     await page.click('#mappingTabs [data-mapping-target="colors"]');

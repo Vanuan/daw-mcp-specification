@@ -45,6 +45,10 @@ export const COLOR_ANIMATION_TYPES: readonly ColorAnimationType[] = [
   'chase',
   'ripple',
   'text',
+  'spectrum',
+  'fire',
+  'life',
+  'boot',
 ];
 
 export const COLOR_PALETTE = [
@@ -102,6 +106,12 @@ export function normalizeAnimationSpeed(value: unknown, fallback = 1): number {
   return Math.round(Math.min(4, Math.max(0.25, n)) * 100) / 100;
 }
 
+export function normalizeBrightness(value: unknown, fallback = 1): number {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.round(Math.min(1, Math.max(0, n)) * 100) / 100;
+}
+
 export function normalizeColorAnimation(value: unknown): ColorAnimation | null {
   if (!value || typeof value !== 'object') return null;
   const source = value as { type?: unknown; speed?: unknown } & Record<string, unknown>;
@@ -139,7 +149,7 @@ export function formatAnimationSpeed(speed: number): string {
   return Number.isInteger(speed) ? speed.toFixed(1) : String(speed);
 }
 
-function hslToHex(h: number, s: number, l: number): string {
+export function hslToHex(h: number, s: number, l: number): string {
   const hue = ((h % 360) + 360) % 360;
   const sat = Math.min(100, Math.max(0, s)) / 100;
   const light = Math.min(100, Math.max(0, l)) / 100;
@@ -257,6 +267,23 @@ export function colorAtTime(
   const hueShift = 48 * Math.sin(timeSec * Math.PI * 2 * speed + hex.col * 0.55 + hex.row * 0.35);
   const lightShift = 8 * Math.sin(timeSec * Math.PI * 2 * speed * 0.5 + phase);
   return hslToHex(h + hueShift, s, Math.min(92, Math.max(8, l + lightShift)));
+}
+
+export function scaleColor(color: string, factor: number): string {
+  const [r, g, b] = hexToRgb(color);
+  const amount = Math.max(0, Math.min(1.5, factor));
+  const toHex = (value: number) =>
+    Math.max(0, Math.min(255, Math.round(value * amount)))
+      .toString(16)
+      .padStart(2, '0');
+  return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+}
+
+export function heatTrailColor(progress: number): string {
+  const t = Math.max(0, Math.min(1, progress));
+  if (t < 0.15) return mixColors('#ffffff', '#ffb347', t / 0.15);
+  if (t < 0.5) return mixColors('#ffb347', '#ff4fa3', (t - 0.15) / 0.35);
+  return mixColors('#ff4fa3', '#3b2f8f', (t - 0.5) / 0.5);
 }
 
 export function mixColors(base: string, overlay: string, amount: number): string {

@@ -7,12 +7,15 @@ import {
   colorPresetFor,
   colorPresetToDsl,
   formatAnimationSpeed,
+  heatTrailColor,
   normalizeAnimationSpeed,
+  normalizeBrightness,
   normalizeColorAnimation,
   normalizeColorAnimationType,
   normalizeColorPreset,
   mixColors,
   parseColor,
+  scaleColor,
 } from '../../src/lib/miso/colors';
 
 const hexes = Array.from({ length: 31 }, (_, index) => ({
@@ -39,6 +42,10 @@ describe('color parsing', () => {
     expect(COLOR_ANIMATION_TYPES).toContain('chase');
     expect(COLOR_ANIMATION_TYPES).toContain('ripple');
     expect(COLOR_ANIMATION_TYPES).toContain('text');
+    expect(COLOR_ANIMATION_TYPES).toContain('spectrum');
+    expect(COLOR_ANIMATION_TYPES).toContain('fire');
+    expect(COLOR_ANIMATION_TYPES).toContain('life');
+    expect(COLOR_ANIMATION_TYPES).toContain('boot');
   });
 });
 
@@ -111,6 +118,18 @@ describe('color presets and animations', () => {
     expect(mixColors('#000000', '#ffffff', 0)).toBe('#000000');
     expect(mixColors('#000000', '#ffffff', 1)).toBe('#ffffff');
     expect(mixColors('#000000', '#ffffff', 0.5)).toBe('#808080');
+    expect(scaleColor('#ffffff', 0.5)).toBe('#808080');
+    expect(scaleColor('#808080', 0)).toBe('#000000');
+    expect(normalizeBrightness(2)).toBe(1);
+    expect(normalizeBrightness(-1)).toBe(0);
+    expect(normalizeBrightness('0.5')).toBe(0.5);
+    expect(normalizeBrightness('abc', 0.7)).toBe(0.7);
+    expect(heatTrailColor(0)).toBe('#ffffff');
+    expect(heatTrailColor(0.5)).toBe('#ff4fa3');
+    expect(heatTrailColor(1)).toBe('#3b2f8f');
+    for (const t of [0.1, 0.3, 0.6, 0.9]) {
+      expect(parseColor(heatTrailColor(t))).toBe(heatTrailColor(t));
+    }
   });
 
   it('keeps static colors unchanged', () => {

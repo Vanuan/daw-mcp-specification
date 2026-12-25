@@ -34,7 +34,11 @@ export type ColorAnimationType =
   | 'rainbow'
   | 'chase'
   | 'ripple'
-  | 'text';
+  | 'text'
+  | 'spectrum'
+  | 'fire'
+  | 'life'
+  | 'boot';
 export interface ColorAnimation {
   type: ColorAnimationType;
   speed: number;
@@ -84,6 +88,7 @@ export interface MisoConfig {
   colors: Record<string, string>;
   colorPreset: ColorPresetSetting;
   colorAnimation: ColorAnimation;
+  colorBrightness: number;
   layerName: string;
   layerIndex: number;
   layerNames: string[];
@@ -119,5 +124,6 @@ export interface MisoState {
   colors: ColorMap;
   colorPreset: ColorPresetSetting;
   colorAnimation: ColorAnimation;
+  colorBrightness: number;
   options: MisoStateOptions;
 }

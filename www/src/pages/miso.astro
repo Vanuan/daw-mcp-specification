@@ -178,7 +178,7 @@ import '../styles/miso.css';
             </div>
             <div class="actions-row">
               <span class="remap-presets-label">LED</span>
-              <div class="tabs" id="colorAnimationTabs" role="group" aria-label="LED animation">
+              <div class="tabs miso-led-tabs" id="colorAnimationTabs" role="group" aria-label="LED animation">
                 <button type="button" class="tab-btn active" data-color-animation="static">Static</button>
                 <button type="button" class="tab-btn" data-color-animation="breathe">Breathe</button>
                 <button type="button" class="tab-btn" data-color-animation="pulse">Pulse</button>
@@ -187,11 +187,20 @@ import '../styles/miso.css';
                 <button type="button" class="tab-btn" data-color-animation="chase">Chase</button>
                 <button type="button" class="tab-btn" data-color-animation="ripple">Ripple</button>
                 <button type="button" class="tab-btn" data-color-animation="text">Text</button>
+                <button type="button" class="tab-btn" data-color-animation="spectrum">Spectrum</button>
+                <button type="button" class="tab-btn" data-color-animation="fire">Fire</button>
+                <button type="button" class="tab-btn" data-color-animation="life">Life</button>
+                <button type="button" class="tab-btn" data-color-animation="boot">Boot</button>
               </div>
               <label class="miso-speed-control" for="miso-color-speed">
                 <span class="miso-control-label">Speed</span>
                 <input id="miso-color-speed" type="range" min="0.25" max="3" step="0.25" value="1" />
                 <span id="miso-color-speed-readout" class="miso-speed-readout mono">1.0×</span>
+              </label>
+              <label class="miso-speed-control miso-play-only" for="miso-color-brightness">
+                <span class="miso-control-label">Brightness</span>
+                <input id="miso-color-brightness" type="range" min="0" max="1" step="0.05" value="1" />
+                <span id="miso-color-brightness-readout" class="miso-speed-readout mono">100%</span>
               </label>
             </div>
             <div class="miso-led-text-row" id="miso-led-text-controls" hidden>
@@ -381,8 +390,9 @@ TL.0 = #ff9f43"></textarea>
 
 <script>
   import type { MisoConfig, MisoHex } from '../lib/miso/types';
-  import { colorAtTime, formatAnimationSpeed, mixColors } from '../lib/miso/colors';
+  import { colorAtTime, formatAnimationSpeed, heatTrailColor, mixColors, normalizeBrightness, scaleColor } from '../lib/miso/colors';
   import { buildPixelGrid, sampleTextFrame, type PixelGrid } from '../lib/miso/led-text';
+  import { fireColorAt, hexLifeSeed, hexLifeStep, spectrumColorFor } from '../lib/miso/led-effects';
   import { getMisoController } from '../lib/miso/store';
 
   const controller = getMisoController();
@@ -462,6 +472,7 @@ TL.0 = #ff9f43"></textarea>
 
   let audioCtx: AudioContext | null = null;
   let masterGain: GainNode | null = null;
+  let audioAnalyser: AnalyserNode | null = null;
 
   function getAudio(): { ctx: AudioContext; master: GainNode } | null {
     if (!AudioContextClass) return null;
@@ -470,6 +481,12 @@ TL.0 = #ff9f43"></textarea>
       masterGain = audioCtx.createGain();
       masterGain.gain.value = volume * 0.8;
       masterGain.connect(audioCtx.destination);
+    }
+    if (!audioAnalyser && masterGain) {
+      audioAnalyser = audioCtx.createAnalyser();
+      audioAnalyser.fftSize = 64;
+      audioAnalyser.smoothingTimeConstant = 0.75;
+      masterGain.connect(audioAnalyser);
     }
     if (audioCtx.state === 'suspended') void audioCtx.resume();
     return { ctx: audioCtx, master: masterGain as GainNode };
@@ -538,6 +555,14 @@ TL.0 = #ff9f43"></textarea>
   let playPixelGrid: PixelGrid | null = null;
   let colorAnimStartMs = performance.now();
   let rippleState: { q: number; r: number; maxDist: number; startMs: number } | null = null;
+  let playMaxCol = 0;
+  let playMaxRow = 0;
+  let lifeRun: { cycle: number; step: number; live: Set<string> } | null = null;
+  let bootRanks: Map<string, number> | null = null;
+  let chordOverlay: SVGGElement | null = null;
+  let chordTimer: number | undefined;
+  const heatTrail = new Map<string, number>();
+  let heatRaf: number | null = null;
 
   function setReadout(text: string) {
     if (readout) readout.textContent = text;
@@ -591,7 +616,61 @@ TL.0 = #ff9f43"></textarea>
     textOutput.focus();
   }
 
+  function typingBaseFill(keyId: string, hex: MisoHex) {
+    const accent = String(playConfig?.qwertyAccents?.[keyId] || '').trim();
+    return accent || `var(--play-seg-${Number(hex.segId) || 0})`;
+  }
+
+  function typingLabelFill(keyId: string) {
+    const accent = String(playConfig?.qwertyAccents?.[keyId] || '').trim();
+    const darkTheme = document.documentElement.dataset.theme === 'dark';
+    return accent ? (isDarkHex(accent) ? '#f4f4f5' : '#1f1f1f') : (darkTheme ? '#f4f4f5' : '#1f1f1f');
+  }
+
+  function triggerHeat(keyId: string) {
+    heatTrail.set(keyId, performance.now());
+    if (heatRaf == null) heatRaf = requestAnimationFrame(heatFrame);
+  }
+
+  function heatFrame(now: number) {
+    if (playDomain !== 'qwerty') {
+      heatTrail.clear();
+      heatRaf = null;
+      return;
+    }
+    const duration = 900;
+    let active = false;
+    const expired: string[] = [];
+    heatTrail.forEach((startMs, keyId) => {
+      const elapsed = now - startMs;
+      if (elapsed >= duration || !playHexNodes.has(keyId)) {
+        expired.push(keyId);
+        return;
+      }
+      active = true;
+      const node = playHexNodes.get(keyId)!;
+      const color = heatTrailColor(elapsed / duration);
+      node.polygon.setAttribute('fill', color);
+      node.label.setAttribute('fill', isDarkHex(color) ? '#f4f4f5' : '#1f1f1f');
+    });
+    expired.forEach((keyId) => {
+      heatTrail.delete(keyId);
+      const node = playHexNodes.get(keyId);
+      if (node) {
+        node.polygon.setAttribute('fill', typingBaseFill(keyId, node.hex));
+        node.label.setAttribute('fill', typingLabelFill(keyId));
+      }
+    });
+    if (active) {
+      heatRaf = requestAnimationFrame(heatFrame);
+    } else {
+      heatRaf = null;
+      updatePlayBoardLabels();
+    }
+  }
+
   function typeFromHex(keyId: string) {
+    triggerHeat(keyId);
     const label = String(playConfig?.qwerty?.[keyId] || '').trim();
     if (!label) {
       if (textStatus) textStatus.textContent = 'Unmapped key';
@@ -670,21 +749,25 @@ TL.0 = #ff9f43"></textarea>
     const cfg = playConfig;
     if (!cfg || playDomain !== 'colors') return;
     const animation = currentColorAnimation();
+    const brightness = normalizeBrightness(cfg.colorBrightness, 1);
+    const elapsed = now - colorAnimStartMs;
+    const time = now / 1000;
 
     if (animation.type === 'text') {
       const board = playPixelGrid;
       if (!board) return;
-      const frame = sampleTextFrame(board, animation.text || 'MISO', now - colorAnimStartMs, {
+      const frame = sampleTextFrame(board, animation.text || 'MISO', elapsed, {
         mode: animation.textMode || 'marquee',
         speed: animation.speed,
         fg: animation.fg || '#38bdf8',
         bg: animation.bg || '#0f172a',
+        brightness,
         holdMs: animation.holdMs ?? 450,
         fadeMs: animation.fadeMs ?? 250,
       });
       const fills = new Map(frame.map((pixel) => [pixel.id, `rgb(${pixel.r}, ${pixel.g}, ${pixel.b})`]));
       playHexNodes.forEach(({ polygon }, keyId) => {
-        polygon.setAttribute('fill', fills.get(keyId) || 'rgb(15, 23, 42)');
+        polygon.setAttribute('fill', fills.get(keyId) || 'rgb(0, 0, 0)');
       });
       return;
     }
@@ -692,15 +775,15 @@ TL.0 = #ff9f43"></textarea>
     if (animation.type === 'ripple') {
       const state = rippleState;
       const durationMs = Math.max(100, (animation.fadeMs ?? 900) / Math.max(0.25, animation.speed));
-      const elapsed = state ? now - state.startMs : Infinity;
-      if (!state || elapsed >= durationMs) {
+      const rippleElapsed = state ? now - state.startMs : Infinity;
+      if (!state || rippleElapsed >= durationMs) {
         rippleState = null;
         playHexNodes.forEach(({ polygon }, keyId) => {
-          polygon.setAttribute('fill', String(cfg.colors?.[keyId] || '#888888'));
+          polygon.setAttribute('fill', scaleColor(String(cfg.colors?.[keyId] || '#888888'), brightness));
         });
         return;
       }
-      const progress = elapsed / durationMs;
+      const progress = rippleElapsed / durationMs;
       const maxSpan = state.maxDist + 1;
       const radius = progress * maxSpan;
       const ringWidth = Math.max(0.75, state.maxDist * 0.16);
@@ -713,26 +796,114 @@ TL.0 = #ff9f43"></textarea>
         const delta = Math.abs(dist - radius);
         const ring = delta <= ringWidth ? (1 - delta / ringWidth) * falloff : 0;
         const trail =
-          dist < radius
-            ? 0.14 * falloff * Math.max(0, 1 - (radius - dist) / maxSpan)
-            : 0;
-        polygon.setAttribute('fill', mixColors(base, '#ffffff', Math.min(0.92, ring * 0.9 + trail)));
+          dist < radius ? 0.14 * falloff * Math.max(0, 1 - (radius - dist) / maxSpan) : 0;
+        const color = mixColors(base, '#ffffff', Math.min(0.92, ring * 0.9 + trail));
+        polygon.setAttribute('fill', scaleColor(color, brightness));
       });
       return;
     }
 
-    const time = now / 1000;
+    if (animation.type === 'spectrum') {
+      const columns = Math.max(1, playMaxCol + 1);
+      let data: Uint8Array<ArrayBuffer> | null = null;
+      if (audioAnalyser) {
+        data = new Uint8Array(audioAnalyser.frequencyBinCount);
+        audioAnalyser.getByteFrequencyData(data);
+      }
+      playHexNodes.forEach(({ polygon, hex }) => {
+        const col = Math.max(0, Number(hex.col) || 0);
+        let amplitude: number;
+        if (data && data.length) {
+          const start = Math.floor((col / columns) * data.length * 0.72);
+          const end = Math.max(start + 1, Math.floor(((col + 1) / columns) * data.length * 0.72));
+          let sum = 0;
+          for (let i = start; i < end; i += 1) sum += data[i] ?? 0;
+          amplitude = sum / (end - start) / 255;
+        } else {
+          amplitude =
+            0.25 + 0.25 * (0.5 + 0.5 * Math.sin(time * 2.4 * animation.speed + col * 0.8 + hex.row * 0.35));
+        }
+        const color = spectrumColorFor(hex, columns, amplitude);
+        polygon.setAttribute('fill', scaleColor(color, brightness));
+      });
+      return;
+    }
+
+    if (animation.type === 'fire') {
+      const timeSec = elapsed / 1000;
+      playHexNodes.forEach(({ polygon, hex }) => {
+        const color = fireColorAt(
+          { q: Number(hex.q), r: Number(hex.r), row: Number(hex.row), col: Number(hex.col) },
+          timeSec,
+          animation.speed,
+          playMaxRow,
+        );
+        polygon.setAttribute('fill', scaleColor(color, brightness));
+      });
+      return;
+    }
+
+    if (animation.type === 'life') {
+      const stepMs = 420 / Math.max(0.25, animation.speed);
+      const cycleSteps = 18;
+      const totalStep = Math.floor(elapsed / stepMs);
+      const cycle = Math.floor(totalStep / cycleSteps);
+      const step = totalStep % cycleSteps;
+      if (!lifeRun || lifeRun.cycle !== cycle) {
+        lifeRun = { cycle, step: 0, live: hexLifeSeed(cfg.hexes, cycle) };
+      }
+      while (lifeRun.step < step) {
+        const next = hexLifeStep(cfg.hexes, lifeRun.live);
+        lifeRun.live = next.size ? next : hexLifeSeed(cfg.hexes, cycle + 1 + lifeRun.step);
+        lifeRun.step += 1;
+      }
+      const live = lifeRun.live;
+      playHexNodes.forEach(({ polygon }, keyId) => {
+        const base = String(cfg.colors?.[keyId] || '#888888');
+        const color = live.has(keyId)
+          ? mixColors(base, '#ffffff', 0.72)
+          : scaleColor(base, 0.18);
+        polygon.setAttribute('fill', scaleColor(color, brightness));
+      });
+      return;
+    }
+
+    if (animation.type === 'boot') {
+      const ranks = bootRanks;
+      if (!ranks) return;
+      const segCount = Math.max(1, ranks.size);
+      const segMs = 800 / Math.max(0.25, animation.speed);
+      const totalMs = segMs * segCount;
+      const cycleElapsed = elapsed % totalMs;
+      const pos = cycleElapsed / segMs;
+      const activeRank = Math.floor(pos);
+      const local = pos - activeRank;
+      playHexNodes.forEach(({ polygon, hex }, keyId) => {
+        const base = String(cfg.colors?.[keyId] || '#888888');
+        const rank = ranks.get(hex.segPrefix) ?? 0;
+        let color: string;
+        if (rank < activeRank) {
+          color = mixColors(base, '#ffffff', 0.22);
+        } else if (rank === activeRank) {
+          const keyPos = Math.min(1, (Number(hex.localIdx) || 0) / 30);
+          color = local >= keyPos ? mixColors(base, '#ffffff', 0.42) : scaleColor(base, 0.12);
+        } else {
+          color = scaleColor(base, 0.1);
+        }
+        polygon.setAttribute('fill', scaleColor(color, brightness));
+      });
+      return;
+    }
+
     playHexNodes.forEach(({ polygon, hex }, keyId) => {
       const base = String(cfg.colors?.[keyId] || '#888888');
-      polygon.setAttribute(
-        'fill',
-        colorAtTime(
-          base,
-          { keyId, row: hex.row, col: hex.col, segId: hex.segId, localIdx: hex.localIdx },
-          time,
-          animation,
-        ),
+      const color = colorAtTime(
+        base,
+        { keyId, row: hex.row, col: hex.col, segId: hex.segId, localIdx: hex.localIdx },
+        time,
+        animation,
       );
+      polygon.setAttribute('fill', scaleColor(color, brightness));
     });
   }
 
@@ -832,6 +1003,29 @@ TL.0 = #ff9f43"></textarea>
     playPixelGrid = buildPixelGrid(
       cfg.hexes.map((hex) => ({ id: hex.keyId, q: Number(hex.q), r: Number(hex.r) })),
     );
+    playMaxCol = cfg.hexes.reduce((max, hex) => Math.max(max, Number(hex.col) || 0), 0);
+    playMaxRow = cfg.hexes.reduce((max, hex) => Math.max(max, Number(hex.row) || 0), 0);
+    lifeRun = null;
+    rippleState = null;
+    heatTrail.clear();
+    if (heatRaf != null) {
+      cancelAnimationFrame(heatRaf);
+      heatRaf = null;
+    }
+    if (chordTimer != null) {
+      window.clearTimeout(chordTimer);
+      chordTimer = undefined;
+    }
+    const quadOrder = ['TL', 'TR', 'BR', 'BL'];
+    const prefixes = [...new Set(cfg.hexes.map((hex) => hex.segPrefix))].sort((a, b) => {
+      const ia = quadOrder.indexOf(a);
+      const ib = quadOrder.indexOf(b);
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      if (ia !== -1) return -1;
+      if (ib !== -1) return 1;
+      return a.localeCompare(b);
+    });
+    bootRanks = new Map(prefixes.map((prefix, index) => [prefix, index]));
     const svg = document.createElementNS(PLAY_SVG_NS, 'svg');
     svg.setAttribute('id', 'misoPlaySvg');
     svg.setAttribute('viewBox', cfg.viewBox || '0 0 10 10');
@@ -879,6 +1073,12 @@ TL.0 = #ff9f43"></textarea>
       });
     });
 
+    const chordOverlayGroup = document.createElementNS(PLAY_SVG_NS, 'g');
+    chordOverlayGroup.setAttribute('class', 'miso-chord-overlay');
+    chordOverlayGroup.setAttribute('pointer-events', 'none');
+    svg.appendChild(chordOverlayGroup);
+    chordOverlay = chordOverlayGroup;
+
     playBoard.innerHTML = '';
     playBoard.appendChild(svg);
     updatePlayBoardLabels();
@@ -924,6 +1124,13 @@ TL.0 = #ff9f43"></textarea>
       const speedReadout = document.getElementById('miso-color-speed-readout');
       if (speedReadout) speedReadout.textContent = `${formatAnimationSpeed(detail.colorAnimation.speed)}×`;
     }
+    const brightness = normalizeBrightness(detail?.colorBrightness, 1);
+    const brightnessInput = document.getElementById('miso-color-brightness') as HTMLInputElement | null;
+    if (brightnessInput && document.activeElement !== brightnessInput) {
+      brightnessInput.value = String(brightness);
+    }
+    const brightnessReadout = document.getElementById('miso-color-brightness-readout');
+    if (brightnessReadout) brightnessReadout.textContent = `${Math.round(brightness * 100)}%`;
     updatePlayChrome();
     renderPlayBoard();
     syncColorAnimation();
@@ -984,6 +1191,70 @@ TL.0 = #ff9f43"></textarea>
       const mapped = playConfig?.notes?.[hex.keyId];
       if (Number.isFinite(Number(mapped)) && localPcs.has(mod(Number(mapped), 12))) pulsePlayGroup(group);
     });
+
+    const nodeEntries = [...playHexNodes.entries()];
+    const used = new Set<string>();
+    const representatives: Array<{ keyId: string; cx: number; cy: number }> = [];
+    notes.forEach((midi) => {
+      const target = midi + octave * 12;
+      let pick: string | null = null;
+      for (const [keyId, node] of nodeEntries) {
+        if (used.has(keyId)) continue;
+        const mapped = playConfig?.notes?.[node.hex.keyId];
+        if (!Number.isFinite(Number(mapped))) continue;
+        if (Number(mapped) + octave * 12 === target) {
+          pick = keyId;
+          break;
+        }
+      }
+      if (!pick) {
+        const pc = mod(midi, 12);
+        for (const [keyId, node] of nodeEntries) {
+          if (used.has(keyId)) continue;
+          const mapped = playConfig?.notes?.[node.hex.keyId];
+          if (Number.isFinite(Number(mapped)) && mod(Number(mapped), 12) === pc) {
+            pick = keyId;
+            break;
+          }
+        }
+      }
+      if (pick) {
+        used.add(pick);
+        const hex = playHexNodes.get(pick)!.hex;
+        representatives.push({ keyId: pick, cx: Number(hex.cx), cy: Number(hex.cy) });
+      }
+    });
+
+    if (chordTimer != null) window.clearTimeout(chordTimer);
+    if (chordOverlay) {
+      chordOverlay.innerHTML = '';
+      const mx = representatives.reduce((sum, item) => sum + item.cx, 0) / Math.max(1, representatives.length);
+      const my = representatives.reduce((sum, item) => sum + item.cy, 0) / Math.max(1, representatives.length);
+      const ordered = [...representatives].sort(
+        (a, b) => Math.atan2(a.cy - my, a.cx - mx) - Math.atan2(b.cy - my, b.cx - mx),
+      );
+      ordered.forEach((item, index) => {
+        const next = ordered[(index + 1) % ordered.length];
+        if (ordered.length < 2 || (ordered.length === 2 && index === 1)) return;
+        const line = document.createElementNS(PLAY_SVG_NS, 'line');
+        line.setAttribute('class', 'miso-chord-line');
+        line.setAttribute('x1', item.cx.toFixed(3));
+        line.setAttribute('y1', item.cy.toFixed(3));
+        line.setAttribute('x2', next.cx.toFixed(3));
+        line.setAttribute('y2', next.cy.toFixed(3));
+        line.setAttribute('stroke', 'var(--accent)');
+        line.setAttribute('stroke-width', '0.055');
+        line.setAttribute('stroke-linecap', 'round');
+        line.setAttribute('opacity', '0.55');
+        chordOverlay!.appendChild(line);
+      });
+    }
+    representatives.forEach(({ keyId }) => playHexNodes.get(keyId)?.group.classList.add('is-chord'));
+    chordTimer = window.setTimeout(() => {
+      if (chordOverlay) chordOverlay.innerHTML = '';
+      playHexNodes.forEach(({ group }) => group.classList.remove('is-chord'));
+      chordTimer = undefined;
+    }, 1400);
     setReadout(`Chord ${name} · ${currentTuning}edo · octave ${formatOctave()}`);
   }
 

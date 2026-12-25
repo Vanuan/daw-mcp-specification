@@ -731,6 +731,11 @@
   font-weight: 600;
 }
 
+.miso-page .miso-context-strip .tabs.miso-led-tabs {
+  flex-wrap: wrap;
+  overflow-x: visible;
+}
+
 .miso-led-text-row {
   display: flex;
   flex-wrap: wrap;
@@ -949,6 +954,15 @@
 
 .miso-play-hex.is-active {
   filter: brightness(1.13) saturate(1.12);
+}
+
+.miso-play-hex.is-chord polygon {
+  stroke: var(--accent);
+  stroke-width: 0.075;
+}
+
+.miso-chord-overlay line {
+  pointer-events: none;
 }
 
 .miso-play-label {
