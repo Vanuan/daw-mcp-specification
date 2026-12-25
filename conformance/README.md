@@ -1,11 +1,13 @@
 # Conformance suite
 
 **Status:** Draft suite specification  
-**Date:** 2026-12-24
+**Date:** 2026-12-25
 
 The conformance suite evaluates an MCP server against [`bitwig-mcp-core/v0`](../bitwig-mcp-core/v0.md), optional profiles such as [`bitwig-drum-mcp-profile/v0`](../profiles/drum-machine.md), and optional extensions from [`extensions.md`](../extensions.md).
 
 Conformance is **capability-scoped** and **evidence-based**: a server claims only what its advertised capabilities and passing fixtures support. Tool names need not match byte-for-byte if the server provides a declared semantic adapter mapping.
+
+The granular denominator is the tool registry in [`tool-matrix.md`](tool-matrix.md) (machine-readable: [`tool-matrix.json`](tool-matrix.json)). It lists every canonical tool with its owning profile/extension, capability, tier (`required`, `baseline`, or capability/extension-scoped `optional`), and kind. Use it to compute per-profile and per-tool percentages as defined in [Section 1.1](#11-granular-scoring).
 
 ## 1. Certification levels
 
@@ -19,6 +21,39 @@ Conformance is **capability-scoped** and **evidence-based**: a server claims onl
 | `extension/<area>` | Extension conformant | Every advertised extension tool in that area passes fixtures |
 
 A server MAY advertise a subset of core capabilities (`health`, `session`, `transport`, `tracks`, `scenes`, `clip-slots`, `clip-notes`, `devices`, and optional `track-edit`). It MUST NOT claim `core/full` unless it addresses all required core tools (implemented or explicit `unsupported_capability` responses) and passes fixtures for everything it advertises.
+
+### 1.1 Granular scoring
+
+Certification levels above are claims; the granular matrix allows quantitative comparison without turning a subset server into a failure. For server `S`, profile/extension `P`, and canonical tool `T` from [`tool-matrix.json`](tool-matrix.json):
+
+```text
+applicable(S, P) = required/baseline tools of P
+                 ∪ optional tools of P whose capability (or extension claim) is advertised by S
+
+toolPercent(S, P)     = 100 * count(T ∈ applicable(S, P) : status(S, T) = pass)
+                              / |applicable(S, P)|
+
+catalogPercent(S, P)  = 100 * count(T ∈ canonicalTools(P) : status(S, T) = pass)
+                              / |canonicalTools(P)|
+
+implementationPercent(S, P) = 100 * count(T ∈ applicable(S, P) : implemented(S, T))
+                                   / |applicable(S, P)|
+
+definedProfiles(T)    = { P : T ∈ canonicalTools(P) }
+applicableProfiles(T)= { P ∈ definedProfiles(T) : P is advertised by S or P is the core }
+toolProfilePercent(S, T) = 100 * count(P ∈ applicableProfiles(T) : status(S, T, P) = pass)
+                                / |applicableProfiles(T)|
+```
+
+Rules:
+
+- Resolve server tool names to canonical tools before computing `applicable`: direct match first, then the documented `mappings` in [`tool-matrix.json`](tool-matrix.json) (`exact`, `partial`, or `server-specific`). A `partial` mapping counts as implemented but MUST still pass fixtures to become `pass`; a `server-specific` tool (for example `bridge_health` → `server_status`) is a diagnostic extra and is excluded from canonical denominators.
+- The **core required universe is 12 tools**; optional `track-edit` tools enter `applicable(S, core)` only when `track-edit` is advertised.
+- For the Drum Machine profile, `inspect_drum_kit` and `read_drum_pattern` are the baseline tools; other profile tools enter `applicable(S, P)` only when their profile capability is advertised.
+- For extensions, `applicable(S, P)` is the set of canonical extension tools the server claims/exposes when it advertises `P`; `catalogPercent` compares against the full extension catalog.
+- Tools defined by multiple profiles (currently `capabilities`, shared by core and discovery) count in each applicable defining profile. Cross-profile references (`align_vocal_track`, `import_clip` referenced by audio-warp) keep their canonical owner and are not double-counted.
+- Status per tool is `pass`, `partial`, `fail`, `unsupported`, `not_run`, or `not_applicable`; only `pass` contributes to `toolPercent`/`catalogPercent`. `implementationPercent` counts tools exposed in `tools/list` (including present-but-unexercised tools).
+- Result records emit this matrix under `results.matrix` (see [`../bench/results/README.md`](../bench/results/README.md)); the core evaluator computes the core profile matrix automatically.
 
 **As of 2026-12-22 the reference servers pass the executable core evaluation suite at level `declared` + `core/full`:** `bitwig-core-mcp` 1.0.0 (`e808bec`) and `drum-mcp` (`drumsmcp`) 1.0.0 (`e3d8206`) each pass 11/11 checks with 8/8 core capabilities advertised and 12/12 core tools present. See [`../bench/results/bitwig-core-mcp.1.0.0.json`](../bench/results/bitwig-core-mcp.1.0.0.json) and [`../bench/results/drumsmcp.1.0.0.core-eval.json`](../bench/results/drumsmcp.1.0.0.core-eval.json). The rest of the benchmark records documentation-level support; profile/extension fixtures are tracked separately.
 
@@ -83,6 +118,7 @@ Each run produces a JSON result record (format in [`../bench/results/README.md`]
 - declared capabilities/profiles/extensions;
 - tool inventory and adapter mapping;
 - fixture results (`pass`/`fail`/`skip`/`error` with fixture id and mismatch);
+- granular tool matrix: `results.matrix.profiles` (per-profile applicable/implemented/passed tool counts and `toolPercent`/`catalogPercent`/`implementationPercent`) and `results.matrix.tools` (per-tool status and `toolProfilePercent` across defining/applicable profiles); mapped reference tools may include `resolvedBy` in `byTool` entries;
 - final levels (`declared`, `core/read`, `core/safe-write`, `core/full`, `profile/...`, `extension/...`);
 - notes on limitations/undocumented behavior.
 

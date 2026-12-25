@@ -45,11 +45,48 @@ Store benchmark/conformance result records here as `<server>.<version>.json` (fo
       "fail": 0,
       "skip": 0,
       "error": 0
+    },
+    "matrix": {
+      "registry": "bitwig-mcp-tool-matrix/v0",
+      "profiles": {
+        "bitwig-mcp-core/v0": {
+          "applicableTools": 12,
+          "implementedTools": 12,
+          "passedTools": 8,
+          "toolPercent": 66.67,
+          "catalogPercent": 50.0,
+          "implementationPercent": 100.0,
+          "evaluated": true,
+          "byTool": {
+            "capabilities": {"capability": "meta", "tier": "required", "status": "pass"},
+            "server_status": {"capability": "health", "tier": "required", "status": "pass"},
+            "read_clip": {"capability": "clip-notes", "tier": "required", "status": "not_run"}
+          }
+        }
+      },
+      "tools": {
+        "capabilities": {
+          "profilesDefining": 2,
+          "profilesApplicable": 1,
+          "profilesPassed": 1,
+          "toolProfilePercent": 100.0,
+          "statusByProfile": {"bitwig-mcp-core/v0": "pass"}
+        }
+      }
     }
   },
   "notes": []
 }
 ```
+
+### `results.matrix`
+
+Optional but recommended for every conformance record. It is the granular, tool-level projection of the run against the canonical registry in [`../../conformance/tool-matrix.json`](../../conformance/tool-matrix.json); definitions and formulas are in [`../../conformance/tool-matrix.md`](../../conformance/tool-matrix.md#6-scoring).
+
+- `profiles[P]` contains `applicableTools`, `implementedTools`, `passedTools`, `toolPercent` (`passed / applicable`), `catalogPercent` (`passed / canonical tools in P`), `implementationPercent` (`implemented / applicable`), `evaluated`, and `byTool` keyed by canonical tool. Only `status: "pass"` counts as passed for fixture percentages. `evaluated: false` marks declared profiles/extensions whose dedicated fixtures were not run in this record (their `toolPercent`/`catalogPercent` are `null`). A `byTool` entry whose tool was resolved through a documented alias mapping includes `resolvedBy` (the server tool name(s) that satisfied it); `partial` mappings count as implemented but not as `pass`.
+- `tools[T]` aggregates a tool across every profile whose registry defines it: `profilesDefining`, `profilesApplicable` (core plus profiles/extensions advertised/claimed by the server), `profilesPassed`, `toolProfilePercent`, and `statusByProfile`. Canonical resolution uses the direct name first, then `mappings` from [`../../conformance/tool-matrix.json`](../../conformance/tool-matrix.json); `server-specific` mappings (for example `bridge_health` → `server_status`) are not canonical and do not enter denominators.
+- Status vocabulary: `pass`, `partial`, `fail`, `unsupported`, `not_run`, `not_applicable`. `not_applicable` tools are excluded from the applicable denominator; `unsupported`/`not_run` count as 0.
+- Entries for profiles/extensions not scored by a particular runner may be omitted or recorded as `not_run`; do not omit a declared extension from `tools` if it defines a tool that also exists in core.
 
 ## Rules
 

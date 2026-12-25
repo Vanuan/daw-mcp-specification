@@ -18,6 +18,7 @@ This document categorizes the matching-workflow prior art into **one primary spe
 | Matching tool | Closest prior-art rows | Coverage summary |
 |---|---|---|
 | `list_audio_files` | MAT-01, MAT-02, MAT-03 | Local sample/library search primitives exist; no exact `audioRoot` enumeration contract. |
+| `list_project_audio_references` | Reference `bitwig-core-mcp`; `LogicCuteGuy/bitwig-mcp` (`bitwig_read_project`/`bitwig_files` partial) | Saved `.bwproject` audio-reference scan with `proj:` handles; no other surveyed project documents a saved-project media scan. |
 | `get_arrangement` | ARR-01, ARR-06, ARR-08, ARR-11, ARR-16, PRJ-02 | Clip geometry and notes exist; no live audio-source path/offset resolution. |
 | `bounce_clip_to_wav` | ARR-05, ARR-13, ARR-19, MEAS-01, MEAS-02, MEAS-03, MEAS-04 | Arrangement/master renders and live capture exist; no isolated launcher-slot bounce. |
 | `set_audio_clip_offset` | ARR-02, ARR-03, ARR-07, ARR-09, ARR-12, ESC-01 | Arrangement start move exists (`clips.move`); no documented source-offset/trim-head setter. |

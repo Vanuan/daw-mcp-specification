@@ -1,10 +1,10 @@
 # Support matrix
 
-**Date:** 2026-12-24
+**Date:** 2026-12-25
 
 **Basis:** Documentation/source-level review of the surveyed servers (see `https://github.com/Vanuan/awesome-bitwig-mcp/tree/main/reviews`), refreshed against the current DrumsMCP reference implementation changes. This is **not** live verification, **not** schema compatibility, and **not** a conformance claim.
 
-See [`../bitwig-mcp-core/v0.md`](../bitwig-mcp-core/v0.md), [`../profiles/drum-machine.md`](../profiles/drum-machine.md), and [`../extensions.md`](../extensions.md) for the normative definitions.
+See [`../bitwig-mcp-core/v0.md`](../bitwig-mcp-core/v0.md), [`../profiles/drum-machine.md`](../profiles/drum-machine.md), [`../extensions.md`](../extensions.md), and the granular registry in [`../conformance/tool-matrix.md`](../conformance/tool-matrix.md) for the normative tool definitions.
 
 ## Legend
 
@@ -16,39 +16,35 @@ See [`../bitwig-mcp-core/v0.md`](../bitwig-mcp-core/v0.md), [`../profiles/drum-m
 | `○` | Not documented in the reviewed material |
 | `—` | Explicitly out of scope for that project's positioning |
 
-## 1. Core capability matrix (`bitwig-mcp-core/v0`)
+## 1. Core tool matrix (`bitwig-mcp-core/v0`)
 
-Core capabilities: `capabilities` (meta), `health`, `session`, `transport`, `tracks`, `scenes`, `clip-slots`, `clip-notes`, `devices`, plus optional `track-edit`.
-
-| Project | capabilities | health | session | transport | tracks | scenes | clip-slots | clip-notes | devices |
-|---|---|---|---|---|---|---|---|---|---|
-| **DrumsMCP** (profile reference) | ● | ● | ● | ● | ● | ● | ● | ● | ● |
-| `bitwig-mcp-rs` | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ |
-| `bitwig-agent` | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ |
-| `agent-bridge-for-bitwig` | ○ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ |
-| `bitwig-control-deck` | ○ | ◐ | ◐ | ◐ | ◐ | ◐ | ? | ◐ | ◐ |
-| `LogicCuteGuy/bitwig-mcp` | ? | ◐ | ◐ | ? | ◐ | ? | ? | ? | ◐ |
-| `openwig` | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ |
-| `bitwig-api-mcp` | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ |
-| `maestro-bridge` | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ |
-| `bitwig-claude-connector` | ○ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ |
-| `WeModulate/bitwig-mcp-server` | ○ | ○ | ◐ | ◐ | ◐ | ○ | ○ | ○ | ◐ |
-| `daw-mcp` | ○ | ○ | ◐ | ○ | ◐ | ○ | ? | ◐ | ○ |
-| `beat-twin` | ? | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ |
-| `MixBridge` | ○ | ◐ | ◐ | ◐ | ◐ | ○ | ○ | ○ | ◐ |
-| `WigAI` | ○ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ○ | ◐ |
-| `March7-code/Bitwig-mcp` | ○ | ○ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ |
-| `CurePortal/bitwig-bridge` | ? | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ? | ◐ |
-| `sebbekarlsson/bitwig-claude` | ○ | ○ | ◐ | ○ | ◐ | ○ | ? | ◐ | ○ |
-| `bedri/bitwig-gemini-mcp` | ○ | ○ | ◐ | ◐ | ◐ | ? | ○ | ○ | ○ |
-| `dadavibe/dada-vibe-connector` | ? | ? | ? | ? | ? | ? | ? | ? | ? |
+| Project | `capabilities` | `server_status` | `get_session` | `transport` | `list_tracks` | `list_scenes` | `launch_scene` | `launch_clip` | `read_clip` | `write_clip` | `list_devices` | `set_device_param` | Scored (of 12) | Coverage |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| **DrumsMCP** (profile reference) | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | 12 | 100.0% |
+| `bitwig-mcp-rs` | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | 12 | 100.0% |
+| `bitwig-agent` | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | 12 | 100.0% |
+| `agent-bridge-for-bitwig` | ○ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | 11 | 91.7% |
+| `bitwig-control-deck` | ○ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ? | ◐ | ◐ | ◐ | ◐ | 10 | 83.3% |
+| `LogicCuteGuy/bitwig-mcp` | ? | ◐ | ◐ | ? | ◐ | ? | ? | ? | ? | ? | ◐ | ◐ | 5 | 41.7% |
+| `openwig` | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | 12 | 100.0% |
+| `bitwig-api-mcp` | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | 12 | 100.0% |
+| `maestro-bridge` | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | 12 | 100.0% |
+| `bitwig-claude-connector` | ○ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | 11 | 91.7% |
+| `WeModulate/bitwig-mcp-server` | ○ | ○ | ◐ | ◐ | ◐ | ○ | ○ | ○ | ○ | ○ | ◐ | ◐ | 5 | 41.7% |
+| `daw-mcp` | ○ | ○ | ◐ | ○ | ◐ | ○ | ○ | ? | ◐ | ◐ | ○ | ○ | 4 | 33.3% |
+| `beat-twin` | ? | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | 11 | 91.7% |
+| `MixBridge` | ○ | ◐ | ◐ | ◐ | ◐ | ○ | ○ | ○ | ○ | ○ | ◐ | ◐ | 6 | 50.0% |
+| `WigAI` | ○ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ○ | ○ | ◐ | ◐ | 9 | 75.0% |
+| `March7-code/Bitwig-mcp` | ○ | ○ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | 10 | 83.3% |
+| `CurePortal/bitwig-bridge` | ? | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ? | ? | ◐ | ◐ | 9 | 75.0% |
+| `sebbekarlsson/bitwig-claude` | ○ | ○ | ◐ | ○ | ◐ | ○ | ○ | ? | ◐ | ◐ | ○ | ○ | 4 | 33.3% |
+| `bedri/bitwig-gemini-mcp` | ○ | ○ | ◐ | ◐ | ◐ | ? | ? | ○ | ○ | ○ | ○ | ○ | 3 | 25.0% |
+| `dadavibe/dada-vibe-connector` | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | 0 | 0.0% |
 
 **Reading notes:**
-
-- `capabilities` is a required meta-tool for conformance. Most surveyed servers do not yet expose a dedicated `capabilities` tool; entries marked `◐`/`?` indicate documented status/help/profile mechanisms that can be adapted or added.
-- `DrumsMCP` is the reference for the Drum Machine profile and now exposes the full eight core capabilities and canonical tools: `capabilities`, `server_status`, `get_session`, `list_tracks`, `list_scenes`, `launch_clip`, `launch_scene`, `read_clip`, `write_clip`, `list_devices`, and `set_device_param`, plus generic `transport`, `set_track_state` (including normalized volume), and the other `track-edit` tools in `bitwig-core-mcp`. `bitwig-core-mcp` also adds partial Bitwig 5.2 reflection tools for device voicing (`get_device_voicing`/`set_device_voicing`) and modulation inspection/upsert (`inspect_device_modulation`/`assign_device_modulation`). Earlier partial entries in `bench/results/drumsmcp.1.0.0.json` predate those changes.
-- `●` does not mean byte/exact schema match; only the reference profile (Drum Machine) has `●` entries.
-- Bounded/bank windows (for example 8-track/8-scene views) are semantic support only if the server documents the limit; conformance fixtures must declare the expected window.
+- `Scored` counts `●` and `◐` cells (documented support or a documented semantic equivalent); `?` and `○` do not count. Percentages are over the 12 required core tools; optional `track-edit` tools are not scored here because the source review did not record them per project.
+- Tool-level cells are projected from the capability-level review: where a project had `●`/`◐` for a capability, each canonical tool in that capability inherits the marker unless section 2 documents a narrower equivalent. Treat this as a readiness indicator, not schema-level verification.
+- `capabilities` is the required meta-tool; a project without it is not `declared` even if other tools exist.
 
 ## 2. Core tool → documented equivalents
 
@@ -65,41 +61,100 @@ Core capabilities: `capabilities` (meta), `health`, `session`, `transport`, `tra
 | `read_clip` / `write_clip` | `bitwig-mcp-rs` `read_notes`/`write_notes`/`write_drums`; `bitwig-agent` `notes.get`/`notes.set`; `agent-bridge` `bitwig_read_clip`/`bitwig_write_clip`/`bitwig_edit_clip`; `control-deck` `bitwig_clip_notes`/`bitwig_create_note_clip`; `bitwig-api-mcp` `bitwig_get_notes`/`bitwig_set_notes`/`bitwig_set_absolute_midi_note`; `maestro` `get_notes`/`set_notes`/`toggle_step`/`set_step`; `claude-connector` `get_clip_notes`/`write_notes`/`write_drums`/`edit_clip`; `beat-twin` `clip_get_notes`/`clip_set_notes`; `daw-mcp` `batch_get_notes`/`batch_set_notes`; `March7` `note_read`/`note_add`/`note_update`; `sebbe` `get_selected_clip`/`create_arranger_clip`; `CurePortal` `clip.write`/`clip.clear` (write only; no read); `openwig` note/event methods; `LogicCuteGuy` via eval |
 | `list_devices` / `set_device_param` | `bitwig-mcp-rs` `list_devices`/`set_device_param(s)`; `bitwig-agent` `devices.list`/`parameters.set`; `agent-bridge` `bitwig_devices`/`bitwig_device_parameters`/`bitwig_set_device_parameters`; `control-deck` `bitwig_devices`/`bitwig_set_device_parameter`/`bitwig_remote_controls`; `LogicCuteGuy` `bitwig_plugin_params`/`bitwig_plugin_state`; `openwig` plugin/device methods; `bitwig-api-mcp` `bitwig_list_devices`/`bitwig_get_parameter`/`bitwig_set_parameter`; `maestro` `list_devices`/`set_param`; `claude-connector` `list_devices`/`get_device`/`set_param`/`deep_set`; `beat-twin` `device_list`/`device_set_remote_control`; `MixBridge` `daw_devices`/`daw_parameters`/`daw_set_parameter`; `WigAI` `get_selected_device_parameters`/`set_selected_device_parameter`; `March7` `get_device_details`/`device_set_remote_controls`; `CurePortal` `device.remotes`/`device.set_param`; `WeModulate` `get_device_parameters`/`set_device_parameter` |
 
-## 3. Drum Machine profile matrix (`bitwig-drum-mcp-profile/v0`)
+## 3. Drum Machine profile tool matrix (`bitwig-drum-mcp-profile/v0`)
 
-| Project | kit-inspect | kit-params | drum-grid | import | delete | snapshots | arrangement-print | pad-devices | pad-params | pattern-edit | clip-properties |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| **DrumsMCP** (reference) | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
-| `bitwig-mcp-rs` | ○ | ◐ | ◐ | ○ | ? | ○ | ◐ | ○ | ○ | ○ | ○ |
-| `bitwig-agent` | ◐ | ◐ | ◐ | ◐ | ◐ | ○ | ◐ | ○ | ○ | ○ | ○ |
-| `agent-bridge-for-bitwig` | ○ | ◐ | ◐ | ○ | ? | ○ | ◐ | ○ | ○ | ○ | ○ |
-| `bitwig-control-deck` | ○ | ◐ | ◐ | ◐ | ○ | ○ | ◐ | ○ | ○ | ○ | ○ |
-| `LogicCuteGuy/bitwig-mcp` | ? | ? | ? | ◐ | ? | ◐ | ◐ | ○ | ○ | ○ | ○ |
-| `openwig` | ◐ | ◐ | ◐ | ◐ | ◐ | ○ | ○ | ○ | ○ | ○ | ○ |
-| `bitwig-api-mcp` | ◐ | ◐ | ◐ | ◐ | ◐ | ○ | ○ | ○ | ○ | ○ | ○ |
-| `maestro-bridge` | ◐ | ◐ | ◐ | ○ | ◐ | ○ | ○ | ○ | ○ | ○ | ○ |
-| `bitwig-claude-connector` | ? | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ○ | ○ | ○ | ○ |
-| `MixBridge` | ◐ | ◐ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
-| `WigAI` | ○ | ◐ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
-| `March7-code/Bitwig-mcp` | ○ | ◐ | ◐ | ○ | ○ | ○ | ◐ | ○ | ○ | ○ | ○ |
-| `CurePortal/bitwig-bridge` | ◐ | ◐ | ? | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
-| `daw-mcp` | ○ | ○ | ◐ | ○ | ◐ | ○ | ○ | ○ | ○ | ○ | ○ |
-| `beat-twin` | ◐ | ◐ | ◐ | ○ | ◐ | ○ | ○ | ○ | ○ | ○ | ○ |
-| `WeModulate/bitwig-mcp-server` | ○ | ◐ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
-| `sebbekarlsson/bitwig-claude` | ○ | ○ | ◐ | ○ | ○ | ○ | ◐ | ○ | ○ | ○ | ○ |
-| `bedri/bitwig-gemini-mcp` | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
-| `dadavibe/dada-vibe-connector` | ? | ? | ? | ? | ? | ○ | ? | ○ | ○ | ○ | ○ |
+| Project | `inspect_drum_kit` | `set_drum_params` | `read_drum_pattern` | `write_drum_pattern` | `import_clip` | `delete_clip` | `restore_snapshot` | `list_snapshots` | `print_slot_to_arrangement` | `assign_drum_machine` | `list_native_devices` | `insert_pad_device` | `delete_pad_device` | `load_sample_to_pad` | `inspect_pad_params` | `set_pad_param` | `read_clip_notes` | `adjust_drum_pattern` | `edit_clip_notes` | `clip_properties` | Scored (of 20) | Coverage |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| **DrumsMCP** (profile reference) | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | 20 | 100.0% |
+| `bitwig-mcp-rs` | ○ | ◐ | ◐ | ◐ | ○ | ? | ○ | ○ | ◐ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | 4 | 20.0% |
+| `bitwig-agent` | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ○ | ○ | ◐ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | 7 | 35.0% |
+| `agent-bridge-for-bitwig` | ○ | ◐ | ◐ | ◐ | ○ | ? | ○ | ○ | ◐ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | 4 | 20.0% |
+| `bitwig-control-deck` | ○ | ◐ | ◐ | ◐ | ◐ | ○ | ○ | ○ | ◐ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | 5 | 25.0% |
+| `LogicCuteGuy/bitwig-mcp` | ? | ? | ? | ? | ◐ | ? | ◐ | ◐ | ◐ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | 4 | 20.0% |
+| `openwig` | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | 6 | 30.0% |
+| `bitwig-api-mcp` | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | 6 | 30.0% |
+| `maestro-bridge` | ◐ | ◐ | ◐ | ◐ | ○ | ◐ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | 5 | 25.0% |
+| `bitwig-claude-connector` | ? | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | 8 | 40.0% |
+| `WeModulate/bitwig-mcp-server` | ○ | ◐ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | 1 | 5.0% |
+| `daw-mcp` | ○ | ○ | ◐ | ◐ | ○ | ◐ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | 3 | 15.0% |
+| `beat-twin` | ◐ | ◐ | ◐ | ◐ | ○ | ◐ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | 5 | 25.0% |
+| `MixBridge` | ◐ | ◐ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | 2 | 10.0% |
+| `WigAI` | ○ | ◐ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | 1 | 5.0% |
+| `March7-code/Bitwig-mcp` | ○ | ◐ | ◐ | ◐ | ○ | ○ | ○ | ○ | ◐ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | 4 | 20.0% |
+| `CurePortal/bitwig-bridge` | ◐ | ◐ | ? | ? | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | 2 | 10.0% |
+| `sebbekarlsson/bitwig-claude` | ○ | ○ | ◐ | ◐ | ○ | ○ | ○ | ○ | ◐ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | 3 | 15.0% |
+| `bedri/bitwig-gemini-mcp` | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | 0 | 0.0% |
+| `dadavibe/dada-vibe-connector` | ? | ? | ? | ? | ? | ? | ○ | ○ | ? | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | 0 | 0.0% |
 
 **Reading notes:**
-
-- `●` for the Drum Machine profile means the reference DrumsMCP behavior; other servers are marked `◐`/`?` even when generic notes/device tools overlap.
+- `Scored` counts `●` and `◐` cells; percentages are over the 20 canonical Drum Machine profile tools. `●` means reference-level DrumsMCP behavior; other `◐`/`?` markers mean generic overlap or partial coverage.
+- Tool-level cells are projected from the capability-level review (for example a `◐` on `drum-grid` marks both `read_drum_pattern` and `write_drum_pattern` as documented generic equivalents); use section 4 for per-tool counts and the conformance registry for fixture definitions.
 - `drum-grid` `◐` means generic note/clip read/write; only DrumsMCP documents the step-grid ASCII grammar and dual grid/`.bwmcp` write path.
 - `kit-inspect`/`kit-params` `◐` means a generic device/pad API; no other server documents kit-specific pad-name resolution.
 - `snapshots` in non-reference projects refers to snapshot-like tools with different scope (`bitwig_snapshot`, `snapshot`/`reset_track_states`).
 - `arrangement-print` `◐` means a documented arrangement recording/apply workflow, not necessarily the real-time/offline launcher-print contract.
-- `pad-devices`, `pad-params`, `pattern-edit`, and `clip-properties` are new optional profile capabilities exercised by the reference implementation; other servers' generic device/note tools are not counted as support without kit-specific pad semantics.
+- `pad-devices`, `pad-params`, `pattern-edit`, and `clip-properties` are newer optional profile capabilities exercised by the reference implementation; other servers' generic device/note tools are not counted as support without kit-specific pad semantics.
 
-## 4. Extension support summary
+## 4. Per-tool documented coverage
+
+Coverage is the number of surveyed projects with documented support (`●` or `◐`) divided by all 20 surveyed projects. This is the per-tool view of the same capability-review projection used above.
+
+| Profile | Tool | Capability | Documented projects (of 20) | Coverage |
+|---|---|---|---:|---:|
+| `bitwig-mcp-core/v0` | `capabilities` | `capabilities` | 6 | 30.0% |
+| `bitwig-mcp-core/v0` | `server_status` | `health` | 14 | 70.0% |
+| `bitwig-mcp-core/v0` | `get_session` | `session` | 19 | 95.0% |
+| `bitwig-mcp-core/v0` | `transport` | `transport` | 16 | 80.0% |
+| `bitwig-mcp-core/v0` | `list_tracks` | `tracks` | 19 | 95.0% |
+| `bitwig-mcp-core/v0` | `list_scenes` | `scenes` | 13 | 65.0% |
+| `bitwig-mcp-core/v0` | `launch_scene` | `scenes` | 13 | 65.0% |
+| `bitwig-mcp-core/v0` | `launch_clip` | `clip-slots` | 12 | 60.0% |
+| `bitwig-mcp-core/v0` | `read_clip` | `clip-notes` | 13 | 65.0% |
+| `bitwig-mcp-core/v0` | `write_clip` | `clip-notes` | 13 | 65.0% |
+| `bitwig-mcp-core/v0` | `list_devices` | `devices` | 16 | 80.0% |
+| `bitwig-mcp-core/v0` | `set_device_param` | `devices` | 16 | 80.0% |
+| `bitwig-drum-mcp-profile/v0` | `inspect_drum_kit` | `kit-inspect` | 8 | 40.0% |
+| `bitwig-drum-mcp-profile/v0` | `set_drum_params` | `kit-params` | 15 | 75.0% |
+| `bitwig-drum-mcp-profile/v0` | `read_drum_pattern` | `drum-grid` | 13 | 65.0% |
+| `bitwig-drum-mcp-profile/v0` | `write_drum_pattern` | `drum-grid` | 13 | 65.0% |
+| `bitwig-drum-mcp-profile/v0` | `import_clip` | `import` | 7 | 35.0% |
+| `bitwig-drum-mcp-profile/v0` | `delete_clip` | `delete` | 8 | 40.0% |
+| `bitwig-drum-mcp-profile/v0` | `restore_snapshot` | `snapshots` | 3 | 15.0% |
+| `bitwig-drum-mcp-profile/v0` | `list_snapshots` | `snapshots` | 3 | 15.0% |
+| `bitwig-drum-mcp-profile/v0` | `print_slot_to_arrangement` | `arrangement-print` | 9 | 45.0% |
+| `bitwig-drum-mcp-profile/v0` | `assign_drum_machine` | `pad-devices` | 1 | 5.0% |
+| `bitwig-drum-mcp-profile/v0` | `list_native_devices` | `pad-devices` | 1 | 5.0% |
+| `bitwig-drum-mcp-profile/v0` | `insert_pad_device` | `pad-devices` | 1 | 5.0% |
+| `bitwig-drum-mcp-profile/v0` | `delete_pad_device` | `pad-devices` | 1 | 5.0% |
+| `bitwig-drum-mcp-profile/v0` | `load_sample_to_pad` | `pad-devices` | 1 | 5.0% |
+| `bitwig-drum-mcp-profile/v0` | `inspect_pad_params` | `pad-params` | 1 | 5.0% |
+| `bitwig-drum-mcp-profile/v0` | `set_pad_param` | `pad-params` | 1 | 5.0% |
+| `bitwig-drum-mcp-profile/v0` | `read_clip_notes` | `pattern-edit` | 1 | 5.0% |
+| `bitwig-drum-mcp-profile/v0` | `adjust_drum_pattern` | `pattern-edit` | 1 | 5.0% |
+| `bitwig-drum-mcp-profile/v0` | `edit_clip_notes` | `pattern-edit` | 1 | 5.0% |
+| `bitwig-drum-mcp-profile/v0` | `clip_properties` | `clip-properties` | 1 | 5.0% |
+
+## 5. Reference implementation tool coverage (actual inventories, mappings applied)
+
+This table is derived from the actual MCP tool inventories of the reference servers (`drum-mcp/server.py`, `bitwig-core-mcp` `server.py`, `voice-mcp/server.py`) resolved through the canonical registry and reference-server mappings in [`../conformance/tool-matrix.json`](../conformance/tool-matrix.json). Cells are canonical tools present / canonical tools defined by the profile, with percentage; core uses the 12 required tools and notes optional `track-edit` separately. This is a tool-inventory count, not fixture-level conformance.
+
+| Profile / extension | Canonical tools | DrumsMCP | bitwig-core-mcp | voice-mcp |
+|---|---:|---|---|---|
+| `bitwig-mcp-core/v0` (required) | 12 | 12/12 (100.0%) | 12/12 (100.0%); track-edit 4/4 | 1/12 (8.3%) |
+| `bitwig-drum-mcp-profile/v0` | 20 | 20/20 (100.0%) | 0/20 (0.0%) | 0/20 (0.0%) |
+| `bitwig-mcp-ext-dsp/v0` | 11 | 9/11 (81.8%) | 0/11 (0.0%) | 3/11 (27.3%) |
+| `bitwig-mcp-ext-async/v0` | 2 | 2/2 (100.0%) | 0/2 (0.0%) | 2/2 (100.0%) |
+| `bitwig-mcp-ext-matching/v0` | 5 | 1/5 (20.0%) | 1/5 (20.0%) | 1/5 (20.0%) |
+| `bitwig-mcp-ext-arrangement/v0` | 30 | 0/30 (0.0%) | 7/30 (23.3%) | 0/30 (0.0%) |
+| `bitwig-mcp-ext-modulators/v0` | 8 | 0/8 (0.0%) | 2/8 (25.0%) | 0/8 (0.0%) |
+| `bitwig-mcp-ext-devices/v0` | 16 | 0/16 (0.0%) | 2/16 (12.5%) | 0/16 (0.0%) |
+| `bitwig-mcp-ext-measurement/v0` | 8 | 0/8 (0.0%) | 1/8 (12.5%) | 0/8 (0.0%) |
+| `bitwig-mcp-ext-project/v0` | 8 | 1/8 (12.5%) | 1/8 (12.5%) | 1/8 (12.5%) |
+| `bitwig-mcp-ext-discovery/v0` | 4 | 1/4 (25.0%) | 1/4 (25.0%) | 1/4 (25.0%) |
+
+Note: `bitwig-mcp-ext-discovery/v0` counts only the shared `capabilities` meta-tool; discovery extension advertisement is separate. Contract extensions with no tools (audio-warp, verification) are omitted.
+
+## 6. Extension support summary
 
 Tool-level prior art for the matching workflow is categorized by canonical extension ownership and deduplicated in [`prior-art.md`](prior-art.md).
 
@@ -108,13 +163,13 @@ Tool-level prior art for the matching workflow is categorized by canonical exten
 | `bitwig-mcp-ext-dsp/v0` | DrumsMCP (extraction, analysis, comparison, matching, sample search, beat-wave analyze/synthesize); `voice-mcp` (vocal offset/alignment); `bitwig-claude-connector`; `LogicCuteGuy/bitwig-mcp`; `MixBridge`; `bitwig-mcp-rs`; `bitwig-api-mcp`; `maestro-bridge` (audio-probe script only) |
 | `bitwig-mcp-ext-async/v0` | DrumsMCP; `voice-mcp`; `bitwig-agent`; `bitwig-api-mcp`; `beat-twin` (orchestration/gateway plans) |
 | `bitwig-mcp-ext-audio-warp/v0` | DrumsMCP; `voice-mcp`; `LogicCuteGuy/bitwig-mcp`; `openwig`; `bitwig-agent`; `bitwig-claude-connector` |
-| `bitwig-mcp-ext-matching/v0` | `list_audio_files` implemented by DrumsMCP, `bitwig-core-mcp`, and `voice-mcp` (scoped roots + `fileId` handles); `bitwig-core-mcp` also exposes `list_project_audio_references`. `get_arrangement`, `bounce_clip_to_wav`, and `set_audio_clip_offset` have no reference implementation yet; adjacent support in `bitwig-agent`, `bitwig-mcp-rs`, `bitwig-claude-connector`, `LogicCuteGuy/bitwig-mcp`, `openwig`, `MixBridge`. |
-| `bitwig-mcp-ext-arrangement/v0` | `bitwig-agent`; `bitwig-mcp-rs`; `bitwig-claude-connector`; `openwig`; `LogicCuteGuy/bitwig-mcp`; `bitwig-api-mcp`; `beat-twin`; `March7-code/Bitwig-mcp`; `sebbekarlsson/bitwig-claude`; DrumsMCP/`bitwig-core-mcp` (5.2 reflection clip/container/audio-event read+edit, clip-length analysis/trim, offline/realtime `print_slot_to_arrangement`). `daw-mcp` explicitly out of scope. |
+| `bitwig-mcp-ext-matching/v0` | `list_audio_files` implemented by DrumsMCP and `voice-mcp` (scoped roots + `fileId` handles; `bitwig-core-mcp` exposes the helper, not an MCP tool); canonical `list_project_audio_references` (`media`) implemented by `bitwig-core-mcp`. `get_arrangement`, `bounce_clip_to_wav`, and `set_audio_clip_offset` have no reference implementation yet; adjacent support in `bitwig-agent`, `bitwig-mcp-rs`, `bitwig-claude-connector`, `LogicCuteGuy/bitwig-mcp`, `openwig`, `MixBridge`. |
+| `bitwig-mcp-ext-arrangement/v0` | `bitwig-agent`; `bitwig-mcp-rs`; `bitwig-claude-connector`; `openwig`; `LogicCuteGuy/bitwig-mcp`; `bitwig-api-mcp`; `beat-twin`; `March7-code/Bitwig-mcp`; `sebbekarlsson/bitwig-claude`; DrumsMCP/`bitwig-core-mcp` (5.2 reflection clip-container/audio-event read (`clips_get`), edit (`clips_set`/`clips_fades_set`/`clips_stretch`), `clips_analyze_lengths`, `clips_trim_to_audio`, offline/realtime `print_slot_to_arrangement`; reference mappings in `conformance/tool-matrix.json`). `daw-mcp` explicitly out of scope. |
 | `bitwig-mcp-ext-grid/v0` | `bitwig-agent`; `openwig`; `LogicCuteGuy/bitwig-mcp`; `bitwig-claude-connector`; DrumsMCP (experimental 5.2 pad-grid reflection only) |
-| `bitwig-mcp-ext-modulators/v0` | `bitwig-agent`; `openwig`; `maestro-bridge` (partial); `bitwig-api-mcp` (partial); DrumsMCP/`bitwig-core-mcp` (partial 5.2 reflection: `inspect_device_modulation` sources/mappings/parameter table, `assign_device_modulation` mapping upsert and `amount=0` zeroing; no insert/delete/unmap/steps). `bitwig-claude-connector` documents inability to read/add/route modulators. |
-| `bitwig-mcp-ext-devices/v0` | `bitwig-mcp-rs`; `bitwig-agent`; `agent-bridge-for-bitwig`; `bitwig-control-deck`; `LogicCuteGuy/bitwig-mcp`; `openwig`; `bitwig-api-mcp`; `maestro-bridge`; `bitwig-claude-connector`; `beat-twin`; `MixBridge`; `WigAI`; `March7-code/Bitwig-mcp`; `CurePortal/bitwig-bridge`; `WeModulate/bitwig-mcp-server`; `dadavibe` (dispatcher); DrumsMCP (pad-scoped devices and `list_native_devices`); DrumsMCP/`bitwig-core-mcp` (partial: active-page remote-control discovery via `set_device_param(page_index=…, param_name=nonmatching)`, 5.2 reflection `get_device_voicing`/`set_device_voicing`; generic native track-device insertion is bridge HTTP `POST /v1/track/device` only) |
+| `bitwig-mcp-ext-modulators/v0` | `bitwig-agent`; `openwig`; `maestro-bridge` (partial); `bitwig-api-mcp` (partial); DrumsMCP/`bitwig-core-mcp` (partial 5.2 reflection: `inspect_device_modulation` → `modulators_get`, `assign_device_modulation` → `modulators_map`; sources/mappings/parameter table; mapping upsert and `amount=0` zeroing; no insert/delete/unmap/steps). `bitwig-claude-connector` documents inability to read/add/route modulators. |
+| `bitwig-mcp-ext-devices/v0` | `bitwig-mcp-rs`; `bitwig-agent`; `agent-bridge-for-bitwig`; `bitwig-control-deck`; `LogicCuteGuy/bitwig-mcp`; `openwig`; `bitwig-api-mcp`; `maestro-bridge`; `bitwig-claude-connector`; `beat-twin`; `MixBridge`; `WigAI`; `March7-code/Bitwig-mcp`; `CurePortal/bitwig-bridge`; `WeModulate/bitwig-mcp-server`; `dadavibe` (dispatcher); DrumsMCP (pad-scoped devices and `list_native_devices`); DrumsMCP/`bitwig-core-mcp` (partial: active-page remote-control discovery via `set_device_param(page_index=…, param_name=nonmatching)`, `get_device_voicing`/`set_device_voicing` → `devices_state_get`/`devices_state_set`; generic native track-device insertion is bridge HTTP `POST /v1/track/device` only) |
 | `bitwig-mcp-ext-mixing/v0` | `bitwig-mcp-rs`; `bitwig-agent`; `agent-bridge-for-bitwig`; `bitwig-control-deck`; `bitwig-api-mcp`; `maestro-bridge`; `bitwig-claude-connector`; `beat-twin`; `LogicCuteGuy/bitwig-mcp`; `openwig`; `WeModulate`; `bedri`; `CurePortal/bitwig-bridge`; DrumsMCP/`bitwig-core-mcp` (`set_track_state` mute/solo/armed/volume; aligned track volume via bridge `POST /v1/track/state`) |
-| `bitwig-mcp-ext-measurement/v0` | `MixBridge`; `bitwig-claude-connector`; `LogicCuteGuy/bitwig-mcp`; `bitwig-mcp-rs`; `bitwig-api-mcp`; DrumsMCP/`bitwig-core-mcp` (`render_audio_to_wav` realtime Arrangement-range capture; DSP belongs to DSP extension); `maestro-bridge` (audio-probe script) |
+| `bitwig-mcp-ext-measurement/v0` | `MixBridge`; `bitwig-claude-connector`; `LogicCuteGuy/bitwig-mcp`; `bitwig-mcp-rs`; `bitwig-api-mcp`; DrumsMCP/`bitwig-core-mcp` (`render_audio_to_wav` → `capture_audio_range` realtime Arrangement-range capture; not offline render; DSP belongs to DSP extension); `maestro-bridge` (audio-probe script) |
 | `bitwig-mcp-ext-midi/v0` | `bitwig-mcp-rs`; `beat-twin`; `bitwig-api-mcp`; `maestro-bridge`; `LogicCuteGuy/bitwig-mcp`; `dadavibe` (dispatcher) |
 | `bitwig-mcp-ext-project/v0` | `bitwig-mcp-rs`; `bitwig-agent`; `LogicCuteGuy/bitwig-mcp`; `openwig`; `beat-twin`; `MixBridge`; `bitwig-api-mcp` (partial); DrumsMCP/`bitwig-core-mcp`/`voice-mcp` (`get_project`) |
 | `bitwig-mcp-ext-discovery/v0` | `beat-twin`; `bitwig-agent`; `openwig`; `bitwig-api-mcp` (registry search) |

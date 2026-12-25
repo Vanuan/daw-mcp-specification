@@ -9,11 +9,11 @@ This extension closes the workflow gap between locating an existing audio asset,
 
 It is an **extension**, not part of `bitwig-mcp-core/v0`: the core 8-capability count is unchanged. A server advertises the extension as `bitwig-mcp-ext-matching/v0` in `capabilities().data.extensions`. Extension capability tags are extension-scoped and do not count toward the core capability universe.
 
-> **Implementation status (2026-12-24):** The reference `DrumsMCP`, `bitwig-core-mcp`, and `voice-mcp` `list_audio_files` implementation uses scoped audio roots (`project`, `recordings`, `samples`, `assets`) and short `fileId` handles (`rec:`/`smp:`/`proj:`/`asset:`), plus header-only `soundfile.info` metadata; `bitwig-core-mcp` also exposes `list_project_audio_references`. Normalizing the contract below to that scoped-root/`fileId` shape is a pending spec decision. `get_arrangement`, `bounce_clip_to_wav`, and `set_audio_clip_offset` are not yet implemented by the reference servers.
+> **Implementation status (2026-12-25):** The reference `DrumsMCP`, `bitwig-core-mcp`, and `voice-mcp` `list_audio_files` implementation uses scoped audio roots (`project`, `recordings`, `samples`, `assets`) and short `fileId` handles (`rec:`/`smp:`/`proj:`/`asset:`), plus header-only `soundfile.info` metadata; `bitwig-core-mcp` exposes the canonical `media` tool `list_project_audio_references` (contract below in §1.1). Normalizing the `list_audio_files` contract below to that scoped-root/`fileId` shape is a pending spec decision. `get_arrangement`, `bounce_clip_to_wav`, and `set_audio_clip_offset` are not yet implemented by the reference servers.
 
 | Extension capability tag | Tools |
 |---|---|
-| `media` | `list_audio_files` |
+| `media` | `list_audio_files`, `list_project_audio_references` |
 | `arrangement` | `get_arrangement`, `set_audio_clip_offset` |
 | `render` | `bounce_clip_to_wav` |
 
@@ -95,6 +95,76 @@ Servers MUST NOT advertise an extension capability tag unless the corresponding 
 ### Verification
 
 `verified` (directory listing read back).
+
+## 1.1 `list_project_audio_references` — capability `media`
+
+**Purpose:** Read the saved `.bwproject` for the open project and return audio files referenced by Arrangement/clip content that exist on disk, including external paths dragged into Bitwig, without requiring a full project read or guessing paths. This is distinct from `list_audio_files` (root-scoped enumeration) and from live session/Arrangement readback (`get_arrangement`).
+
+### Input
+
+| Field | Type / default | Rules |
+|---|---|---|
+| `pattern` | string, optional | Case-insensitive glob matched against file name, relative path, or full path. |
+| `limit` | integer `1..1000`, default `200` | Out of range -> `bad_request`. |
+| `include_metadata` | boolean, default `true` | Probe headers/duration only; never decode full audio. |
+
+### Output `data`
+
+```json
+{
+  "project": {
+    "name": "example",
+    "modified": false,
+    "projectBinding": "file",
+    "path": "/path/to/example.bwproject",
+    "projectDir": "/path/to"
+  },
+  "modified": false,
+  "warning": null,
+  "count": 1,
+  "totalMatches": 1,
+  "truncated": false,
+  "missingCount": 0,
+  "references": [
+    {
+      "fileId": "proj:...",
+      "path": "/path/to/recordings/2 Drums.wav",
+      "relativePath": "2 Drums.wav",
+      "name": "2 Drums.wav",
+      "extension": ".wav",
+      "source": "recordings",
+      "sizeBytes": 12345678,
+      "modifiedAt": "2026-12-22T10:00:00Z",
+      "metadata": {
+        "format": "wav",
+        "sampleRate": 48000,
+        "channels": 2,
+        "durationSec": 123.45
+      }
+    }
+  ]
+}
+```
+
+- `references[].source` is `recordings`, `samples`, `project`, or `external`.
+- `fileId` is a short handle (`proj:...`) usable by DSP tools.
+- When `modified=true`, `warning` advises saving in Bitwig so newly added clips flush to `.bwproject` before re-running.
+- Missing on-disk references are counted in `missingCount` and omitted from `references`.
+
+### Behavior and safety
+
+- Strictly read-only; no session or clip side effects.
+- Requires a saved project binding (`projectBinding: file`); unsaved/untitled projects fail with `precondition_failed`.
+- `missingCount`/unreadable entries MUST NOT fail the whole listing.
+- Deterministic ordering by `source`, then relative path/name.
+
+### Errors
+
+`bad_request`, `precondition_failed`, `not_found`, `path_outside_root`.
+
+### Verification
+
+`verified` (saved project file parsed and references read back).
 
 ## 2. `get_arrangement` — capability `arrangement`
 

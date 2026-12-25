@@ -60,3 +60,25 @@ Each result record adds `results.benchmark`:
 
 Per-check `durationMs` is also recorded. Results follow the record rules in
 [`../results/README.md`](../results/README.md); this suite uses `method: "evaluation-suite"`.
+
+Each result record also includes `results.matrix`, the granular tool-level projection
+against [`../../conformance/tool-matrix.json`](../../conformance/tool-matrix.json):
+
+- `profiles["bitwig-mcp-core/v0"].byTool` maps each canonical core tool to
+  `{capability, tier, kind, status}` (`pass`, `fail`, `not_run`, `unsupported`,
+  `not_applicable`). Tools resolved through a documented alias mapping in
+  `tool-matrix.json` add `resolvedBy`; `partial` mappings count as implemented
+  but not as `pass`, and `server-specific` mappings are excluded.
+- `profiles["bitwig-mcp-core/v0"]` reports `applicableTools`, `implementedTools`,
+  `passedTools`, `toolPercent`, `catalogPercent`, and `implementationPercent`.
+  Optional `track-edit` tools are applicable only when advertised.
+- `tools[T]` aggregates each tool across defining/applicable profiles
+  (`profilesDefining`, `profilesApplicable`, `profilesPassed`, `toolProfilePercent`,
+  `statusByProfile`). Declared profiles/extensions that this core runner does not
+  exercise are recorded with `evaluated: false` and `not_run` tool statuses.
+
+This evaluator exercises only a subset of core tools with fixtures (`capabilities`,
+`server_status`, `get_session`, `list_tracks`, `list_scenes`, `launch_clip`,
+`transport`). Tools present in `tools/list` but not exercised are `not_run` in
+`results.matrix`, while `implementationPercent` still reflects their presence; run
+profile/extension fixtures to move them to `pass`.

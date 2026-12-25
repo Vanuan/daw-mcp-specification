@@ -16,16 +16,16 @@ Deduplicated prior-art mapping by extension: [`bench/prior-art.md`](bench/prior-
 
 | Extension profile | Canonical tools | Primary reference / survey source |
 |---|---|---|
-| `bitwig-mcp-ext-dsp/v0` | `dsp_status`, `extract_drum_pattern`, `push_drum_pattern_to_bitwig`, `analyze_vocal_offset`, `align_vocal_track`, `analyze_audio`, `compare_tracks`, `match_audio`, `search_samples`, `analyze_beat_wave`, `synthesize_beat_wave` | DrumsMCP |
+| `bitwig-mcp-ext-dsp/v0` | `dsp_status`, `extract_drum_pattern`, `push_drum_pattern_to_bitwig`, `analyze_vocal_offset`, `align_vocal_track`, `analyze_audio`, `compare_tracks`, `match_audio`, `search_samples`, `analyze_beat_wave`, `synthesize_beat_wave` | DrumsMCP (drum/pattern/audio) and `voice-mcp` (vocal offset/alignment) |
 | `bitwig-mcp-ext-async/v0` | `start_job`, `get_job_status` | DrumsMCP; semantic equivalents in `bitwig-agent`, `bitwig-api-mcp` |
 | `bitwig-mcp-ext-audio-warp/v0` | No unique tools; contract for DSP `align_vocal_track` `.bwmcp` audio-warp output + core `import_clip` (which carries the file) | DrumsMCP; related audio tools in `LogicCuteGuy/bitwig-mcp`, `openwig`, `bitwig-agent` |
-| `bitwig-mcp-ext-matching/v0` | `list_audio_files`, `get_arrangement`, `bounce_clip_to_wav`, `set_audio_clip_offset` (capability tags `media`, `arrangement`, `render`) | Spec seed for the drum-WAV matching workflow; adjacent support in `bitwig-agent`, `bitwig-mcp-rs`, `bitwig-claude-connector`, `LogicCuteGuy/bitwig-mcp`, `openwig`, `MixBridge` |
-| `bitwig-mcp-ext-arrangement/v0` | `arranger_list`, `arranger_selection_get`, `arranger_selection_set`, `arranger_time`, `markers_*`, `clips_*` (insert/import/move/copy/set/delete/split/consolidate/quantize/transpose/launch/record/transform/slice/stretch/fades), `record_arrangement`, `export_audio`, `export_midi` | `bitwig-agent` |
+| `bitwig-mcp-ext-matching/v0` | `list_audio_files`, `list_project_audio_references`, `get_arrangement`, `bounce_clip_to_wav`, `set_audio_clip_offset` (capability tags `media`, `arrangement`, `render`) | Spec seed for the drum-WAV matching workflow; adjacent support in `bitwig-agent`, `bitwig-mcp-rs`, `bitwig-claude-connector`, `LogicCuteGuy/bitwig-mcp`, `openwig`, `MixBridge`; `list_project_audio_references` in `bitwig-core-mcp` |
+| `bitwig-mcp-ext-arrangement/v0` | `arranger_list`, `arranger_selection_get`, `arranger_selection_set`, `arranger_time`, `markers_*`, `clips_*` (insert/import/move/copy/set/get/delete/split/consolidate/quantize/transpose/launch/record/transform/slice/stretch/fades), `clips_analyze_lengths`, `clips_trim_to_audio`, `record_arrangement`, `export_audio`, `export_midi` | `bitwig-agent`; 5.2 reflection clip/length tools in DrumsMCP/`bitwig-core-mcp` |
 | `bitwig-mcp-ext-grid/v0` | `grid_describe`, `grid_export`, `grid_apply`, `grid_render`, `grid_probe` | `bitwig-agent` |
 | `bitwig-mcp-ext-modulators/v0` | `modulators_list`, `modulators_describe`, `modulators_get`, `modulators_insert`, `modulators_delete`, `modulators_map`, `modulators_unmap`, `modulators_steps_set` | `bitwig-agent`; partial 5.2 reflection in DrumsMCP/`bitwig-core-mcp` |
 | `bitwig-mcp-ext-devices/v0` | `devices_list`, `devices_get`, `devices_insert`, `devices_delete`, `devices_move`, `devices_duplicate`, `devices_set_param`, `devices_set_params`, `devices_state_get`, `devices_state_set`, `presets_search`, `presets_load`, `samples_search`, `samples_load`, `browser_search`, `browser_load` | Cross-project (many) |
 | `bitwig-mcp-ext-mixing/v0` | `mixer_get_track`, `mixer_set_track`, `mixer_get_master`, `mixer_set_master`, `mixer_get_send`, `mixer_set_send`, `mixer_get_return`, `mixer_set_return`, `automation_get`, `automation_set` | Cross-project (many) |
-| `bitwig-mcp-ext-measurement/v0` | `measure_levels`, `measure_master`, `measure_file`, `compare_reference`, `classify_audio`, `capture_audio`, `analyze_master` | `MixBridge`; `bitwig-claude-connector`, `LogicCuteGuy/bitwig-mcp` |
+| `bitwig-mcp-ext-measurement/v0` | `measure_levels`, `measure_master`, `measure_file`, `compare_reference`, `classify_audio`, `capture_audio`, `capture_audio_range`, `analyze_master` | `MixBridge`; `bitwig-claude-connector`, `LogicCuteGuy/bitwig-mcp`; range capture in DrumsMCP/`bitwig-core-mcp` |
 | `bitwig-mcp-ext-midi/v0` | `send_midi`, `send_sysex`, `program_change`, `hardware_program_change`, `hardware_set`, `note_on`, `note_off`, `note_play`, `midi_send_raw`, `note_input_set_mpe`, `note_input_set_key_translation`, `note_input_set_velocity_translation`, `note_input_assign_expression` | `bitwig-mcp-rs`, `beat-twin`, `bitwig-api-mcp` |
 | `bitwig-mcp-ext-project/v0` | `get_project`, `project_save`, `project_save_as`, `project_open`, `project_read`, `project_collect`, `dawproject_export`, `dawproject_import` | Cross-project (timeline `export_audio`/`export_midi` are owned by arrangement) |
 | `bitwig-mcp-ext-discovery/v0` | `search_tools`, `call_tool`, `help`, `capabilities` | `beat-twin`; profiles/help in `bitwig-agent`; dispatcher in `openwig` |
@@ -42,8 +42,8 @@ To avoid double-counting tools in support lists, each tool/area has one canonica
 | `export_audio`, `export_midi` | `bitwig-mcp-ext-arrangement/v0` | Timeline audio/MIDI export; project owns project files/DAWproject, matching owns `bounce_clip_to_wav` (isolated slot render). |
 | `align_vocal_track` | `bitwig-mcp-ext-dsp/v0` | Audio-warp is a cross-cutting contract for its `.bwmcp` output + core `import_clip`; no second canonical tool. |
 | `analyze_audio`, `compare_tracks`, `extract_drum_pattern`, `analyze_vocal_offset` | `bitwig-mcp-ext-dsp/v0` | Local/offline file DSP, extraction, transcription, alignment. |
-| `measure_*`, `capture_audio`, `analyze_master`, `compare_reference`, `classify_audio` | `bitwig-mcp-ext-measurement/v0` | Live/signal-side measurement, metering, capture, master/reference comparison. |
-| `list_audio_files`, `get_arrangement`, `bounce_clip_to_wav`, `set_audio_clip_offset` | `bitwig-mcp-ext-matching/v0` | Scoped media enumeration, arrangement readback/audio offset, and launcher-slot bounce (`media`/`arrangement`/`render` tags). |
+| `measure_*`, `capture_audio`, `capture_audio_range`, `analyze_master`, `compare_reference`, `classify_audio` | `bitwig-mcp-ext-measurement/v0` | Live/signal-side measurement, metering, capture (including bounded Arrangement-range monitor capture), master/reference comparison. |
+| `list_audio_files`, `list_project_audio_references`, `get_arrangement`, `bounce_clip_to_wav`, `set_audio_clip_offset` | `bitwig-mcp-ext-matching/v0` | Scoped media enumeration (including saved `.bwproject` audio references), arrangement readback/audio offset, and launcher-slot bounce (`media`/`arrangement`/`render` tags). `list_project_audio_references` is owned by matching `media`, not project. |
 | `arranger_list`, `clips_*`, `record_arrangement` | `bitwig-mcp-ext-arrangement/v0` | Broad timeline read/edit/recording; matching references these as partial primitives. |
 | `samples_search`, `samples_load`, `browser_search`, `browser_load` | `bitwig-mcp-ext-devices/v0` | Bitwig browser/sampler scoped; filesystem audio-root enumeration is matching `list_audio_files`. |
 | `project_save`, `project_open`, `project_read`, `project_collect`, `dawproject_*` | `bitwig-mcp-ext-project/v0` | Project files and DAWproject interchange; export/render is not owned here. |
@@ -71,7 +71,8 @@ Support in surveyed servers (live measurement/capture tools are owned by the mea
 
 | Server | Documented support / equivalents |
 |---|---|
-| DrumsMCP | Exact tools above |
+| DrumsMCP | `dsp_status`, `extract_drum_pattern`, `push_drum_pattern_to_bitwig`, `analyze_audio`, `compare_tracks`, `match_audio`, `search_samples`, `analyze_beat_wave`, `synthesize_beat_wave` |
+| `voice-mcp` | `dsp_status`, `analyze_vocal_offset`, `align_vocal_track` (async `start_job`/`get_job_status` are in the async extension) |
 | `LogicCuteGuy/bitwig-mcp` | `bitwig_analyze_audio` |
 | `bitwig-api-mcp` | `bitwig_analyze_audio_file` (unverified) |
 
@@ -102,15 +103,15 @@ Audio-warp/Delegation semantics beyond the core `import_clip` file contract. Can
 
 Asset discovery, Arrangement readback/audio offset correction, and safe Clip Launcher slot rendering for the drum-WAV matching workflow. Extension capability tags are extension-scoped and do **not** change the core 8-capability count:
 
-- `media` — `list_audio_files`
+- `media` — `list_audio_files`, `list_project_audio_references`
 - `arrangement` — `get_arrangement`, `set_audio_clip_offset`
 - `render` — `bounce_clip_to_wav`
 
 Full normative contracts, error codes, safety invariants, workflow composition, and fixture requirements: [`extensions/matching.md`](extensions/matching.md).
 
-Relationship: `bitwig-mcp-ext-arrangement/v0` remains the broad Arrangement editing extension; matching defines only the readback + audio offset correction surface needed to locate and align a pre-recorded drum WAV. `bitwig-mcp-ext-dsp/v0` owns analysis/comparison tools that compose with these four tools.
+Relationship: `bitwig-mcp-ext-arrangement/v0` remains the broad Arrangement editing extension; matching defines only the readback + audio offset correction surface needed to locate and align a pre-recorded drum WAV. `bitwig-mcp-ext-dsp/v0` owns analysis/comparison tools that compose with these tools.
 
-Support: the reference implementation now provides the media side in `DrumsMCP`, `bitwig-core-mcp`, and `voice-mcp` (`list_audio_files` with scoped roots `project`/`recordings`/`samples`/`assets`, short `fileId` handles `rec:`/`smp:`/`proj:`/`asset:`, and header-only metadata), plus `list_project_audio_references` in `bitwig-core-mcp` to scan the saved `.bwproject` for audio references. `get_project` (project extension) supplies the path binding these tools depend on. The draft [`extensions/matching.md`](extensions/matching.md) contract still describes an `audioRoot`-relative shape; aligning that vocabulary with the scoped-root/`fileId` implementation is a pending spec decision. `get_arrangement`, `bounce_clip_to_wav`, and `set_audio_clip_offset` are not yet implemented by the reference servers; adjacent capabilities exist in `bitwig-agent` (arrangement/clips/export), `bitwig-mcp-rs` (arrangement record/export), `bitwig-claude-connector` (arrangement capture), `LogicCuteGuy/bitwig-mcp` (render/place audio), `openwig` (audio events/offline render), and `MixBridge` (measurement/compare). Deduplicated prior art for each matching tool is mapped in [`bench/prior-art.md`](bench/prior-art.md).
+Support: the reference implementation provides the media side in `DrumsMCP` and `voice-mcp` (`list_audio_files` with scoped roots `project`/`recordings`/`samples`/`assets`, short `fileId` handles `rec:`/`smp:`/`proj:`/`asset:`, and header-only metadata), plus the canonical `media` tool `list_project_audio_references` in `bitwig-core-mcp` to scan the saved `.bwproject` for audio references (`bitwig-core-mcp` exposes the `list_audio_files` helper but not as an MCP tool). `get_project` (project extension) supplies the path binding these tools depend on. The draft [`extensions/matching.md`](extensions/matching.md) contract still describes an `audioRoot`-relative shape; aligning that vocabulary with the scoped-root/`fileId` implementation is a pending spec decision. `get_arrangement`, `bounce_clip_to_wav`, and `set_audio_clip_offset` are not yet implemented by the reference servers; adjacent capabilities exist in `bitwig-agent` (arrangement/clips/export), `bitwig-mcp-rs` (arrangement record/export), `bitwig-claude-connector` (arrangement capture), `LogicCuteGuy/bitwig-mcp` (render/place audio), `openwig` (audio events/offline render), and `MixBridge` (measurement/compare). Deduplicated prior art for each matching tool is mapped in [`bench/prior-art.md`](bench/prior-art.md).
 
 ### `bitwig-mcp-ext-arrangement/v0`
 
@@ -122,6 +123,7 @@ Canonical fields (normalized from `bitwig-agent`'s method vocabulary):
 - `markers_list`, `markers_insert`, `markers_set`, `markers_delete`
 - `clips_insert`, `clips_import`, `clips_move`, `clips_copy`, `clips_set`, `clips_delete`
 - `clips_split`, `clips_consolidate`, `clips_quantize`, `clips_transpose`, `clips_launch`, `clips_record`, `clips_transform`, `clips_slice`, `clips_stretch`, `clips_fades_set`
+- `clips_get`, `clips_analyze_lengths`, `clips_trim_to_audio`
 - `record_arrangement`, `export_audio`, `export_midi`
 
 Support in surveyed servers:
@@ -140,7 +142,19 @@ Support in surveyed servers:
 | DrumsMCP | Core `print_slot_to_arrangement` (offline notes-clip write via 5.2 reflection when available, real-time fallback); `bitwig-core-mcp` 5.2 reflection tools `list_arranger_clips`, `inspect_clip_container`/`edit_clip_container`, `inspect_audio_events`/`edit_audio_event_mix_and_fades`/`set_audio_stretch_and_tempo`, `analyze_clip_lengths`, and dry-run-first `trim_arranger_clip_to_audio` |
 | `daw-mcp` | Explicitly out of scope |
 
-Reference implementation mapping for the last row: `list_arranger_clips` ≈ `arranger_list`; `inspect_clip_container`/`inspect_audio_events` ≈ clip/event read; `edit_clip_container` ≈ `clips_set`; `edit_audio_event_mix_and_fades` ≈ `clips_fades_set`/`clips_set`; `set_audio_stretch_and_tempo` ≈ `clips_stretch`; `analyze_clip_lengths` and `trim_arranger_clip_to_audio` are candidate canonical additions (PCM-EOF/audible-tail reconciliation and dry-run-first trim, `snap_beats` optional).
+Reference implementation mapping for the last row:
+
+| Reference tool | Canonical tool | Match | Notes |
+|---|---|---|---|
+| `list_arranger_clips` | `arranger_list` | partial | Enriched with `trackEndBeat`, `sourceFilePath`, `displayName`, `includeEvents`, and a write `guard`. |
+| `inspect_clip_container`, `inspect_audio_events` | `clips_get` | partial | Unified Launcher/unselected-Arrangement/selected clip-container and audio-event readback with guards. |
+| `edit_clip_container` | `clips_set` | partial | Play/loop/name edits route via public API; timeline move/resize and overlap guards via 5.2 reflection. |
+| `edit_audio_event_mix_and_fades` | `clips_fades_set`, `clips_set` | partial | Gain/pan/pitch/reverse/fade/timing/RAW trim and expression curves; atomic validation before mutation. |
+| `set_audio_stretch_and_tempo` | `clips_stretch` | partial | Atomic stretch mode + tempo plus warp/formant/transient flags; single Undo step. |
+| `analyze_clip_lengths` | `clips_analyze_lengths` | exact | Read-only reconciliation of container/model/decoded/audible lengths, warp projection, safe-to-trim reasons, recommended trim, and `expected_*` guard. |
+| `trim_arranger_clip_to_audio` | `clips_trim_to_audio` | exact | Dry-run-first overhang trim (`audible`/`decoded_eof`, optional `snap_beats`), never extends; fails closed when unsafe. |
+
+`clips_get`, `clips_analyze_lengths`, and `clips_trim_to_audio` are canonical additions. Reference tools with a `partial` match are documented equivalences; conformance percentages credit them as implemented but only fixtures can promote them to `pass`.
 
 ### `bitwig-mcp-ext-grid/v0`
 
@@ -156,7 +170,7 @@ Modulator inspection and mapping.
 
 - `modulators_list`, `modulators_describe`, `modulators_get`, `modulators_insert`, `modulators_delete`, `modulators_map`, `modulators_unmap`, `modulators_steps_set`.
 - Support: `bitwig-agent` (exact); `openwig` (via bridge methods); `maestro-bridge` (`list_mod_sources`, `toggle_mod_mapping` — partial); `bitwig-api-mcp` (`bitwig_sample_parameter_modulation` — partial).
-- DrumsMCP / `bitwig-core-mcp` (**partial, Bitwig 5.2 reflection only**): bridge `GET/POST /v1/5.2/device/modulation`; MCP `inspect_device_modulation` (modulation sources and mappings with target path, scaled `amount`, `rawAmount`, transfer, flags, plus the internal parameter table `index`/`key`/`label`/display `value`/`path`, optionally filtered) and `assign_device_modulation` (upsert a mapping by source + target path; `amount` is the raw mapping amount in target units, not normalized `0..1`; `amount=0` zeroes the mapping while keeping it). Duplicate sources fail closed (`ambiguous_source`); ambiguous parameter keys fail closed (`ambiguous_parameter`). **Not implemented:** `modulators_insert`, `modulators_delete`, `modulators_unmap`, `modulators_steps_set`; there is no unmap/delete or source-insertion endpoint, only zeroing. The internal parameter table can reorder after mapping changes, so re-inspect before reusing `parameter_index`.
+- DrumsMCP / `bitwig-core-mcp` (**partial, Bitwig 5.2 reflection only**): bridge `GET/POST /v1/5.2/device/modulation`; MCP `inspect_device_modulation` → `modulators_get` (partial: modulation sources and mappings with target path, scaled `amount`, `rawAmount`, transfer, flags, plus the internal parameter table `index`/`key`/`label`/display `value`/`path`, optionally filtered) and `assign_device_modulation` → `modulators_map` (partial: upsert a mapping by source + target path; `amount` is the raw mapping amount in target units, not normalized `0..1`; `amount=0` zeroes the mapping while keeping it). Duplicate sources fail closed (`ambiguous_source`); ambiguous parameter keys fail closed (`ambiguous_parameter`). **Not implemented:** `modulators_insert`, `modulators_delete`, `modulators_unmap`, `modulators_steps_set`; there is no unmap/delete or source-insertion endpoint, only zeroing. The internal parameter table can reorder after mapping changes, so re-inspect before reusing `parameter_index`.
 - Explicitly not supported by `bitwig-claude-connector` (documented Controller API limit).
 
 ### `bitwig-mcp-ext-devices/v0`
@@ -164,6 +178,8 @@ Modulator inspection and mapping.
 Device chains, parameters, browser, presets, samples, and plugin state.
 
 Canonical tools: `devices_list`, `devices_get`, `devices_insert`, `devices_delete`, `devices_move`, `devices_duplicate`, `devices_set_param`, `devices_set_params`, `devices_state_get`, `devices_state_set`, `presets_search`, `presets_load`, `samples_search`, `samples_load`, `browser_search`, `browser_load`.
+
+`devices_state_get`/`devices_state_set` SHOULD cover device voicing settings when the backend exposes them: Inspector `voices` (1..64; 1 = mono), `voiceMode` (for example `ALTERNATING_VOICES`/`TRUE_MONO`), `retrigger`, `notePriority`, `noteSource`, and `triggerMode`. Reference `get_device_voicing`/`set_device_voicing` are partial equivalents of these two canonical tools.
 
 Support in surveyed servers:
 
@@ -186,7 +202,7 @@ Support in surveyed servers:
 | `WeModulate/bitwig-mcp-server` | `set_device_parameter`, `get_device_parameters` |
 | `dadavibe/dada-vibe-connector` | Documented instrument/parameter/plugin workflow through `dada_vibe_connector` dispatcher (feature names not enumerated) |
 | DrumsMCP | Core `list_devices`/`set_device_param`; `assign_drum_machine`, `list_native_devices`, `insert_pad_device`, `delete_pad_device`, `load_sample_to_pad`, `inspect_pad_params`, `set_pad_param` (pad-scoped devices; Drum profile `pad-devices`/`pad-params`) |
-| `bitwig-core-mcp` | Core `list_devices` (`include_parameters=true` returns only the active remote-control page) and `set_device_param` (page discovery side effect: `page_index` is applied before parameter lookup, so a nonmatching `param_name` selects the page and returns `param_not_found` without writing; `param_name` matches exact case-insensitive first, then unique substring, ties fail with `ambiguous_param`). **Partial** 5.2 reflection `get_device_voicing`/`set_device_voicing` (Inspector `voices` 1..64, `voice_mode` `ALTERNATING_VOICES`/`TRUE_MONO`, `retrigger`, `note_priority`; UI chain `user_requested_voices` → `desired_voices` → `soft_voice_limit`/`TYl`, where `TYl` is 2× the UI Voices value on Polymer 5.2) as a subset of `devices_state_get`/`devices_state_set`. Generic native track-device insertion exists only as bridge HTTP `POST /v1/track/device`; no MCP tool exposes it. |
+| `bitwig-core-mcp` | Core `list_devices` (`include_parameters=true` returns only the active remote-control page) and `set_device_param` (page discovery side effect: `page_index` is applied before parameter lookup, so a nonmatching `param_name` selects the page and returns `param_not_found` without writing; `param_name` matches exact case-insensitive first, then unique substring, ties fail with `ambiguous_param`). **Partial** 5.2 reflection `get_device_voicing`/`set_device_voicing` → `devices_state_get`/`devices_state_set` (Inspector `voices` 1..64, `voice_mode` `ALTERNATING_VOICES`/`TRUE_MONO`, `retrigger`, `note_priority`; UI chain `user_requested_voices` → `desired_voices` → `soft_voice_limit`/`TYl`, where `TYl` is 2× the UI Voices value on Polymer 5.2). Generic native track-device insertion exists only as bridge HTTP `POST /v1/track/device` (no MCP tool exposes it; should map to `devices_insert`). |
 
 ### `bitwig-mcp-ext-mixing/v0`
 
@@ -200,9 +216,11 @@ Support: `bitwig-mcp-rs` (`set_track`, `get_meters`, `master_chain`, `create_ret
 
 Signal-side measurement and reference comparison.
 
-Canonical tools: `measure_levels`, `measure_master`, `measure_file`, `compare_reference`, `classify_audio`, `capture_audio`, `analyze_master`.
+Canonical tools: `measure_levels`, `measure_master`, `measure_file`, `compare_reference`, `classify_audio`, `capture_audio`, `capture_audio_range`, `analyze_master`.
 
-Support: `MixBridge` (exact/primary: `mixbridge_*` + `daw_*`); `bitwig-claude-connector` (`get_levels`, `master_meters`, `analyze_master`, `compare_reference`, `live_monitor`, `masking_live`, `check_tuning`, `record_master`); `LogicCuteGuy/bitwig-mcp` (`bitwig_capture`); `bitwig-mcp-rs` (`get_meters`, `capture_audio`); `bitwig-api-mcp` (`bitwig_get_track_meters`); `maestro-bridge` (`audio_probe.py` verification script, not an MCP tool); DrumsMCP/`bitwig-core-mcp` (`render_audio_to_wav`: realtime PipeWire/Pulse monitor capture of an Arrangement beat range with optional track solo, exact-duration trim, peak/RMS, and mute/solo/transport restore; **not** offline Bitwig render). Local file DSP (`analyze_audio`, `compare_tracks`, `match_audio`, `bitwig_analyze_audio`, `bitwig_analyze_audio_file`) is owned by the DSP extension, not double-listed here.
+`capture_audio_range` is a bounded capture: realtime monitor capture of a requested Arrangement/transport beat range with optional track solo, exact-duration trim, and peak/RMS reporting; it is **not** an offline Bitwig render/export. `capture_audio` remains live signal capture.
+
+Support: `MixBridge` (exact/primary: `mixbridge_*` + `daw_*`); `bitwig-claude-connector` (`get_levels`, `master_meters`, `analyze_master`, `compare_reference`, `live_monitor`, `masking_live`, `check_tuning`, `record_master`); `LogicCuteGuy/bitwig-mcp` (`bitwig_capture`); `bitwig-mcp-rs` (`get_meters`, `capture_audio`); `bitwig-api-mcp` (`bitwig_get_track_meters`); `maestro-bridge` (`audio_probe.py` verification script, not an MCP tool); DrumsMCP/`bitwig-core-mcp` `render_audio_to_wav` → `capture_audio_range` (partial: realtime PipeWire/Pulse monitor capture of an Arrangement beat range with optional track solo, exact-duration trim, peak/RMS, and mute/solo/transport restore; **not** offline Bitwig render). Local file DSP (`analyze_audio`, `compare_tracks`, `match_audio`, `bitwig_analyze_audio`, `bitwig_analyze_audio_file`) is owned by the DSP extension, not double-listed here.
 
 ### `bitwig-mcp-ext-midi/v0`
 

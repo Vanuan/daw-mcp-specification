@@ -29,11 +29,13 @@ This project codifies the useful convergence:
 | [`profiles/drum-machine.md`](profiles/drum-machine.md) | Optional Drum Machine profile: kit resolution, step-grid grammar, `.bwmcp` import, clip snapshots, arrangement print |
 | [`extensions.md`](extensions.md) | Optional workflow extensions: DSP, async jobs, arrangement, matching, Grid, modulators, devices, mixing, measurement, MIDI, project files, discovery, escape hatches |
 | [`extensions/matching.md`](extensions/matching.md) | `bitwig-mcp-ext-matching/v0`: audio asset listing, Arrangement readback/audio offset correction, and slot bounce render contracts |
-| [`conformance/README.md`](conformance/README.md) | Conformance suite: certification levels, fixture execution, test matrix, how a server claims conformance |
+| [`conformance/README.md`](conformance/README.md) | Conformance suite: certification levels, granular scoring, fixture execution, how a server claims conformance |
+| [`conformance/tool-matrix.md`](conformance/tool-matrix.md) | Granular canonical tool registry per profile/extension (`conformance/tool-matrix.json`), scoring formulas, and cross-profile tool ownership |
 | [`bench/README.md`](bench/README.md) | Benchmark/evaluation methodology and scoreboard for surveyed servers |
 | [`bench/eval/README.md`](bench/eval/README.md) | Executable `bitwig-mcp-core/v0` evaluation runner, checks, and benchmark metrics |
-| [`bench/support-matrix.md`](bench/support-matrix.md) | Detailed per-capability and per-tool support matrix across the surveyed ecosystem |
+| [`bench/support-matrix.md`](bench/support-matrix.md) | Tool-level documented support matrices and per-tool coverage percentages across the surveyed ecosystem |
 | [`bench/prior-art.md`](bench/prior-art.md) | Deduplicated matching-workflow prior art categorized by specification extension |
+| [`bench/capability-gaps.md`](bench/capability-gaps.md) | Ecosystem-wide register of capabilities documented in surveyed projects that are not yet canonized, with proposed extension homes |
 | [`fixtures/README.md`](fixtures/README.md) | Conformance fixture format and replay rules |
 
 ## Specification layers

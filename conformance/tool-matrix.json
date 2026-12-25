@@ -1,0 +1,1330 @@
+{
+  "registry": "bitwig-mcp-tool-matrix/v0",
+  "core": "bitwig-mcp-core/v0",
+  "sources": [
+    "bitwig-mcp-core/v0.md",
+    "profiles/drum-machine.md",
+    "extensions.md",
+    "extensions/matching.md"
+  ],
+  "tierSemantics": {
+    "required": "In the profile's required universe; always applicable to a claim.",
+    "baseline": "Required baseline tool for a profile claim.",
+    "optional": "Capability- or extension-scoped: applicable when its capability or extension is advertised/claimed."
+  },
+  "profiles": [
+    {
+      "id": "bitwig-mcp-core/v0",
+      "type": "core",
+      "capabilities": [
+        "health",
+        "session",
+        "transport",
+        "tracks",
+        "scenes",
+        "clip-slots",
+        "clip-notes",
+        "devices",
+        "track-edit"
+      ],
+      "tools": [
+        {
+          "tool": "capabilities",
+          "capability": "meta",
+          "tier": "required",
+          "kind": "read",
+          "sharedWith": [
+            "bitwig-mcp-ext-discovery/v0"
+          ]
+        },
+        {
+          "tool": "server_status",
+          "capability": "health",
+          "tier": "required",
+          "kind": "read"
+        },
+        {
+          "tool": "get_session",
+          "capability": "session",
+          "tier": "required",
+          "kind": "read"
+        },
+        {
+          "tool": "transport",
+          "capability": "transport",
+          "tier": "required",
+          "kind": "read-write"
+        },
+        {
+          "tool": "list_tracks",
+          "capability": "tracks",
+          "tier": "required",
+          "kind": "read"
+        },
+        {
+          "tool": "list_scenes",
+          "capability": "scenes",
+          "tier": "required",
+          "kind": "read"
+        },
+        {
+          "tool": "launch_clip",
+          "capability": "clip-slots",
+          "tier": "required",
+          "kind": "write"
+        },
+        {
+          "tool": "launch_scene",
+          "capability": "scenes",
+          "tier": "required",
+          "kind": "write"
+        },
+        {
+          "tool": "read_clip",
+          "capability": "clip-notes",
+          "tier": "required",
+          "kind": "read"
+        },
+        {
+          "tool": "write_clip",
+          "capability": "clip-notes",
+          "tier": "required",
+          "kind": "write"
+        },
+        {
+          "tool": "list_devices",
+          "capability": "devices",
+          "tier": "required",
+          "kind": "read"
+        },
+        {
+          "tool": "set_device_param",
+          "capability": "devices",
+          "tier": "required",
+          "kind": "write"
+        },
+        {
+          "tool": "create_track",
+          "capability": "track-edit",
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "duplicate_track",
+          "capability": "track-edit",
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "remove_track",
+          "capability": "track-edit",
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "set_track_state",
+          "capability": "track-edit",
+          "tier": "optional",
+          "kind": "write"
+        }
+      ]
+    },
+    {
+      "id": "bitwig-drum-mcp-profile/v0",
+      "type": "profile",
+      "capabilities": [
+        "kit-inspect",
+        "kit-params",
+        "drum-grid",
+        "import",
+        "delete",
+        "snapshots",
+        "arrangement-print",
+        "pad-devices",
+        "pad-params",
+        "pattern-edit",
+        "clip-properties"
+      ],
+      "tools": [
+        {
+          "tool": "inspect_drum_kit",
+          "capability": "kit-inspect",
+          "tier": "baseline",
+          "kind": "read"
+        },
+        {
+          "tool": "set_drum_params",
+          "capability": "kit-params",
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "read_drum_pattern",
+          "capability": "drum-grid",
+          "tier": "baseline",
+          "kind": "read"
+        },
+        {
+          "tool": "write_drum_pattern",
+          "capability": "drum-grid",
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "import_clip",
+          "capability": "import",
+          "tier": "optional",
+          "kind": "write",
+          "sharedWith": [
+            "bitwig-mcp-ext-audio-warp/v0"
+          ]
+        },
+        {
+          "tool": "delete_clip",
+          "capability": "delete",
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "restore_snapshot",
+          "capability": "snapshots",
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "list_snapshots",
+          "capability": "snapshots",
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "print_slot_to_arrangement",
+          "capability": "arrangement-print",
+          "tier": "optional",
+          "kind": "write-async"
+        },
+        {
+          "tool": "assign_drum_machine",
+          "capability": "pad-devices",
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "list_native_devices",
+          "capability": "pad-devices",
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "insert_pad_device",
+          "capability": "pad-devices",
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "delete_pad_device",
+          "capability": "pad-devices",
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "load_sample_to_pad",
+          "capability": "pad-devices",
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "inspect_pad_params",
+          "capability": "pad-params",
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "set_pad_param",
+          "capability": "pad-params",
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "read_clip_notes",
+          "capability": "pattern-edit",
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "adjust_drum_pattern",
+          "capability": "pattern-edit",
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "edit_clip_notes",
+          "capability": "pattern-edit",
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "clip_properties",
+          "capability": "clip-properties",
+          "tier": "optional",
+          "kind": "read-write"
+        }
+      ]
+    },
+    {
+      "id": "bitwig-mcp-ext-dsp/v0",
+      "type": "extension",
+      "capabilities": [],
+      "tools": [
+        {
+          "tool": "dsp_status",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "extract_drum_pattern",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "push_drum_pattern_to_bitwig",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "analyze_vocal_offset",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "align_vocal_track",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write",
+          "sharedWith": [
+            "bitwig-mcp-ext-audio-warp/v0"
+          ]
+        },
+        {
+          "tool": "analyze_audio",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "compare_tracks",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "match_audio",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "search_samples",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "analyze_beat_wave",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "synthesize_beat_wave",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        }
+      ]
+    },
+    {
+      "id": "bitwig-mcp-ext-async/v0",
+      "type": "extension",
+      "capabilities": [],
+      "tools": [
+        {
+          "tool": "start_job",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write-async"
+        },
+        {
+          "tool": "get_job_status",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        }
+      ]
+    },
+    {
+      "id": "bitwig-mcp-ext-audio-warp/v0",
+      "type": "extension",
+      "capabilities": [],
+      "tools": [],
+      "referencedTools": [
+        {
+          "tool": "align_vocal_track",
+          "owner": "bitwig-mcp-ext-dsp/v0"
+        },
+        {
+          "tool": "import_clip",
+          "owner": "bitwig-drum-mcp-profile/v0"
+        }
+      ],
+      "note": "Cross-cutting contract for the .bwmcp audio-warp output and core import_clip; no unique canonical tools."
+    },
+    {
+      "id": "bitwig-mcp-ext-matching/v0",
+      "type": "extension",
+      "capabilities": [
+        "media",
+        "arrangement",
+        "render"
+      ],
+      "tools": [
+        {
+          "tool": "list_audio_files",
+          "capability": "media",
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "list_project_audio_references",
+          "capability": "media",
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "get_arrangement",
+          "capability": "arrangement",
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "bounce_clip_to_wav",
+          "capability": "render",
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "set_audio_clip_offset",
+          "capability": "arrangement",
+          "tier": "optional",
+          "kind": "write"
+        }
+      ]
+    },
+    {
+      "id": "bitwig-mcp-ext-arrangement/v0",
+      "type": "extension",
+      "capabilities": [],
+      "tools": [
+        {
+          "tool": "arranger_list",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "arranger_selection_get",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "arranger_selection_set",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "arranger_time",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read-write"
+        },
+        {
+          "tool": "markers_list",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "markers_insert",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "markers_set",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "markers_delete",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "clips_insert",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "clips_import",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "clips_move",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "clips_copy",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "clips_set",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "clips_delete",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "clips_split",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "clips_consolidate",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "clips_quantize",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "clips_transpose",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "clips_launch",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "clips_record",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "clips_transform",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "clips_slice",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "clips_stretch",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "clips_fades_set",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "clips_get",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "clips_analyze_lengths",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "clips_trim_to_audio",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "record_arrangement",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "export_audio",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "export_midi",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        }
+      ]
+    },
+    {
+      "id": "bitwig-mcp-ext-grid/v0",
+      "type": "extension",
+      "capabilities": [],
+      "tools": [
+        {
+          "tool": "grid_describe",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "grid_export",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "grid_apply",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "grid_render",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "grid_probe",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        }
+      ]
+    },
+    {
+      "id": "bitwig-mcp-ext-modulators/v0",
+      "type": "extension",
+      "capabilities": [],
+      "tools": [
+        {
+          "tool": "modulators_list",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "modulators_describe",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "modulators_get",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "modulators_insert",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "modulators_delete",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "modulators_map",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "modulators_unmap",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "modulators_steps_set",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        }
+      ]
+    },
+    {
+      "id": "bitwig-mcp-ext-devices/v0",
+      "type": "extension",
+      "capabilities": [],
+      "tools": [
+        {
+          "tool": "devices_list",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "devices_get",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "devices_insert",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "devices_delete",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "devices_move",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "devices_duplicate",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "devices_set_param",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "devices_set_params",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "devices_state_get",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "devices_state_set",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "presets_search",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "presets_load",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "samples_search",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "samples_load",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "browser_search",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "browser_load",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        }
+      ]
+    },
+    {
+      "id": "bitwig-mcp-ext-mixing/v0",
+      "type": "extension",
+      "capabilities": [],
+      "tools": [
+        {
+          "tool": "mixer_get_track",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "mixer_set_track",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "mixer_get_master",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "mixer_set_master",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "mixer_get_send",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "mixer_set_send",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "mixer_get_return",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "mixer_set_return",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "automation_get",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "automation_set",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        }
+      ]
+    },
+    {
+      "id": "bitwig-mcp-ext-measurement/v0",
+      "type": "extension",
+      "capabilities": [],
+      "tools": [
+        {
+          "tool": "measure_levels",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "measure_master",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "measure_file",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "compare_reference",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "classify_audio",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "capture_audio",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "capture_audio_range",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "analyze_master",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        }
+      ]
+    },
+    {
+      "id": "bitwig-mcp-ext-midi/v0",
+      "type": "extension",
+      "capabilities": [],
+      "tools": [
+        {
+          "tool": "send_midi",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "send_sysex",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "program_change",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "hardware_program_change",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "hardware_set",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "note_on",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "note_off",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "note_play",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "midi_send_raw",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "note_input_set_mpe",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "note_input_set_key_translation",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "note_input_set_velocity_translation",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "note_input_assign_expression",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        }
+      ]
+    },
+    {
+      "id": "bitwig-mcp-ext-project/v0",
+      "type": "extension",
+      "capabilities": [],
+      "tools": [
+        {
+          "tool": "get_project",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "project_save",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "project_save_as",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "project_open",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "project_read",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "project_collect",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "dawproject_export",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "dawproject_import",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        }
+      ]
+    },
+    {
+      "id": "bitwig-mcp-ext-discovery/v0",
+      "type": "extension",
+      "capabilities": [],
+      "tools": [
+        {
+          "tool": "search_tools",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "call_tool",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read-write"
+        },
+        {
+          "tool": "help",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "capabilities",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read",
+          "sharedWith": [
+            "bitwig-mcp-core/v0"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bitwig-mcp-ext-escape/v0",
+      "type": "extension",
+      "capabilities": [],
+      "tools": [
+        {
+          "tool": "bitwig_eval",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read-write"
+        },
+        {
+          "tool": "bitwig_call",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read-write"
+        },
+        {
+          "tool": "bitwig_methods",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "js",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read-write"
+        },
+        {
+          "tool": "eval",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read-write"
+        },
+        {
+          "tool": "api_list_handles",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "api_inspect",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "api_read",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "api_query",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "api_set_value",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "api_invoke",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        }
+      ]
+    },
+    {
+      "id": "bitwig-mcp-ext-ui/v0",
+      "type": "extension",
+      "capabilities": [],
+      "tools": [
+        {
+          "tool": "read_window_text",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "ui_layout",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "look_at_bitwig",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "edit_action",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "last_clicked",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        }
+      ]
+    },
+    {
+      "id": "bitwig-mcp-ext-verification/v0",
+      "type": "extension",
+      "capabilities": [],
+      "tools": [],
+      "contractOnly": true,
+      "note": "Cross-cutting result/guard contract (verification, expected_value, expected_chain, preconditions, snapshot/rollback journal); no canonical tools."
+    }
+  ],
+  "mappings": {
+    "list_arranger_clips": {
+      "canonical": "arranger_list",
+      "profile": "bitwig-mcp-ext-arrangement/v0",
+      "match": "partial",
+      "note": "Enriched with trackEndBeat, sourceFilePath, displayName, includeEvents, and a write guard."
+    },
+    "inspect_clip_container": {
+      "canonical": "clips_get",
+      "profile": "bitwig-mcp-ext-arrangement/v0",
+      "match": "partial",
+      "note": "Unified Launcher/unselected-Arrangement/selected clip-container readback with guard."
+    },
+    "inspect_audio_events": {
+      "canonical": "clips_get",
+      "profile": "bitwig-mcp-ext-arrangement/v0",
+      "match": "partial",
+      "note": "Audio-event readback with sourceFilePath, clip-local bounds, and guard."
+    },
+    "edit_clip_container": {
+      "canonical": "clips_set",
+      "profile": "bitwig-mcp-ext-arrangement/v0",
+      "match": "partial",
+      "note": "Public play/loop/name edits; 5.2 reflection timeline move/resize with overlap protection."
+    },
+    "edit_audio_event_mix_and_fades": {
+      "canonical": "clips_fades_set",
+      "additionalCanonical": [
+        "clips_set"
+      ],
+      "profile": "bitwig-mcp-ext-arrangement/v0",
+      "match": "partial",
+      "note": "Gain/pan/pitch/reverse/fade/timing/RAW trim and expression curves; atomic validation."
+    },
+    "set_audio_stretch_and_tempo": {
+      "canonical": "clips_stretch",
+      "profile": "bitwig-mcp-ext-arrangement/v0",
+      "match": "partial",
+      "note": "Atomic mode+tempo plus warp/formant/transient flags and single Undo step."
+    },
+    "analyze_clip_lengths": {
+      "canonical": "clips_analyze_lengths",
+      "profile": "bitwig-mcp-ext-arrangement/v0",
+      "match": "exact",
+      "note": "PCM-EOF/audible-tail reconciliation, warp projection, safe-to-trim reasons, recommended trim, guard."
+    },
+    "trim_arranger_clip_to_audio": {
+      "canonical": "clips_trim_to_audio",
+      "profile": "bitwig-mcp-ext-arrangement/v0",
+      "match": "exact",
+      "note": "Dry-run-first overhang trim (audible/decoded_eof, optional snap_beats); never extends."
+    },
+    "get_device_voicing": {
+      "canonical": "devices_state_get",
+      "profile": "bitwig-mcp-ext-devices/v0",
+      "match": "partial",
+      "note": "5.2 reflection Inspector voices, voice mode, retrigger, note priority/source/trigger mode."
+    },
+    "set_device_voicing": {
+      "canonical": "devices_state_set",
+      "profile": "bitwig-mcp-ext-devices/v0",
+      "match": "partial",
+      "note": "5.2 reflection write of Inspector voices/voice mode/retrigger/note priority with readback."
+    },
+    "inspect_device_modulation": {
+      "canonical": "modulators_get",
+      "profile": "bitwig-mcp-ext-modulators/v0",
+      "match": "partial",
+      "note": "5.2 reflection sources/mappings plus internal parameter table and raw/scaled amounts."
+    },
+    "assign_device_modulation": {
+      "canonical": "modulators_map",
+      "profile": "bitwig-mcp-ext-modulators/v0",
+      "match": "partial",
+      "note": "Upsert mapping by source+target path in raw target units; amount=0 zeroes (no unmap/delete)."
+    },
+    "render_audio_to_wav": {
+      "canonical": "capture_audio_range",
+      "profile": "bitwig-mcp-ext-measurement/v0",
+      "match": "partial",
+      "note": "Realtime PipeWire/Pulse monitor capture of an Arrangement beat range with solo/trim/restore; not offline render."
+    },
+    "bridge_health": {
+      "canonical": "server_status",
+      "profile": "bitwig-mcp-core/v0",
+      "match": "server-specific",
+      "note": "Server-specific raw bridge diagnostic (host/API/importer/transport); not part of the core universe."
+    }
+  },
+  "bridgeEndpoints": {
+    "/v1/track/device": {
+      "canonical": "devices_insert",
+      "match": "bridge-only",
+      "note": "Generic native track-device insertion exists in the bridge but has no MCP wrapper in the reference servers."
+    },
+    "/v1/arranger/clip/notes": {
+      "canonical": "clips_set",
+      "match": "bridge-only",
+      "note": "Writes notes into the selected Arrangement clip; no MCP wrapper in the reference servers."
+    },
+    "/v1/5.2/pad/grid": {
+      "canonical": "grid_describe/grid_apply",
+      "match": "partial",
+      "note": "Experimental 5.2 Poly Grid module reflection; not a full canonical grid implementation."
+    }
+  }
+}

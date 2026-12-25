@@ -64,6 +64,27 @@ TOOLS_BY_CAPABILITY = {
 
 READ_CAPABILITIES = {"health", "session", "tracks", "scenes", "clip-notes", "devices"}
 
+REGISTRY_PATH = Path(__file__).resolve().parents[2] / "conformance" / "tool-matrix.json"
+
+CORE_TOOL_DEFS = [
+    {"tool": "capabilities", "capability": "meta", "tier": "required", "kind": "read"},
+    {"tool": "server_status", "capability": "health", "tier": "required", "kind": "read"},
+    {"tool": "get_session", "capability": "session", "tier": "required", "kind": "read"},
+    {"tool": "transport", "capability": "transport", "tier": "required", "kind": "read-write"},
+    {"tool": "list_tracks", "capability": "tracks", "tier": "required", "kind": "read"},
+    {"tool": "list_scenes", "capability": "scenes", "tier": "required", "kind": "read"},
+    {"tool": "launch_clip", "capability": "clip-slots", "tier": "required", "kind": "write"},
+    {"tool": "launch_scene", "capability": "scenes", "tier": "required", "kind": "write"},
+    {"tool": "read_clip", "capability": "clip-notes", "tier": "required", "kind": "read"},
+    {"tool": "write_clip", "capability": "clip-notes", "tier": "required", "kind": "write"},
+    {"tool": "list_devices", "capability": "devices", "tier": "required", "kind": "read"},
+    {"tool": "set_device_param", "capability": "devices", "tier": "required", "kind": "write"},
+    {"tool": "create_track", "capability": "track-edit", "tier": "optional", "kind": "write"},
+    {"tool": "duplicate_track", "capability": "track-edit", "tier": "optional", "kind": "write"},
+    {"tool": "remove_track", "capability": "track-edit", "tier": "optional", "kind": "write"},
+    {"tool": "set_track_state", "capability": "track-edit", "tier": "optional", "kind": "write"},
+]
+
 
 def parse_json_text(text: str | None) -> Any:
     if not text:
@@ -115,6 +136,184 @@ def latency_stats(values: list[float]) -> dict | None:
         "medianMs": round(statistics.median(rounded), 2),
         "maxMs": round(max(rounded), 2),
         "totalMs": round(sum(rounded), 2),
+    }
+
+
+def load_tool_registry() -> dict:
+    """Load conformance/tool-matrix.json, falling back to the core-only registry."""
+    if REGISTRY_PATH.is_file():
+        try:
+            data = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
+            if isinstance(data, dict) and isinstance(data.get("profiles"), list):
+                return data
+        except (OSError, ValueError):
+            pass
+    return {
+        "registry": "bitwig-mcp-tool-matrix/v0",
+        "profiles": [
+            {"id": SPEC, "type": "core", "tools": CORE_TOOL_DEFS},
+        ],
+    }
+
+
+def percent(numerator: int, denominator: int) -> float | None:
+    if denominator <= 0:
+        return None
+    return round(100.0 * numerator / denominator, 2)
+
+
+def build_tool_matrix(
+    declared_capabilities: list[str],
+    declared_profiles: list[str],
+    declared_extensions: list[str],
+    tool_names: set[str],
+    checks: list[dict],
+    registry: dict,
+) -> dict:
+    """Build the granular per-profile / per-tool conformance matrix.
+
+    Only the core evaluator's checks exist here; declared profiles/extensions are
+    included as advertised-but-not-run unless the dedicated fixture runner adds
+    their tool statuses.
+    """
+    profiles = registry.get("profiles", [])
+    mapping_aliases: dict[str, list[str]] = {}
+    for ref_tool, mapping in registry.get("mappings", {}).items():
+        if not isinstance(mapping, dict) or mapping.get("match") == "server-specific":
+            continue
+        canonical = mapping.get("canonical")
+        if isinstance(canonical, str):
+            mapping_aliases.setdefault(canonical, []).append(ref_tool)
+    checks_by_tool: dict[str, list[dict]] = {}
+    for check in checks:
+        tool = check.get("tool")
+        if isinstance(tool, str):
+            checks_by_tool.setdefault(tool, []).append(check)
+    checks_by_id = {c["id"]: c for c in checks}
+    mapping_ok = checks_by_id.get("capabilities.tool-mapping", {}).get("status") == "pass"
+
+    profile_matrix: dict[str, dict] = {}
+    for profile in profiles:
+        pid = profile.get("id")
+        if not isinstance(pid, str):
+            continue
+        if pid != SPEC:
+            if pid not in declared_profiles and pid not in declared_extensions:
+                continue
+        tools = profile.get("tools", [])
+        by_tool: dict[str, dict] = {}
+        applicable = 0
+        implemented = 0
+        passed = 0
+        for tool_def in tools:
+            tool = tool_def.get("tool")
+            if not isinstance(tool, str):
+                continue
+            capability = tool_def.get("capability")
+            tier = tool_def.get("tier")
+            alias_hits = [a for a in mapping_aliases.get(tool, []) if a in tool_names]
+            present = tool in tool_names or bool(alias_hits)
+            resolved_by = [tool] if tool in tool_names else alias_hits
+            if pid == SPEC:
+                is_optional_unadvertised = (
+                    tier == "optional" and capability not in declared_capabilities
+                )
+                if is_optional_unadvertised:
+                    status = "not_applicable"
+                    applicable_flag = False
+                else:
+                    applicable_flag = True
+                    if present:
+                        implemented += 1
+                        tool_checks = checks_by_tool.get(tool, [])
+                        if tool_checks:
+                            statuses = {c.get("status") for c in tool_checks}
+                            if statuses & {"fail", "error"}:
+                                status = "fail"
+                            elif "pass" in statuses:
+                                status = "pass"
+                            else:
+                                status = "not_run"
+                        else:
+                            status = "not_run" if mapping_ok else "fail"
+                    else:
+                        if tool == "capabilities" or capability in declared_capabilities:
+                            status = "fail"
+                        else:
+                            status = "unsupported"
+                    # capabilities meta is not a capability tag; its presence is required
+                    if tool == "capabilities" and present and status == "not_run":
+                        status = "pass" if mapping_ok else "fail"
+            else:
+                # Non-core profile/extension: no fixture checks in this runner.
+                if present:
+                    applicable_flag = True
+                    implemented += 1
+                    status = "not_run"
+                elif tier == "baseline":
+                    applicable_flag = True
+                    status = "unsupported"
+                else:
+                    applicable_flag = False
+                    status = "not_applicable"
+            if applicable_flag:
+                applicable += 1
+                if status == "pass":
+                    passed += 1
+            entry = {
+                "capability": capability,
+                "tier": tier,
+                "kind": tool_def.get("kind"),
+                "status": status,
+            }
+            if alias_hits and tool not in tool_names:
+                entry["resolvedBy"] = resolved_by
+            by_tool[tool] = entry
+        evaluated = pid == SPEC
+        profile_matrix[pid] = {
+            "applicableTools": applicable,
+            "implementedTools": implemented,
+            "passedTools": passed,
+            "toolPercent": percent(passed, applicable) if evaluated else None,
+            "catalogPercent": percent(passed, len(tools)) if evaluated else None,
+            "implementationPercent": percent(implemented, applicable),
+            "evaluated": evaluated,
+            "byTool": by_tool,
+        }
+
+    # Aggregate each tool across every applicable profile that defines it.
+    defining: dict[str, list[str]] = {}
+    for profile in profiles:
+        pid = profile.get("id")
+        if not isinstance(pid, str):
+            continue
+        for tool_def in profile.get("tools", []):
+            tool = tool_def.get("tool")
+            if isinstance(tool, str):
+                defining.setdefault(tool, []).append(pid)
+
+    tool_matrix: dict[str, dict] = {}
+    for tool, pids in sorted(defining.items()):
+        applicable_pids = [pid for pid in pids if pid in profile_matrix]
+        if not applicable_pids:
+            continue
+        statuses = {
+            pid: profile_matrix[pid]["byTool"].get(tool, {}).get("status", "not_run")
+            for pid in applicable_pids
+        }
+        passed = sum(1 for status in statuses.values() if status == "pass")
+        tool_matrix[tool] = {
+            "profilesDefining": len(pids),
+            "profilesApplicable": len(applicable_pids),
+            "profilesPassed": passed,
+            "toolProfilePercent": percent(passed, len(applicable_pids)),
+            "statusByProfile": statuses,
+        }
+
+    return {
+        "registry": registry.get("registry", "bitwig-mcp-tool-matrix/v0"),
+        "profiles": profile_matrix,
+        "tools": tool_matrix,
     }
 
 
@@ -761,6 +960,25 @@ async def evaluate(args: argparse.Namespace) -> int:
             "get_session uses formatted-text wire output (allowed by v0; logical fields are checked)."
         )
 
+    registry = load_tool_registry()
+    matrix = build_tool_matrix(
+        declared["capabilities"],
+        declared["profiles"],
+        declared["extensions"],
+        set(tool_names),
+        checks,
+        registry,
+    )
+    core_matrix = matrix["profiles"].get(SPEC, {})
+    if core_matrix:
+        observations.append(
+            "Core tool matrix: "
+            f"{core_matrix.get('passedTools')}/{core_matrix.get('applicableTools')} fixture-passed "
+            f"({core_matrix.get('toolPercent')}%), "
+            f"{core_matrix.get('implementedTools')}/{core_matrix.get('applicableTools')} implemented "
+            f"({core_matrix.get('implementationPercent')}%)."
+        )
+
     record = {
         "suite": {
             "core": SPEC,
@@ -786,6 +1004,7 @@ async def evaluate(args: argparse.Namespace) -> int:
             "levels": levels,
             "summary": summary,
             "benchmark": benchmark,
+            "matrix": matrix,
         },
         "notes": observations,
     }
