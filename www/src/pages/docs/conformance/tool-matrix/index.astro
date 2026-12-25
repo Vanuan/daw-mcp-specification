@@ -1,0 +1,209 @@
+---
+import ToolsLayout from '../../../../layouts/ToolsLayout.astro';
+import { href, SITE } from '../../../../lib/site';
+import {
+  profileHref,
+  profileLabel,
+  profileTypeLabel,
+  type ToolsData,
+} from '../../../../lib/tools';
+import toolsJson from '../../../../data/tools.json';
+import statsJson from '../../../../data/stats.json';
+import type { SiteStats } from '../../../../lib/types';
+
+const tools = toolsJson as ToolsData;
+const stats = statsJson as SiteStats;
+const cf = stats.conformance;
+
+const profiles = tools.profiles.map((profile) => {
+  const counts = { required: 0, baseline: 0, optional: 0 };
+  for (const tool of profile.tools) {
+    if (tool.tier === 'required') counts.required += 1;
+    else if (tool.tier === 'baseline') counts.baseline += 1;
+    else if (tool.tier === 'optional') counts.optional += 1;
+  }
+  return {
+    profile,
+    label: profileLabel(profile.id),
+    typeLabel: profileTypeLabel(profile.type),
+    counts,
+  };
+});
+
+const groups = [
+  {
+    id: 'core',
+    title: 'Core profile',
+    note: 'The small, generic required universe shared by every conformant server.',
+    items: profiles.filter((item) => item.profile.type === 'core'),
+  },
+  {
+    id: 'profiles',
+    title: 'Profiles',
+    note: 'Domain contracts layered on the core.',
+    items: profiles.filter((item) => item.profile.type === 'profile'),
+  },
+  {
+    id: 'extensions',
+    title: 'Extensions',
+    note: 'Optional workflow capabilities; each extension is advertised and scored independently.',
+    items: profiles.filter((item) => item.profile.type === 'extension'),
+  },
+];
+
+const toc = [
+  { id: '1-profile-summary', label: 'Profile summary' },
+  { id: 'core', label: 'Core profile' },
+  { id: 'profiles', label: 'Profiles' },
+  { id: 'extensions', label: 'Extensions' },
+  { id: 'scoring', label: 'Scoring' },
+];
+---
+
+<ToolsLayout
+  title="Tool conformance matrix"
+  description="Every canonical tool, organized by profile and extension. Open a profile for its tool cards, then open a tool for its tier, kind, reference mappings, and fixture evidence."
+  chip="Conformance"
+  accent="cyan"
+  crumbs={[
+    { label: 'Docs', href: href('/docs/overview/') },
+    { label: 'Conformance', href: href('/docs/conformance/') },
+    { label: 'Tool matrix' },
+  ]}
+  toc={toc}
+  mode="hub"
+>
+  <Fragment slot="meta">
+    <span>{cf.totals.profiles} profiles/extensions</span>
+    <span aria-hidden="true">·</span>
+    <span>{cf.totals.uniqueTools} unique tools</span>
+    <span aria-hidden="true">·</span>
+    <span>{cf.registry}</span>
+    <span aria-hidden="true">·</span>
+    <a href={href('/spec/conformance/tool-matrix.json')}>Registry JSON ↗</a>
+    <span aria-hidden="true">·</span>
+    <a href={SITE.repoFile('conformance/tool-matrix.md')} target="_blank" rel="noreferrer">
+      Source markdown ↗
+    </a>
+  </Fragment>
+
+  <span id="1-profile-summary" class="tm-anchor" aria-hidden="true"></span>
+
+  <div class="tm-tiles" aria-label="Tool matrix at a glance">
+    <div class="tm-tile">
+      <div class="tm-k">Profiles &amp; extensions</div>
+      <div class="tm-v">{cf.totals.profiles}</div>
+      <div class="tm-n">
+        {cf.totals.profileTypes.core ?? 0} core · {cf.totals.profileTypes.profile ?? 0} profile ·{' '}
+        {cf.totals.profileTypes.extension ?? 0} extensions
+      </div>
+    </div>
+    <div class="tm-tile">
+      <div class="tm-k">Unique tools</div>
+      <div class="tm-v">{cf.totals.uniqueTools}</div>
+      <div class="tm-n">{cf.totals.entries} tool entries across all profiles</div>
+    </div>
+    <div class="tm-tile">
+      <div class="tm-k">Required / baseline</div>
+      <div class="tm-v">
+        {(cf.totals.tiers.required ?? 0) + (cf.totals.tiers.baseline ?? 0)}
+      </div>
+      <div class="tm-n">
+        {cf.totals.tiers.required ?? 0} required · {cf.totals.tiers.baseline ?? 0} baseline ·{' '}
+        {cf.totals.tiers.optional ?? 0} optional
+      </div>
+    </div>
+    <div class="tm-tile">
+      <div class="tm-k">Reference mappings</div>
+      <div class="tm-v">{cf.totals.mappings}</div>
+      <div class="tm-n">{cf.totals.bridgeEndpoints} bridge-only endpoints</div>
+    </div>
+  </div>
+
+  <p class="tm-lead">
+    This is the granular, machine-readable denominator for conformance scoring. Every canonical tool is
+    listed under each profile or extension that defines it, with its capability, tier, and kind. Use the
+    cards below to open a profile, then choose any tool for its dedicated page with tier semantics,
+    reference-server mappings, bridge endpoints, and recorded fixture evidence.
+  </p>
+
+  {
+    groups.map((group) => (
+      <section class="tm-section" id={group.id}>
+        <h2>
+          {group.title} <span class="tm-count">({group.items.length})</span>
+        </h2>
+        <p class="tm-note">{group.note}</p>
+        <div class="tm-profile-grid">
+          {group.items.map((item) => (
+            <a class="tm-profile-card" href={profileHref(item.profile.id)}>
+              <div class="tm-card-top">
+                <span class="tm-profile-name">{item.label}</span>
+                <span class="tm-badge is-profile-type">{item.typeLabel}</span>
+              </div>
+              <span class="tm-profile-id">{item.profile.id}</span>
+              <div class="tm-profile-stats">
+                <span>
+                  <b>{item.profile.tools.length}</b> tools
+                </span>
+                <span>
+                  <b>{item.profile.capabilities?.length ?? 0}</b> capabilities
+                </span>
+              </div>
+              <div class="tm-card-foot">
+                <span>
+                  {item.counts.required + item.counts.baseline > 0
+                    ? `${item.counts.required + item.counts.baseline} required/baseline`
+                    : `${item.counts.optional} optional`}
+                </span>
+                <span class="tm-go">View tools →</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))
+  }
+
+  <section class="tm-section" id="scoring">
+    <span id="6-scoring" class="tm-anchor" aria-hidden="true"></span>
+    <h2>Scoring</h2>
+    <p class="tm-note">
+      Each result record projects a server's run against this registry. A direct canonical tool match
+      wins; otherwise the reference-server aliases recorded in the JSON registry resolve a server tool
+      to its canonical target. Each dedicated tool page lists its own aliases, bridge endpoints, and
+      fixture evidence.
+    </p>
+    <ul>
+      <li>
+        <strong>Core:</strong> all <code>required</code> tools plus <code>optional</code> tools whose
+        capability is advertised (for example <code>track-edit</code>). A missing required tool is a
+        failure; an unadvertised optional capability is excluded from the denominator.
+      </li>
+      <li>
+        <strong>Profile:</strong> all <code>baseline</code> tools plus <code>optional</code> tools whose
+        profile capability is advertised.
+      </li>
+      <li>
+        <strong>Extension:</strong> the canonical extension tools claimed or exposed when the extension
+        is advertised. Use <code>catalogPercent</code> to compare against the full extension catalog.
+      </li>
+    </ul>
+    <p class="tm-note">
+      <strong>Shared names.</strong> <a href={profileHref('bitwig-mcp-core/v0')}>Core</a> and{' '}
+      <a href={profileHref('bitwig-mcp-ext-discovery/v0')}>Discovery</a> both define{' '}
+      <code>capabilities</code>; it appears on both profile pages and counts in each defining profile.
+      Cross-profile references (<code>align_vocal_track</code>, <code>import_clip</code> in audio-warp)
+      keep their canonical owner and are not double-counted.
+    </p>
+    <p class="tm-note">
+      Only <code>pass</code> contributes to <code>toolPercent</code> and <code>catalogPercent</code>.
+      Partial mappings count as implemented but still need passing fixtures to become{' '}
+      <code>pass</code>, and <code>server-specific</code> mappings are excluded from canonical
+      denominators. Read the full{' '}
+      <a href={href('/docs/conformance/#11-granular-scoring')}>granular scoring rules</a> and{' '}
+      <a href={href('/docs/conformance/')}>conformance suite specification</a>, or inspect the{' '}
+      <a href={href('/conformance/')}>live conformance results</a>.
+    </p>
+  </section>
+</ToolsLayout>

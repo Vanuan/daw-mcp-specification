@@ -9,6 +9,7 @@ node_modules/
 src/content/docs/
 public/spec/
 src/data/stats.json
+src/data/tools.json
 
 # Editor / OS
 .DS_Store

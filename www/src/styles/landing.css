@@ -3271,6 +3271,12 @@ dialog.lp-modal::backdrop {
   text-align: right;
 }
 
+.sp-bench-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .sp-bench-link {
   width: fit-content;
   color: var(--accent);

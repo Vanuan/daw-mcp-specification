@@ -44,20 +44,28 @@ Source** to **GitHub Actions** once.
 ## Structure
 
 ```text
-scripts/sync-docs.mjs      imports spec markdown, rewrites links, parses benchmark data
+scripts/sync-docs.mjs      imports spec markdown, rewrites links, parses benchmark + conformance matrix data
 src/content.config.ts      docs collection schema
 src/pages/index.astro      spec-first homepage: contract hero, 3-layer stack, pillars, conformance
+src/pages/conformance.astro conformance dashboard: tool-matrix ring, fixture-verified runs, scoring
 src/pages/benchmark.astro  full surveyed-server benchmark table and fixture result records
 src/pages/vision.astro     vision page: ecosystem topology, possibilities carousel, dedicated MISO card
 src/pages/miso.astro       unofficial MISO hex keyboard prototype: misoboard-style app panel, layouts/tunings, plug-in band
 src/pages/docs/[...slug].astro  specification document pages
+src/pages/docs/conformance/tool-matrix/  generated tool catalog: profile cards, per-profile tool cards, per-tool pages
 src/pages/search-index.json.ts  client-side search index
 src/layouts/BaseLayout.astro    global shell, announcement bar, theme bootstrap, header/footer
 src/layouts/DocsLayout.astro    sidebar, TOC, prev/next navigation
+src/layouts/ToolsLayout.astro  tool-matrix docs shell: sidebar, breadcrumbs, TOC
 src/components/            header, footer, search dialog, logo
 src/components/landing/    hero visual, session widget, hex keyboard, spec + conformance modals
 src/styles/global.css      design tokens, light/dark themes, prose + responsive styles
 src/styles/landing.css     warm cream/chocolate/cold-blue landing page + modals
+src/styles/conformance.css conformance dashboard: tiles, ring, stacked bars, heat tables, toggles
+src/styles/tools.css       tool catalog cards, profile summaries, dedicated tool pages
+src/styles/tool-cards.css  tool card preview: paired widget, JSON model, inputs, safety strip
+src/data/tool-cards.ts     authored tool card content for the 16 core tools
+src/lib/json-highlight.ts  JSON syntax highlighting helper for tool output models
 src/styles/miso.css        MISO prototype styles: light app panel, honeycomb grid, plug-in band
 design/                    hero + vision source images (processed with ImageMagick)
 public/images/             responsive hero and vision JPEG/WebP variants
@@ -73,9 +81,12 @@ public/favicon.svg         site icon
 | `bitwig-mcp-core/v0.md` | `/docs/bitwig-mcp-core/v0/` |
 | `profiles/drum-machine.md` | `/docs/profiles/drum-machine/` |
 | `conformance/README.md` | `/docs/conformance/` |
+| `conformance/tool-matrix.json` | `/docs/conformance/tool-matrix/` profile cards → `/docs/conformance/tool-matrix/<profile>/` tool cards → `/docs/conformance/tool-matrix/<profile>/<tool>/` |
 | `bench/README.md` | `/docs/bench/` |
 
-Site pages: `/` is the spec-first homepage, `/vision/` is the ecosystem vision, and `/miso/` is the
-unofficial MISO hex keyboard prototype inspired by misoboard.io. All three share the top navigation.
+Site pages: `/` is the spec-first homepage, `/conformance/` is the capability-scoped conformance
+dashboard, `/benchmark/` is the surveyed-server scoreboard, `/vision/` is the ecosystem vision, and
+`/miso/` is the unofficial MISO hex keyboard prototype inspired by misoboard.io. All share the top
+navigation.
 
 Edit `src/lib/docs.ts` to change sidebar labels, sections, or short document names.

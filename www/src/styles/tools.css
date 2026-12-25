@@ -1,0 +1,566 @@
+/* --------------------------------------------------------------------------
+   Tool matrix docs: profile cards, tool cards, dedicated tool pages
+   -------------------------------------------------------------------------- */
+.tools-shell {
+  --tm-read: var(--accent);
+  --tm-write: var(--green);
+  --tm-rw: var(--violet);
+  --tm-async: var(--yellow);
+}
+
+.tools-prose [id] {
+  scroll-margin-top: 92px;
+}
+
+.tm-anchor {
+  display: block;
+  height: 0;
+  scroll-margin-top: 92px;
+}
+
+.tm-lead {
+  max-width: 780px;
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+/* Overview tiles */
+.tm-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 16px 0 22px;
+}
+
+.tm-tile {
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elevated);
+}
+
+.tm-tile .tm-k {
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+
+.tm-tile .tm-v {
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.tm-tile .tm-n {
+  color: var(--text-muted);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+/* Profile cards */
+.tm-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 11px;
+  margin: 14px 0 6px;
+}
+
+.tools-prose a.tm-profile-card,
+.tools-prose a.tm-tool-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 13px 14px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--bg-elevated);
+  color: var(--text);
+  line-height: 1.4;
+  text-decoration: none;
+  box-shadow: 0 1px 2px rgba(35, 26, 22, 0.03);
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    transform 0.15s ease;
+}
+
+.tools-prose a.tm-profile-card:hover,
+.tools-prose a.tm-tool-card:hover {
+  border-color: var(--accent-border);
+  background: var(--bg-soft);
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+.tm-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tm-profile-name {
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+.tm-profile-id {
+  color: var(--text-faint);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 9.5px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.tm-profile-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tm-profile-stats b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.tm-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 4px;
+  color: var(--text-faint);
+  font-size: 11px;
+}
+
+.tm-card-foot .tm-go {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Badges */
+.tm-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--text-muted);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 9.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.tm-badge.is-read {
+  color: var(--tm-read);
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.tm-badge.is-write {
+  color: var(--tm-write);
+}
+
+.tm-badge.is-rw {
+  color: var(--tm-rw);
+}
+
+.tm-badge.is-async {
+  color: var(--tm-async);
+}
+
+.tm-badge.is-required {
+  color: var(--tm-read);
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.tm-badge.is-baseline {
+  color: var(--tm-write);
+}
+
+.tm-badge.is-profile-type {
+  color: var(--text);
+  background: var(--bg-elevated);
+}
+
+.tm-badge.is-shared {
+  border-style: dashed;
+}
+
+.tm-badge.is-preview {
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+/* Tool cards */
+.tm-tool-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.tools-prose .tm-tool-card code {
+  padding: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.tm-tool-arrow {
+  color: var(--text-faint);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.tm-tool-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tm-tool-hint {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 8px;
+  margin-top: auto;
+  padding-top: 3px;
+  color: var(--text-faint);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Filter */
+.tm-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 6px 0 12px;
+}
+
+.tools-prose .tm-filter input {
+  flex: 1 1 220px;
+  max-width: 360px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.tools-prose .tm-filter input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.tm-filter-count {
+  color: var(--text-faint);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Profile capability tags */
+.tm-cap-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 4px;
+}
+
+.tm-cap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--text-muted);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px;
+}
+
+.tm-cap b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Section headings inside tool pages */
+.tools-prose .tm-section-title {
+  margin-top: 34px;
+  padding-bottom: 0.35em;
+  border-bottom: 1px solid var(--border);
+  font-size: 1.3rem;
+  letter-spacing: -0.02em;
+}
+
+/* Tool detail metadata */
+.tm-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin: 14px 0 6px;
+}
+
+.tm-meta-card {
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elevated);
+}
+
+.tm-meta-card .tm-k {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--text-faint);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tm-meta-card .tm-val {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.tm-meta-card .tm-val code {
+  font-size: 11.5px;
+}
+
+.tools-prose .tm-note {
+  margin: 10px 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.tools-prose .tm-note code {
+  font-size: 11.5px;
+}
+
+.tm-empty {
+  margin: 12px 0;
+  padding: 13px 15px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 10px;
+  background: var(--bg-soft);
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+/* Mappings and evidence lists */
+.tm-alias-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 12px 0;
+}
+
+.tm-alias {
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elevated);
+}
+
+.tm-alias-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-bottom: 5px;
+  line-height: 1.5;
+}
+
+.tools-prose .tm-alias-head code {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.tm-alias-arrow {
+  color: var(--text-faint);
+}
+
+.tools-prose .tm-alias p {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.tools-prose .tm-alias small {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-faint);
+  font-size: 11px;
+}
+
+.tm-table-wrap {
+  margin: 12px 0;
+  overflow-x: auto;
+}
+
+.tools-prose .tm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tools-prose .tm-table th,
+.tools-prose .tm-table td {
+  padding: 7px 9px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.tools-prose .tm-table th {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tools-prose .tm-table td.tm-mono {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.tools-prose .tm-table td.tm-status {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tm-status-pass {
+  color: var(--tm-write);
+}
+
+.tm-status-fail,
+.tm-status-error {
+  color: var(--pink);
+}
+
+.tm-status-unsupported,
+.tm-status-skip {
+  color: var(--tm-async);
+}
+
+.tm-status-not_run,
+.tm-status-none {
+  color: var(--text-faint);
+}
+
+/* Shared profiles list */
+.tm-related-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.tools-prose a.tm-related-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--text);
+  font-size: 11.5px;
+  text-decoration: none;
+}
+
+.tools-prose a.tm-related-link:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .tm-profile-grid {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .tm-profile-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .tools-prose a.tm-profile-card {
+    padding: 10px 11px;
+    gap: 5px;
+  }
+
+  .tm-card-top {
+    flex-wrap: wrap;
+    gap: 4px 6px;
+  }
+
+  .tm-profile-name {
+    font-size: 13.5px;
+  }
+
+  .tm-profile-id {
+    display: none;
+  }
+
+  .tm-profile-stats {
+    gap: 2px 8px;
+    font-size: 11px;
+  }
+
+  .tm-card-foot {
+    font-size: 10px;
+  }
+
+  .tm-tool-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tm-tiles {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .tm-tile .tm-v {
+    font-size: 21px;
+  }
+}

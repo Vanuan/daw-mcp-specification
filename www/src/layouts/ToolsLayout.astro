@@ -1,0 +1,224 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { href } from '../lib/site';
+import {
+  matrixHubHref,
+  profileHref,
+  profileLabel,
+  toolHref,
+  type ToolProfile,
+} from '../lib/tools';
+import '../styles/tools.css';
+import '../styles/tool-cards.css';
+
+interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface TocItem {
+  id: string;
+  label: string;
+  depth?: number;
+}
+
+interface Props {
+  title: string;
+  description?: string;
+  chip?: string;
+  accent?: string;
+  crumbs: Crumb[];
+  toc?: TocItem[];
+  profile?: ToolProfile;
+  activeTool?: string;
+  mode?: 'hub' | 'profile' | 'tool';
+  wide?: boolean;
+}
+
+const {
+  title,
+  description,
+  chip = 'Conformance',
+  accent = 'cyan',
+  crumbs,
+  toc = [],
+  profile,
+  activeTool,
+  mode = 'hub',
+  wide = false,
+} = Astro.props;
+---
+
+<BaseLayout title={title} description={description}>
+  <div class:list={['docs-shell container tools-shell', { 'is-wide': wide }]}>
+    <aside class="docs-sidebar" aria-label="Tool matrix navigation">
+      <details class="mobile-docs-nav">
+        <summary>Browse tool matrix</summary>
+        <nav>
+          <div class="sidebar-group">
+            <span class="sidebar-group-label">Tool matrix</span>
+            <ul>
+              <li>
+                <a
+                  class:list={['sidebar-link', { active: mode === 'hub' }]}
+                  href={matrixHubHref()}
+                  aria-current={mode === 'hub' ? 'page' : undefined}
+                >
+                  All profiles
+                </a>
+              </li>
+              <li><a class="sidebar-link" href={href('/docs/conformance/')}>Conformance suite</a></li>
+              <li><a class="sidebar-link" href={href('/conformance/')}>Conformance results</a></li>
+            </ul>
+          </div>
+          {
+            profile && (
+              <div class="sidebar-group">
+                <span class="sidebar-group-label">
+                  {profileLabel(profile.id)} · {profile.tools.length} tools
+                </span>
+                <ul>
+                  <li>
+                    <a
+                      class:list={['sidebar-link', { active: mode === 'profile' }]}
+                      href={profileHref(profile.id)}
+                    >
+                      Profile overview
+                    </a>
+                  </li>
+                  {profile.tools.map((tool) => (
+                    <li>
+                      <a
+                        class:list={[
+                          'sidebar-link',
+                          { active: mode === 'tool' && activeTool === tool.tool },
+                        ]}
+                        href={toolHref(profile.id, tool.tool)}
+                        aria-current={mode === 'tool' && activeTool === tool.tool ? 'page' : undefined}
+                      >
+                        {tool.tool}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+          }
+        </nav>
+      </details>
+
+      <nav class="sidebar-desktop">
+        <div class="sidebar-group">
+          <span class="sidebar-group-label">Tool matrix</span>
+          <ul>
+            <li>
+              <a
+                class:list={['sidebar-link', { active: mode === 'hub' }]}
+                href={matrixHubHref()}
+                aria-current={mode === 'hub' ? 'page' : undefined}
+              >
+                All profiles
+              </a>
+            </li>
+            <li><a class="sidebar-link" href={href('/docs/conformance/')}>Conformance suite</a></li>
+            <li><a class="sidebar-link" href={href('/conformance/')}>Conformance results</a></li>
+          </ul>
+        </div>
+
+        {
+          profile ? (
+            <div class="sidebar-group sidebar-tools-list">
+              <span class="sidebar-group-label">
+                {profileLabel(profile.id)} · {profile.tools.length} tools
+              </span>
+              <ul>
+                <li>
+                  <a
+                    class:list={['sidebar-link', { active: mode === 'profile' }]}
+                    href={profileHref(profile.id)}
+                  >
+                    Profile overview
+                  </a>
+                </li>
+                {profile.tools.map((tool) => (
+                  <li>
+                    <a
+                      class:list={[
+                        'sidebar-link',
+                        { active: mode === 'tool' && activeTool === tool.tool },
+                      ]}
+                      href={toolHref(profile.id, tool.tool)}
+                      aria-current={mode === 'tool' && activeTool === tool.tool ? 'page' : undefined}
+                    >
+                      {tool.tool}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            <div class="sidebar-group">
+              <span class="sidebar-group-label">By type</span>
+              <ul>
+                <li><a class="sidebar-link" href="#core">Core</a></li>
+                <li><a class="sidebar-link" href="#profiles">Profiles</a></li>
+                <li><a class="sidebar-link" href="#extensions">Extensions</a></li>
+                <li><a class="sidebar-link" href="#scoring">Scoring</a></li>
+              </ul>
+            </div>
+          )
+        }
+
+        <div class="sidebar-card">
+          <span class="sidebar-card-title">Machine-readable registry</span>
+          <p>The JSON registry is the source of truth for every tool card and scoring denominator.</p>
+          <a href={href('/spec/conformance/tool-matrix.json')}>tool-matrix.json ↗</a>
+        </div>
+      </nav>
+    </aside>
+
+    <article class="doc-article tools-article">
+      <header class="doc-header">
+        <div class="breadcrumbs">
+          {
+            crumbs.map((crumb, index) => (
+              <>
+                {index > 0 && <span aria-hidden="true">/</span>}
+                {crumb.href ? <a href={crumb.href}>{crumb.label}</a> : <span>{crumb.label}</span>}
+              </>
+            ))
+          }
+        </div>
+        <div class={`doc-chip chip-${accent}`}>{chip}</div>
+        <h1>{title}</h1>
+        {description && <p class="doc-description">{description}</p>}
+        <div class="doc-meta">
+          <slot name="meta" />
+        </div>
+      </header>
+
+      <div class="prose tools-prose">
+        <slot />
+      </div>
+    </article>
+
+    <aside class="doc-toc" aria-label="On this page">
+      {
+        !wide && toc.length > 0 && (
+          <>
+            <span class="toc-title">On this page</span>
+            <nav>
+              <ul>
+                {toc.map((item) => (
+                  <li class={`toc-item depth-${item.depth ?? 2}`}>
+                    <a href={`#${item.id}`}>{item.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </>
+        )
+      }
+    </aside>
+  </div>
+</BaseLayout>

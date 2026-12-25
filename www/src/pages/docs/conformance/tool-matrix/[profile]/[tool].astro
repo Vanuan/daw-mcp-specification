@@ -1,0 +1,377 @@
+---
+import ToolsLayout from '../../../../../layouts/ToolsLayout.astro';
+import { href, SITE } from '../../../../../lib/site';
+import {
+  matrixHubHref,
+  profileAccent,
+  profileDocHref,
+  profileHref,
+  profileLabel,
+  profileSlug,
+  profileTypeLabel,
+  kindClass,
+  tierClass,
+  toolHref,
+  type ToolEntry,
+  type ToolProfile,
+  type ToolsData,
+} from '../../../../../lib/tools';
+import toolsJson from '../../../../../data/tools.json';
+import statsJson from '../../../../../data/stats.json';
+import { TOOL_CARDS } from '../../../../../data/tool-cards';
+import { highlightJson } from '../../../../../lib/json-highlight';
+import type { SiteStats } from '../../../../../lib/types';
+
+const tools = toolsJson as ToolsData;
+const stats = statsJson as SiteStats;
+
+export function getStaticPaths() {
+  const data = toolsJson as ToolsData;
+  return data.profiles.flatMap((profile) =>
+    profile.tools.map((tool) => ({
+      params: { profile: profileSlug(profile.id), tool: tool.tool },
+      props: { profile, tool },
+    })),
+  );
+}
+
+interface Props {
+  profile: ToolProfile;
+  tool: ToolEntry;
+}
+
+const { profile, tool } = Astro.props as Props;
+const toolName = tool.tool;
+const profileViewLabel = profileLabel(profile.id);
+const typeLabel = profileTypeLabel(profile.type);
+const accent = profileAccent(profile.type);
+
+const defining = tools.profiles.filter((candidate) =>
+  candidate.tools.some((entry) => entry.tool === toolName),
+);
+const otherProfiles = defining.filter((candidate) => candidate.id !== profile.id);
+const aliases = tools.aliasesByCanonical[toolName] ?? [];
+const bridges = tools.bridgeEndpointsByCanonical[toolName] ?? [];
+const tierDescription = tools.tierSemantics[tool.tier] ?? '';
+const evidence = stats.results.flatMap((result) =>
+  result.fixtures
+    .filter((fixture) => fixture.tool === toolName)
+    .map((fixture) => ({ result, fixture })),
+);
+
+const toolIndex = profile.tools.findIndex((entry) => entry.tool === toolName);
+const previousTool = toolIndex > 0 ? profile.tools[toolIndex - 1] : undefined;
+const nextTool =
+  toolIndex >= 0 && toolIndex < profile.tools.length - 1
+    ? profile.tools[toolIndex + 1]
+    : undefined;
+
+function statusClass(status: string) {
+  if (status === 'pass') return 'tm-status-pass';
+  if (status === 'fail' || status === 'error') return 'tm-status-fail';
+  if (status === 'unsupported' || status === 'skip') return 'tm-status-unsupported';
+  return 'tm-status-not_run';
+}
+
+function statusLabel(status: string) {
+  return status.replace(/_/g, ' ');
+}
+
+const card = TOOL_CARDS[toolName];
+const description =
+  card?.summary ??
+  `Canonical ${tool.tier} ${tool.kind} tool in ${profile.id}${tool.capability ? ` for capability ${tool.capability}` : ''}.`;
+const toc = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'mappings', label: 'Reference mappings' },
+  { id: 'evidence', label: 'Fixture evidence' },
+];
+---
+
+<ToolsLayout
+  title={toolName}
+  description={description}
+  chip={typeLabel}
+  accent={accent}
+  crumbs={[
+    { label: 'Docs', href: href('/docs/overview/') },
+    { label: 'Conformance', href: href('/docs/conformance/') },
+    { label: 'Tool matrix', href: matrixHubHref() },
+    { label: profileViewLabel, href: profileHref(profile.id) },
+    { label: toolName },
+  ]}
+  toc={toc}
+  profile={profile}
+  activeTool={toolName}
+  mode="tool"
+  wide={Boolean(card)}
+>
+  <Fragment slot="meta">
+    <a href={profileDocHref(profile.id)}>Profile specification ↗</a>
+    <span aria-hidden="true">·</span>
+    <a href={href('/spec/conformance/tool-matrix.json')}>Registry JSON ↗</a>
+    <span aria-hidden="true">·</span>
+    <a href={SITE.repoFile('conformance/tool-matrix.md')} target="_blank" rel="noreferrer">
+      Source markdown ↗
+    </a>
+  </Fragment>
+
+  <span id="overview" class="tm-anchor" aria-hidden="true"></span>
+
+  <div class="tm-meta-grid">
+    <div class="tm-meta-card">
+      <span class="tm-k">Owning profile</span>
+      <div class="tm-val">
+        <a href={profileHref(profile.id)}>{profileViewLabel}</a>
+        {typeLabel !== profileViewLabel && (
+          <span class="tm-badge is-profile-type">{typeLabel}</span>
+        )}
+      </div>
+    </div>
+    <div class="tm-meta-card">
+      <span class="tm-k">Capability</span>
+      <div class="tm-val">
+        {tool.capability ? <code>{tool.capability}</code> : <span>—</span>}
+      </div>
+    </div>
+    <div class="tm-meta-card">
+      <span class="tm-k">Tier</span>
+      <div class="tm-val">
+        <span class={`tm-badge ${tierClass(tool.tier)}`}>{tool.tier}</span>
+      </div>
+    </div>
+    <div class="tm-meta-card">
+      <span class="tm-k">Kind</span>
+      <div class="tm-val">
+        <span class={`tm-badge ${kindClass(tool.kind)}`}>{tool.kind}</span>
+      </div>
+    </div>
+  </div>
+
+  {
+    tierDescription && (
+      <p class="tm-note">
+        <strong>Tier.</strong> {tierDescription}
+        {tool.tier === 'optional' && tool.capability
+          ? ` Applicable only when ${tool.capability} is advertised or claimed.`
+          : ''}
+      </p>
+    )
+  }
+
+  {
+    otherProfiles.length > 0 && (
+      <p class="tm-note">
+        <strong>Also defined in:</strong>{' '}
+        <span class="tm-related-list">
+          {otherProfiles.map((other) => (
+            <a class="tm-related-link" href={profileHref(other.id)}>
+              {profileLabel(other.id)} <span aria-hidden="true">→</span>
+            </a>
+          ))}
+        </span>
+        This is the {profileViewLabel} copy of the tool card; shared names count in each defining
+        profile.
+      </p>
+    )
+  }
+
+  {
+    card && (
+      <section class="tool-preview" aria-label={`${toolName} tool card preview`}>
+        <div class="tool-preview-grid">
+          <section class="sub-panel">
+            <div class="panel-head">
+              <h3>Paired Observable UI Widget</h3>
+              <span class="panel-badge">observable preview</span>
+            </div>
+            <div class="widget-stage" set:html={card.widget} />
+          </section>
+          <section class="sub-panel dark-panel">
+            <div class="panel-head">
+              <h3>Observable Output Model</h3>
+              <span class="panel-badge">logical JSON</span>
+            </div>
+            <div class="json-block" set:html={highlightJson(card.output)} />
+            <div class="compact-inputs">
+              {card.inputs.map((input) => (
+                <div class="c-input">
+                  <div class="c-input-top">
+                    <span class="c-input-name">{input.name}</span>
+                    <span class={input.req ? 'c-req' : 'c-opt'}>
+                      {input.req ? 'required' : 'optional'}
+                    </span>
+                  </div>
+                  <div class="c-input-desc">{input.desc}</div>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+        <div class="safety-strip">
+          <div class="safety-items">
+            <span>Validate before mutation</span>
+            <span>No implicit overwrite</span>
+            <span>Observable truth</span>
+            <span>Unknown is sticky</span>
+          </div>
+          <span class="safety-chip">RFC 2119 · fixture-ready</span>
+        </div>
+      </section>
+    )
+  }
+
+  <section aria-labelledby="mappings">
+    <h2 id="mappings" class="tm-section-title">
+      Reference mappings <span class="tm-count">({aliases.length + bridges.length})</span>
+    </h2>
+    {
+      aliases.length > 0 ? (
+        <>
+          <p class="tm-note">
+            Reference-server tool names that resolve to <code>{toolName}</code> before scoring. A{' '}
+            <code>partial</code> match counts as implemented for <code>implementationPercent</code> but
+            still needs passing fixtures to become <code>pass</code>;{' '}
+            <code>server-specific</code> tools are excluded from canonical denominators.
+          </p>
+          <div class="tm-alias-list">
+            {aliases.map((alias) => (
+              <div class="tm-alias">
+                <div class="tm-alias-head">
+                  <code>{alias.alias}</code>
+                  <span class="tm-alias-arrow">→</span>
+                  <code>{alias.viaAdditional ? alias.canonical : toolName}</code>
+                  <span class="tm-badge">{alias.match}</span>
+                  {alias.viaAdditional && <span class="tm-badge is-shared">additional target</span>}
+                  {alias.profile && (
+                    <span class="tm-badge">{profileLabel(alias.profile)}</span>
+                  )}
+                </div>
+                {alias.note && <p>{alias.note}</p>}
+                {alias.profile && (
+                  <small>
+                    Mapping profile: <a href={profileHref(alias.profile)}>{alias.profile}</a>
+                  </small>
+                )}
+              </div>
+            ))}
+          </div>
+        </>
+      ) : (
+        <p class="tm-empty">No reference-server aliases map to this canonical tool.</p>
+      )
+    }
+
+    {
+      bridges.length > 0 && (
+        <>
+          <h3>Bridge-only endpoints</h3>
+          <p class="tm-note">
+            Bridge HTTP endpoints that target this tool but have no canonical MCP wrapper in the
+            reference servers.
+          </p>
+          <div class="tm-alias-list">
+            {bridges.map((bridge) => (
+              <div class="tm-alias">
+                <div class="tm-alias-head">
+                  <code>{bridge.endpoint}</code>
+                  <span class="tm-alias-arrow">→</span>
+                  <code>{bridge.canonical}</code>
+                  <span class="tm-badge">{bridge.match}</span>
+                </div>
+                {bridge.note && <p>{bridge.note}</p>}
+              </div>
+            ))}
+          </div>
+        </>
+      )
+    }
+  </section>
+
+  <section aria-labelledby="evidence">
+    <h2 id="evidence" class="tm-section-title">
+      Fixture evidence <span class="tm-count">({evidence.length})</span>
+    </h2>
+    {
+      evidence.length > 0 ? (
+        <>
+          <p class="tm-note">
+            Recorded fixture checks naming this tool as their target. Only <code>pass</code> contributes
+            to conformance percentages; a tool present in <code>tools/list</code> without a passing
+            fixture remains <code>not_run</code>.
+          </p>
+          <div class="tm-table-wrap">
+            <table class="tm-table">
+              <thead>
+                <tr>
+                  <th>Result record</th>
+                  <th>Fixture</th>
+                  <th>Status</th>
+                  <th>Message</th>
+                  <th>ms</th>
+                </tr>
+              </thead>
+              <tbody>
+                {evidence.map(({ result, fixture }) => (
+                  <tr>
+                    <td>
+                      <a
+                        href={href(`/spec/bench/results/${result.file}`)}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {result.server} {result.version} ↗
+                      </a>
+                      <br />
+                      <small>
+                        {result.method} · {result.evaluatedAt}
+                      </small>
+                    </td>
+                    <td class="tm-mono">{fixture.id}</td>
+                    <td class={`tm-status ${statusClass(fixture.status)}`}>
+                      {statusLabel(fixture.status)}
+                    </td>
+                    <td>{fixture.message}</td>
+                    <td class="tm-mono">
+                      {fixture.durationMs !== null ? fixture.durationMs.toFixed(1) : '—'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      ) : (
+        <p class="tm-empty">
+          No recorded fixture check exercises this tool yet. See the{' '}
+          <a href={href('/conformance/')}>conformance results</a> for the fixture checks currently
+          recorded, or the <a href={profileDocHref(profile.id)}>profile specification</a> for its
+          contract.
+        </p>
+      )
+    }
+  </section>
+
+  {
+    (previousTool || nextTool) && (
+      <nav class="doc-pagination" aria-label={`Other tools in ${profileViewLabel}`}>
+        {previousTool ? (
+          <a class="pagination-link prev" href={toolHref(profile.id, previousTool.tool)}>
+            <span class="pagination-label">← Previous tool</span>
+            <span class="pagination-title">{previousTool.tool}</span>
+          </a>
+        ) : (
+          <span />
+        )}
+        {nextTool ? (
+          <a class="pagination-link next" href={toolHref(profile.id, nextTool.tool)}>
+            <span class="pagination-label">Next tool →</span>
+            <span class="pagination-title">{nextTool.tool}</span>
+          </a>
+        ) : (
+          <span />
+        )}
+      </nav>
+    )
+  }
+</ToolsLayout>

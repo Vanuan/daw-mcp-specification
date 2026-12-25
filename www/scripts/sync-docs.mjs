@@ -325,6 +325,10 @@ async function main() {
       '',
     ].join('\n');
 
+    // The monolithic tool-matrix tables are rendered by the generated tool catalog
+    // pages (/docs/conformance/tool-matrix/) from conformance/tool-matrix.json.
+    if (rel === 'conformance/tool-matrix.md') continue;
+
     const outPath = path.join(DOCS_OUT, rel);
     await fs.mkdir(path.dirname(outPath), { recursive: true });
     await fs.writeFile(outPath, `${frontmatter}${rewritten}`, 'utf8');
@@ -348,10 +352,57 @@ async function main() {
     `${JSON.stringify(stats, null, 2)}\n`,
     'utf8',
   );
+  const toolsData = await buildToolsData();
+  await fs.writeFile(
+    path.join(DATA_OUT, 'tools.json'),
+    `${JSON.stringify(toolsData, null, 2)}\n`,
+    'utf8',
+  );
 
   console.log(
     `Synced ${docCount} docs and ${copiedAssets.size} assets from ${path.relative(SITE_DIR, SPEC_DIR) || '.'}`,
   );
+}
+
+async function buildToolsData() {
+  const matrix = JSON.parse(
+    await fs.readFile(path.join(SPEC_DIR, 'conformance/tool-matrix.json'), 'utf8'),
+  );
+  const aliasesByCanonical = {};
+  for (const [alias, mapping] of Object.entries(matrix.mappings ?? {})) {
+    const canonical = mapping.canonical ?? '';
+    const targets = new Set([canonical, ...(mapping.additionalCanonical ?? [])].filter(Boolean));
+    for (const target of targets) {
+      (aliasesByCanonical[target] ??= []).push({
+        alias,
+        canonical,
+        viaAdditional: target !== canonical,
+        match: mapping.match ?? 'unknown',
+        profile: mapping.profile ?? '',
+        note: mapping.note ?? '',
+      });
+    }
+  }
+  const bridgeEndpointsByCanonical = {};
+  for (const [endpoint, mapping] of Object.entries(matrix.bridgeEndpoints ?? {})) {
+    const targets = String(mapping.canonical ?? '').split('/').filter(Boolean);
+    for (const target of targets) {
+      (bridgeEndpointsByCanonical[target] ??= []).push({
+        endpoint,
+        canonical: mapping.canonical ?? '',
+        match: mapping.match ?? 'unknown',
+        note: mapping.note ?? '',
+      });
+    }
+  }
+  return {
+    generatedAt: new Date().toISOString().slice(0, 10),
+    registry: matrix.registry ?? 'unknown',
+    tierSemantics: matrix.tierSemantics ?? {},
+    profiles: matrix.profiles ?? [],
+    aliasesByCanonical,
+    bridgeEndpointsByCanonical,
+  };
 }
 
 function parseMarkdownTable(lines, startIndex) {
@@ -432,6 +483,46 @@ async function buildSiteData() {
   const drumProfile = profiles.find((profile) => profile.type === 'profile') ?? {};
   const extensionProfiles = profiles.filter((profile) => profile.type === 'extension');
 
+  const totalsBy = (values) =>
+    values.reduce((acc, value) => {
+      acc[value] = (acc[value] ?? 0) + 1;
+      return acc;
+    }, {});
+  const allToolEntries = (matrix.profiles ?? []).flatMap((profile) => profile.tools ?? []);
+  const conformanceProfiles = (matrix.profiles ?? []).map((profile) => {
+    const tools = profile.tools ?? [];
+    const kinds = { read: 0, 'read-write': 0, write: 0, 'write-async': 0 };
+    let required = 0;
+    let baseline = 0;
+    let optional = 0;
+    for (const tool of tools) {
+      if (tool.kind in kinds) kinds[tool.kind] += 1;
+      if (tool.tier === 'required') required += 1;
+      else if (tool.tier === 'baseline') baseline += 1;
+      else if (tool.tier === 'optional') optional += 1;
+    }
+    return {
+      id: profile.id,
+      type: profile.type,
+      capabilities: (profile.capabilities ?? []).length,
+      tools: tools.length,
+      required,
+      baseline,
+      optional,
+      kinds,
+    };
+  });
+  const allToolNames = allToolEntries.map((tool) => tool.tool);
+  const toolNameCounts = allToolNames.reduce((acc, name) => {
+    acc[name] = (acc[name] ?? 0) + 1;
+    return acc;
+  }, {});
+  const sharedTools = Object.keys(toolNameCounts)
+    .filter((name) => toolNameCounts[name] > 1)
+    .sort();
+  const mappingEntries = Object.values(matrix.mappings ?? {});
+  const mappingsByMatch = totalsBy(mappingEntries.map((mapping) => mapping.match ?? 'unknown'));
+
   const resultsDir = path.join(SPEC_DIR, 'bench/results');
   const resultFiles = (await fs.readdir(resultsDir)).filter((file) => file.endsWith('.json'));
   const results = [];
@@ -487,6 +578,27 @@ async function buildSiteData() {
       extensions: extensionProfiles.length,
     },
     profiles,
+    conformance: {
+      registry: matrix.registry ?? 'unknown',
+      sources: matrix.sources ?? [],
+      totals: {
+        entries: allToolNames.length,
+        uniqueTools: Object.keys(toolNameCounts).length,
+        sharedTools,
+        profiles: conformanceProfiles.length,
+        profileTypes: totalsBy(conformanceProfiles.map((profile) => profile.type)),
+        capabilities: (matrix.profiles ?? []).reduce(
+          (sum, profile) => sum + (profile.capabilities ?? []).length,
+          0,
+        ),
+        mappings: mappingEntries.length,
+        mappingsByMatch,
+        bridgeEndpoints: Object.keys(matrix.bridgeEndpoints ?? {}).length,
+        kinds: totalsBy(allToolEntries.map((tool) => tool.kind)),
+        tiers: totalsBy(allToolEntries.map((tool) => tool.tier)),
+      },
+      profiles: conformanceProfiles,
+    },
     scoreboard,
     results,
   };

@@ -42,6 +42,41 @@ export interface ProfileSummary {
   scoped: number;
 }
 
+export interface ConformanceProfile {
+  id: string;
+  type: 'core' | 'profile' | 'extension' | string;
+  capabilities: number;
+  tools: number;
+  required: number;
+  baseline: number;
+  optional: number;
+  kinds: {
+    read: number;
+    'read-write': number;
+    write: number;
+    'write-async': number;
+  };
+}
+
+export interface ConformanceSummary {
+  registry: string;
+  sources: string[];
+  totals: {
+    entries: number;
+    uniqueTools: number;
+    sharedTools: string[];
+    profiles: number;
+    profileTypes: Record<string, number>;
+    capabilities: number;
+    mappings: number;
+    mappingsByMatch: Record<string, number>;
+    bridgeEndpoints: number;
+    kinds: Record<string, number>;
+    tiers: Record<string, number>;
+  };
+  profiles: ConformanceProfile[];
+}
+
 export interface SiteStats {
   generatedAt: string;
   core: {
@@ -64,6 +99,7 @@ export interface SiteStats {
     extensions: number;
   };
   profiles: ProfileSummary[];
+  conformance: ConformanceSummary;
   scoreboard: ScoreboardRow[];
   results: ResultRecord[];
 }

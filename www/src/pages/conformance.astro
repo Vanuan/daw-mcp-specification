@@ -1,0 +1,930 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { href } from '../lib/site';
+import statsJson from '../data/stats.json';
+import type { ConformanceProfile, ResultRecord, SiteStats } from '../lib/types';
+import '../styles/conformance.css';
+
+const stats = statsJson as SiteStats;
+const cf = stats.conformance;
+const results = stats.results;
+
+const EXTENSION_NAMES: Record<string, string> = {
+  dsp: 'DSP',
+  midi: 'MIDI',
+  ui: 'UI',
+};
+
+function profileLabel(id: string) {
+  if (id === 'bitwig-mcp-core/v0') return 'Core';
+  if (id === 'bitwig-drum-mcp-profile/v0') return 'Drum Machine';
+  const raw = id.replace(/^bitwig-mcp-ext-/, '').replace(/\/v0$/, '');
+  if (EXTENSION_NAMES[raw]) return EXTENSION_NAMES[raw];
+  return raw
+    .split('-')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
+function typeLabel(type: string) {
+  if (type === 'core') return 'Core';
+  if (type === 'profile') return 'Profile';
+  if (type === 'extension') return 'Extension';
+  return type;
+}
+
+interface TypedProfile extends ConformanceProfile {
+  label: string;
+  typeLabel: string;
+}
+
+const typedProfiles: TypedProfile[] = cf.profiles
+  .map((profile) => ({
+    ...profile,
+    label: profileLabel(profile.id),
+    typeLabel: typeLabel(profile.type),
+  }))
+  .sort((a, b) => b.tools - a.tools || a.label.localeCompare(b.label));
+
+const totalEntries = cf.totals.entries;
+const fmtNum = (value: number) => value.toLocaleString('en-US');
+const pctOf = (value: number, total: number, digits = 1) =>
+  total ? `${((100 * value) / total).toFixed(digits)}%` : '—';
+
+// Tiles
+const fixtureChecks = results.reduce((sum, result) => sum + result.fixtures.length, 0);
+const fixtureIds = [...new Set(results.flatMap((result) => result.fixtures.map((fixture) => fixture.id)))];
+const servers = [...new Set(results.map((result) => result.server))];
+const passingRecords = results.filter(
+  (result) => result.fixturesTotal > 0 && result.fixturesPassed === result.fixturesTotal,
+).length;
+const profileTypes = cf.totals.profileTypes;
+
+// What the suite asks: ring of tool entries by profile
+interface RingPart {
+  id: string;
+  label: string;
+  tools: number;
+  pct: number;
+  alpha: string;
+}
+
+const KEEP = 9;
+const topProfiles = typedProfiles.slice(0, KEEP);
+const restProfiles = typedProfiles.slice(KEEP);
+const restTools = restProfiles.reduce((sum, profile) => sum + profile.tools, 0);
+const rawRingParts = topProfiles.map((profile) => ({
+  id: profile.id,
+  label: profile.label,
+  tools: profile.tools,
+}));
+if (restProfiles.length) {
+  rawRingParts.push({
+    id: 'rest',
+    label: `${restProfiles.length} smaller profiles`,
+    tools: restTools,
+  });
+}
+const ringParts: RingPart[] = rawRingParts.map((part, index) => ({
+  ...part,
+  pct: totalEntries ? (100 * part.tools) / totalEntries : 0,
+  alpha: (0.95 - (0.8 * index) / Math.max(1, rawRingParts.length - 1)).toFixed(3),
+}));
+
+const ringW = 420;
+const ringH = 420;
+const ringCx = 210;
+const ringCy = 210;
+const ringR = 170;
+const ringR0 = 96;
+const at = (angle: number, distance: number) =>
+  [ringCx + distance * Math.sin(angle), ringCy - distance * Math.cos(angle)] as const;
+
+let ringCursor = 0;
+const ringSegments = ringParts.map((part, index) => {
+  const a0 = ringCursor;
+  const a1 = a0 + 2 * Math.PI * (part.tools / (totalEntries || 1));
+  ringCursor = a1;
+  const large = a1 - a0 > Math.PI ? 1 : 0;
+  const [x0, y0] = at(a0, ringR);
+  const [x1, y1] = at(a1, ringR);
+  const [x2, y2] = at(a1, ringR0);
+  const [x3, y3] = at(a0, ringR0);
+  const d = [
+    `M${x0.toFixed(2)} ${y0.toFixed(2)}`,
+    `A${ringR} ${ringR} 0 ${large} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`,
+    `L${x2.toFixed(2)} ${y2.toFixed(2)}`,
+    `A${ringR0} ${ringR0} 0 ${large} 0 ${x3.toFixed(2)} ${y3.toFixed(2)}`,
+    'Z',
+  ].join(' ');
+  const mid = (a0 + a1) / 2;
+  const [lx, ly] = at(mid, (ringR + ringR0) / 2);
+  return {
+    ...part,
+    d,
+    pctRounded: Math.round(part.pct),
+    showLabel: a1 - a0 > 0.2,
+    lx: lx.toFixed(1),
+    ly: (ly + 4).toFixed(1),
+    labelFill: index < ringParts.length / 2 ? '#ffffff' : 'var(--text)',
+  };
+});
+
+const top3Lead = ringParts
+  .slice(0, 3)
+  .map((part) => `${part.label} ${part.tools} (${part.pct.toFixed(1)}%)`)
+  .join(', ');
+
+const kindMeta: Record<string, { label: string; color: string }> = {
+  read: { label: 'Read', color: 'var(--cf-exact)' },
+  write: { label: 'Write', color: 'var(--cf-verified)' },
+  'read-write': { label: 'Read-write', color: 'var(--cf-split)' },
+  'write-async': { label: 'Write async', color: 'var(--cf-gap)' },
+};
+const kindOrder = ['read', 'write', 'read-write', 'write-async'];
+const kindList = Object.entries(cf.totals.kinds).sort((a, b) => b[1] - a[1]);
+
+const tierMeta: Record<string, { label: string; color: string; desc: string }> = {
+  required: {
+    label: 'Required',
+    color: 'var(--cf-exact)',
+    desc: 'Always applicable to a claim.',
+  },
+  baseline: {
+    label: 'Baseline',
+    color: 'var(--cf-verified)',
+    desc: 'Required baseline for a profile claim.',
+  },
+  optional: {
+    label: 'Optional',
+    color: 'var(--cf-none)',
+    desc: 'Capability- or extension-scoped.',
+  },
+};
+const tierList = Object.entries(cf.totals.tiers).sort((a, b) => b[1] - a[1]);
+
+const mappingMeta: Record<string, { label: string; color: string }> = {
+  exact: { label: 'Exact', color: 'var(--cf-exact)' },
+  partial: { label: 'Partial', color: 'var(--cf-gap)' },
+  'server-specific': { label: 'Server-specific', color: 'var(--cf-none)' },
+};
+const mappingList = Object.entries(cf.totals.mappingsByMatch).sort((a, b) => b[1] - a[1]);
+
+const barProfiles = typedProfiles.filter((profile) => profile.tools > 0).slice(0, 10);
+
+// Fixture-verified runs
+const runMeta = results.map((result, index) => ({
+  result,
+  index,
+  runClass: `cf-run-${(index % 3) + 1}`,
+  short:
+    result.method === 'evaluation-suite'
+      ? 'core evaluation'
+      : result.method.replace(/-/g, ' '),
+  passPct: result.fixturesTotal ? (100 * result.fixturesPassed) / result.fixturesTotal : 0,
+}));
+
+const statusMeta = (status: string) => {
+  switch (status) {
+    case 'pass':
+      return { label: 'Pass', symbol: '✓', color: 'var(--cf-exact)', cls: 'cf-status-pass' };
+    case 'fail':
+      return { label: 'Fail', symbol: '✕', color: 'var(--cf-defect)', cls: 'cf-status-fail' };
+    case 'error':
+      return { label: 'Error', symbol: '!', color: 'var(--cf-defect)', cls: 'cf-status-error' };
+    case 'skip':
+      return { label: 'Skip', symbol: '–', color: 'var(--cf-gap)', cls: 'cf-status-skip' };
+    case 'unsupported':
+      return { label: 'Unsupported', symbol: '–', color: 'var(--cf-gap)', cls: 'cf-status-unsupported' };
+    case 'not_run':
+      return { label: 'Not run', symbol: '·', color: 'var(--cf-none)', cls: 'cf-status-not_run' };
+    default:
+      return { label: status, symbol: '?', color: 'var(--cf-none)', cls: 'cf-status-none' };
+  }
+};
+
+const outcomeOrder = ['pass', 'fail', 'error', 'unsupported', 'skip', 'not_run'];
+const outcomeParts = (result: ResultRecord) => {
+  const counts: Record<string, number> = {};
+  for (const fixture of result.fixtures) {
+    counts[fixture.status] = (counts[fixture.status] ?? 0) + 1;
+  }
+  return Object.entries(counts)
+    .map(([status, count]) => ({ status, count, meta: statusMeta(status) }))
+    .sort((a, b) => {
+      const ai = outcomeOrder.indexOf(a.status);
+      const bi = outcomeOrder.indexOf(b.status);
+      return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
+    });
+};
+
+const fixtureRows = fixtureIds
+  .map((id) => {
+    const entries = results.map(
+      (result) => result.fixtures.find((fixture) => fixture.id === id) ?? null,
+    );
+    const first = entries.find((entry): entry is NonNullable<typeof entry> => entry !== null);
+    return { id, tool: first?.tool ?? '', entries };
+  })
+  .sort((a, b) => {
+    const ap = a.entries.filter(Boolean).length;
+    const bp = b.entries.filter(Boolean).length;
+    return bp - ap || a.id.localeCompare(b.id);
+  });
+
+const pageTitle = 'Conformance suite';
+---
+
+<BaseLayout
+  title={pageTitle}
+  description="Capability-scoped, evidence-based conformance results for DAW MCP servers: tool matrix, fixture-verified runs, certification levels, and granular scoring."
+>
+  <div class="cf-page">
+    <nav class="cf-subnav" aria-label="On this page">
+      <div class="cf-container cf-subnav-inner">
+        <span class="cf-subnav-brand">Conformance suite</span>
+        <a href="#matrix">What it asks</a>
+        <a href="#runs">Result records</a>
+        <a href="#scoring">How it is scored</a>
+        <a href="#report">Each record</a>
+        <a href="#reading">Reading the numbers</a>
+        <a href={href('/docs/conformance/')}>Suite spec ↗</a>
+        <a href={href('/benchmark/')}>Benchmark ↗</a>
+      </div>
+    </nav>
+
+    <div class="cf-container">
+      <header class="cf-hero">
+        <span class="cf-kicker">Conformance suite</span>
+        <h1>Capability-scoped, evidence-based.</h1>
+        <p class="cf-lead">
+          Each fixture asks an MCP server to demonstrate one observable contract — a tool, a
+          capability, a safety rule, a round-trip. Conformance is capability-scoped and
+          evidence-based: a server claims only what its advertised capabilities and passing fixtures
+          support.
+        </p>
+        <p class="cf-note">
+          Registry <b>{cf.registry}</b> · {cf.sources.length} source documents · synced {stats.generatedAt} ·
+          {results.length} result records across {servers.length} servers.
+        </p>
+        <div class="cf-hero-actions">
+          <a class="cf-btn cf-btn-dark" href={href('/docs/conformance/')}>Read the suite specification →</a>
+          <a class="cf-btn cf-btn-light" href={href('/docs/conformance/tool-matrix/')}>Tool catalog</a>
+          <a class="cf-btn cf-btn-light" href={href('/benchmark/')}>Surveyed benchmark</a>
+        </div>
+      </header>
+
+      <div class="cf-tiles" aria-label="Conformance suite at a glance">
+        <div class="cf-tile">
+          <div class="cf-k">Profiles &amp; extensions</div>
+          <div class="cf-v">{cf.totals.profiles}</div>
+          <div class="cf-n">
+            {profileTypes.core ?? 0} core · {profileTypes.profile ?? 0} profile · {profileTypes.extension ?? 0}{' '}
+            extensions
+          </div>
+        </div>
+        <div class="cf-tile">
+          <div class="cf-k">Canonical tools</div>
+          <div class="cf-v">{fmtNum(cf.totals.uniqueTools)}</div>
+          <div class="cf-n">
+            {fmtNum(totalEntries)} tool entries
+            {cf.totals.sharedTools.length
+              ? ` · ${cf.totals.sharedTools.length} shared name${cf.totals.sharedTools.length === 1 ? '' : 's'}`
+              : ''}
+          </div>
+        </div>
+        <div class="cf-tile">
+          <div class="cf-k">Fixture checks</div>
+          <div class="cf-v">{fmtNum(fixtureChecks)}</div>
+          <div class="cf-n">{fixtureIds.length} unique fixtures · {results.length} result records</div>
+        </div>
+        <div class="cf-tile">
+          <div class="cf-k">Fixture-verified runs</div>
+          <div class="cf-v">{passingRecords} / {results.length}</div>
+          <div class="cf-n">{servers.length} servers · every recorded fixture check passing</div>
+        </div>
+      </div>
+
+      <section class="cf-section" id="matrix">
+        <h2>What the suite asks, by kind of work</h2>
+        <p class="cf-sub">
+          The {fmtNum(totalEntries)} tool entries are not spread evenly: {top3Lead}. A percentage over
+          entries follows the big profiles, which is why conformance is scored capability-scoped
+          rather than by one global pass rate.
+        </p>
+
+        <div class="cf-card">
+          <div class="cf-duo">
+            <div class="cf-plot" data-cf-plot>
+              <svg
+                viewBox={`0 0 ${ringW} ${ringH}`}
+                role="img"
+                aria-label={`Share of tool entries by profile or extension: ${ringParts
+                  .map((part) => `${part.label} ${part.pct.toFixed(1)}%`)
+                  .join(', ')}`}
+              >
+                {ringSegments.map((segment) => (
+                  <path
+                    class="cf-ring-seg"
+                    d={segment.d}
+                    style={`fill: rgba(var(--cf-shade), ${segment.alpha}); stroke: var(--bg-elevated)`}
+                    stroke-width="2"
+                    data-tip={`${segment.label}: ${segment.tools} tool${segment.tools === 1 ? '' : 's'} (${segment.pct.toFixed(1)}%)`}
+                  >
+                    <title>{segment.label}: {segment.tools} tools ({segment.pct.toFixed(1)}%)</title>
+                  </path>
+                ))}
+                {ringSegments.map((segment) =>
+                  segment.showLabel ? (
+                    <text
+                      x={segment.lx}
+                      y={segment.ly}
+                      text-anchor="middle"
+                      class="cf-ring-label"
+                      style={`fill: ${segment.labelFill}; pointer-events: none`}
+                    >
+                      {segment.pctRounded}%
+                    </text>
+                  ) : null,
+                )}
+                <text x={ringCx} y={ringCy - 2} text-anchor="middle" class="cf-ring-center">
+                  {fmtNum(totalEntries)}
+                </text>
+                <text x={ringCx} y={ringCy + 20} text-anchor="middle" class="cf-ring-center-label">
+                  tool entries
+                </text>
+              </svg>
+              <div class="cf-tip" role="tooltip"></div>
+            </div>
+
+            <div class="cf-mixlist" aria-label="Tool entries by profile">
+              {ringParts.map((part) => (
+                <>
+                  <i class="cf-chip" style={`background: rgba(var(--cf-shade), ${part.alpha})`} />
+                  <span>{part.label}</span>
+                  <b class="cf-n">{part.tools}</b>
+                  <span class="cf-p">{part.pct.toFixed(1)}%</span>
+                </>
+              ))}
+            </div>
+          </div>
+
+          <details class="cf-more">
+            <summary>Every profile, as a table</summary>
+            <p class="cf-sub">
+              Each profile has a page of tool cards, and each tool has a dedicated page.{' '}
+              <a href={href('/docs/conformance/tool-matrix/')}>Open the tool catalog →</a>
+            </p>
+            <div class="cf-scroll">
+              <table class="cf-table">
+                <thead>
+                  <tr>
+                    <th>Profile</th>
+                    <th class="cf-left">Type</th>
+                    <th>Capabilities</th>
+                    <th>Tools</th>
+                    <th>Required</th>
+                    <th>Baseline</th>
+                    <th>Optional</th>
+                    <th>Read</th>
+                    <th>Write</th>
+                    <th>Read-write</th>
+                    <th>Write async</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {typedProfiles.map((profile) => (
+                    <tr>
+                      <td title={profile.id}>{profile.label}</td>
+                      <td class="cf-left">{profile.typeLabel}</td>
+                      <td>{profile.capabilities}</td>
+                      <td>{profile.tools}</td>
+                      <td>{profile.required}</td>
+                      <td>{profile.baseline}</td>
+                      <td>{profile.optional}</td>
+                      <td>{profile.kinds.read}</td>
+                      <td>{profile.kinds.write}</td>
+                      <td>{profile.kinds['read-write']}</td>
+                      <td>{profile.kinds['write-async']}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+
+        <div class="cf-groups">
+          <div class="cf-card">
+            <h3>By kind</h3>
+            <p class="cf-sub">Reads, writes, and round-trips across all profile tool entries.</p>
+            <div class="cf-mixlist">
+              {kindList.map(([kind, count]) => {
+                const meta = kindMeta[kind] ?? { label: kind, color: 'var(--cf-none)' };
+                return (
+                  <>
+                    <i class="cf-chip" style={`background:${meta.color}`} />
+                    <span>{meta.label}</span>
+                    <b class="cf-n">{fmtNum(count)}</b>
+                    <span class="cf-p">{pctOf(count, totalEntries)}</span>
+                  </>
+                );
+              })}
+            </div>
+          </div>
+
+          <div class="cf-card">
+            <h3>By tier</h3>
+            <p class="cf-sub">Required and baseline tools always apply; optional tools are scoped.</p>
+            <div class="cf-mixlist">
+              {tierList.map(([tier, count]) => {
+                const meta = tierMeta[tier] ?? { label: tier, color: 'var(--cf-none)' };
+                return (
+                  <>
+                    <i class="cf-chip" style={`background:${meta.color}`} />
+                    <span title={meta.desc}>{meta.label}</span>
+                    <b class="cf-n">{fmtNum(count)}</b>
+                    <span class="cf-p">{pctOf(count, totalEntries)}</span>
+                  </>
+                );
+              })}
+            </div>
+            <p class="cf-note">
+              Core required universe: <b>{cf.totals.tiers.required ?? 0}</b> tools; Drum Machine baseline:{' '}
+              <b>{cf.totals.tiers.baseline ?? 0}</b>.
+            </p>
+          </div>
+
+          <div class="cf-card">
+            <h3>Adapters &amp; mappings</h3>
+            <p class="cf-sub">Documented server tool aliases resolve to canonical tools before scoring.</p>
+            <div class="cf-mixlist">
+              {mappingList.map(([match, count]) => {
+                const meta = mappingMeta[match] ?? { label: match, color: 'var(--cf-none)' };
+                return (
+                  <>
+                    <i class="cf-chip" style={`background:${meta.color}`} />
+                    <span>{meta.label}</span>
+                    <b class="cf-n">{count}</b>
+                    <span class="cf-p">{pctOf(count, cf.totals.mappings)}</span>
+                  </>
+                );
+              })}
+            </div>
+            <p class="cf-note">
+              {cf.totals.bridgeEndpoints} bridge-only endpoints ·{' '}
+              {cf.totals.sharedTools.length
+                ? `shared canonical name: ${cf.totals.sharedTools.join(', ')}`
+                : 'no shared canonical names'}
+              .
+            </p>
+          </div>
+        </div>
+
+        <div class="cf-card">
+          <h3>Tool entries by profile, split by kind</h3>
+          <p class="cf-sub">
+            The ten largest profiles by canonical tool entries. The table above lists every profile,
+            including those with zero tools.
+          </p>
+          <div class="cf-legend" aria-hidden="true">
+            {kindOrder.map((kind) => {
+              const meta = kindMeta[kind];
+              return (
+                <span>
+                  <i style={`background:${meta.color}`} />
+                  {meta.label}
+                </span>
+              );
+            })}
+          </div>
+          <div class="cf-bars">
+            {barProfiles.map((profile) => {
+              const total = profile.tools || 1;
+              const parts = kindOrder
+                .map((kind) => ({ kind, count: profile.kinds[kind as keyof typeof profile.kinds] }))
+                .filter((part) => part.count > 0);
+              const aria = `${profile.label}: ${parts
+                .map((part) => `${kindMeta[part.kind].label} ${part.count}`)
+                .join(', ')}`;
+              return (
+                <>
+                  <div class="cf-bar-name">
+                    {profile.label}
+                    {profile.typeLabel !== profile.label && <small>{profile.typeLabel}</small>}
+                  </div>
+                  <div class="cf-bar" role="img" aria-label={aria}>
+                    {parts.map((part) => (
+                      <span
+                        style={`flex:${part.count} 0 0; background:${kindMeta[part.kind].color}`}
+                        title={`${kindMeta[part.kind].label}: ${part.count} of ${profile.tools}`}
+                      />
+                    ))}
+                  </div>
+                  <div class="cf-bar-n">{profile.tools}</div>
+                  <div aria-hidden="true"></div>
+                  <div class="cf-bar-key">
+                    {parts.map((part) => (
+                      <span>
+                        <i class="cf-chip" style={`background:${kindMeta[part.kind].color}`} />
+                        <b>{((100 * part.count) / total).toFixed(1)}%</b> {kindMeta[part.kind].label} (
+                        {part.count})
+                      </span>
+                    ))}
+                  </div>
+                  <div aria-hidden="true"></div>
+                </>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section class="cf-section" id="runs">
+        <h2>Fixture-verified runs, side by side</h2>
+        <p class="cf-sub">
+          Result records are the formal evidence: server name and version, Bitwig/API version, declared
+          capabilities, every fixture outcome, and the certification levels that follow. Only{' '}
+          {results.length} records covering {servers.length} servers are fixture-verified so far.
+        </p>
+
+        <div class="cf-score-grid">
+          {runMeta.map((run) => (
+            <div class={`cf-score-row ${run.runClass}`}>
+              <div class="cf-score-head">
+                <b>{run.result.server}</b>
+                <small>v{run.result.version}</small>
+              </div>
+              <div class="cf-score-big">
+                {run.result.fixturesPassed}<small> / {run.result.fixturesTotal}</small>
+              </div>
+              <div class="cf-score-rest">
+                fixtures pass ({run.passPct.toFixed(1)}%) · {run.short} ·{' '}
+                <span class="cf-nowrap">{run.result.evaluatedAt}</span>
+              </div>
+              <div class="cf-badge-row">
+                {run.result.levels.map((level) => (
+                  <span class="cf-badge cf-level">{level}</span>
+                ))}
+              </div>
+              <div class="cf-score-rest">
+                {run.result.capabilities.length} core capabilities · {run.result.profiles.length}{' '}
+                profile(s) · {run.result.extensions.length} extension(s)
+              </div>
+              <a
+                class="cf-inline-link"
+                href={href(`/spec/bench/results/${run.result.file}`)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                result JSON ↗
+              </a>
+            </div>
+          ))}
+        </div>
+
+        <div class="cf-card">
+          <div class="cf-card-head">
+            <div>
+              <h3>Fixture checks, side by side</h3>
+              <p class="cf-sub">
+                {fixtureRows.length} unique fixture checks across {results.length} result records. Toggle
+                a run to remove its column; a dash means that run did not record that check.
+              </p>
+            </div>
+            <div class="cf-toggles" role="group" aria-label="Runs shown in the fixture table">
+              {runMeta.map((run) => (
+                <button
+                  type="button"
+                  class={`cf-toggle ${run.runClass}`}
+                  aria-pressed="true"
+                  data-run-toggle={run.index}
+                  title={`Show or hide ${run.result.server} ${run.short}`}
+                >
+                  <i />
+                  {run.result.server} {run.result.version} · {run.short}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div class="cf-scroll">
+            <table class="cf-table cf-heat" data-fixture-table>
+              <thead>
+                <tr>
+                  <th>Fixture</th>
+                  <th class="cf-left">Tool</th>
+                  {runMeta.map((run) => (
+                    <th data-run={run.index} class="cf-left">
+                      <span class={`cf-dot ${run.runClass}`} />
+                      {run.result.server} {run.result.version}
+                      <small>{run.short}</small>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {fixtureRows.map((row) => (
+                  <tr>
+                    <td>{row.id}</td>
+                    <td class="cf-left cf-pre">{row.tool}</td>
+                    {row.entries.map((fixture, runIndex) => {
+                      if (!fixture) {
+                        return (
+                          <td data-run={runIndex} class="cf-heat-cell cf-status-none" title="Not recorded in this run">
+                            —
+                          </td>
+                        );
+                      }
+                      const meta = statusMeta(fixture.status);
+                      return (
+                        <td
+                          data-run={runIndex}
+                          class={`cf-heat-cell ${meta.cls}`}
+                          title={`${meta.label}: ${fixture.message}${fixture.durationMs !== null ? ` (${fixture.durationMs.toFixed(1)} ms)` : ''}`}
+                        >
+                          {meta.symbol}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="cf-card">
+          <h3>Fixture outcomes by run</h3>
+          <p class="cf-sub">
+            Each bar is 100% of the fixture results recorded in that result record. Pass is the goal;
+            failures and errors are defects in the recorded evidence.
+          </p>
+          <div class="cf-legend" aria-hidden="true">
+            <span><i style="background:var(--cf-exact)" />Pass</span>
+            <span><i style="background:var(--cf-defect)" />Fail / error</span>
+            <span><i style="background:var(--cf-gap)" />Unsupported / skip</span>
+            <span><i style="background:var(--cf-none)" />Not run</span>
+          </div>
+          <div class="cf-bars">
+            {runMeta.map((run) => {
+              const total = run.result.fixturesTotal || 1;
+              const parts = outcomeParts(run.result);
+              return (
+                <>
+                  <div class="cf-bar-name">
+                    {run.result.server}
+                    <small>v{run.result.version} · {run.short}</small>
+                  </div>
+                  <div
+                    class="cf-bar"
+                    role="img"
+                    aria-label={`${run.result.server}: ${parts
+                      .map((part) => `${part.meta.label} ${part.count}`)
+                      .join(', ')}`}
+                  >
+                    {parts.map((part) => (
+                      <span
+                        style={`flex:${part.count} 0 0; background:${part.meta.color}`}
+                        title={`${part.meta.label}: ${part.count} of ${run.result.fixturesTotal}`}
+                      />
+                    ))}
+                  </div>
+                  <div class="cf-bar-n">{run.result.fixturesTotal} checks</div>
+                  <div aria-hidden="true"></div>
+                  <div class="cf-bar-key">
+                    {parts.map((part) => (
+                      <span>
+                        <i class="cf-chip" style={`background:${part.meta.color}`} />
+                        <b>{((100 * part.count) / total).toFixed(1)}%</b> {part.meta.label} ({part.count})
+                      </span>
+                    ))}
+                  </div>
+                  <div aria-hidden="true"></div>
+                </>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section class="cf-section" id="scoring">
+        <h2>How it is scored</h2>
+        <ol class="cf-how">
+          <li>
+            <b>Capability-scoped.</b> A server claims only what its advertised capabilities and passing
+            fixtures support. Tool names need not match byte-for-byte when a declared semantic adapter
+            maps them to the canonical matrix.
+          </li>
+          <li>
+            <b>Evidence builds levels.</b> Certification starts at <code>declared</code> and advances
+            only as fixtures pass for every advertised capability at that level.
+            <div class="cf-steps" aria-label="Certification levels">
+              <span class="cf-step">declared</span>
+              <span class="cf-step-arrow">→</span>
+              <span class="cf-step">core/read</span>
+              <span class="cf-step-arrow">→</span>
+              <span class="cf-step">core/safe-write</span>
+              <span class="cf-step-arrow">→</span>
+              <span class="cf-step">core/full</span>
+              <span class="cf-step-arrow">→</span>
+              <span class="cf-step">profile/&lt;name&gt;</span>
+              <span class="cf-step-arrow">→</span>
+              <span class="cf-step">extension/&lt;area&gt;</span>
+            </div>
+          </li>
+          <li>
+            <b>Granular scoring, not one pass rate.</b> For server <code>S</code>, profile or extension{' '}
+            <code>P</code>, and canonical tool <code>T</code>:
+            <pre class="cf-formula">applicable(S, P) = required/baseline tools of P
+                ∪ optional tools whose capability/extension is advertised by S
+toolPercent(S, P)          = 100 * passing applicable tools / |applicable(S, P)|
+catalogPercent(S, P)       = 100 * passing canonical tools / |canonicalTools(P)|
+implementationPercent(S, P)= 100 * implemented applicable tools / |applicable(S, P)|
+toolProfilePercent(S, T)   = 100 * passing applicable profiles / |applicableProfiles(T)|</pre>
+          </li>
+          <li>
+            <b>Statuses are explicit.</b> Each tool is <code>pass</code>, <code>partial</code>,{' '}
+            <code>fail</code>, <code>unsupported</code>, <code>not_run</code>, or{' '}
+            <code>not_applicable</code>. Only <code>pass</code> contributes to
+            <code>toolPercent</code> and <code>catalogPercent</code>; <code>implementationPercent</code>{' '}
+            still counts tools exposed in <code>tools/list</code>.
+          </li>
+          <li>
+            <b>Safety rules.</b> The core required universe is 12 tools; optional <code>track-edit</code>{' '}
+            tools enter only when advertised. Partial mappings count as implemented but must pass
+            fixtures to become <code>pass</code>; server-specific tools are excluded from canonical
+            denominators. Unsupported capabilities return <code>unsupported_capability</code> or{' '}
+            <code>unsupported_action</code> rather than a generic failure.
+          </li>
+        </ol>
+        <p class="cf-note">
+          The full protocol, fixture replay order, adapter rules, and claim-scoping requirements live in
+          the <a href={href('/docs/conformance/')}>conformance suite specification</a> and the{' '}
+          <a href={href('/docs/conformance/tool-matrix/')}>tool conformance matrix</a>.
+        </p>
+      </section>
+
+      <section class="cf-section" id="report">
+        <h2>Each result record</h2>
+        <p class="cf-sub">
+          Every recorded run is kept as evidence, with its fixture messages and durations. Open a record
+          to inspect its checks, or download the JSON from the specification repository.
+        </p>
+
+        <div class="cf-records">
+          {runMeta.map((run) => (
+            <article class={`cf-record ${run.runClass}`}>
+              <div class="cf-record-head">
+                <b>{run.result.server} <span>v{run.result.version}</span></b>
+                <span class="cf-record-meta cf-nowrap">{run.result.evaluatedAt}</span>
+              </div>
+              <div class="cf-badge-row">
+                {run.result.levels.map((level) => (
+                  <span class="cf-badge cf-level">{level}</span>
+                ))}
+                <span class="cf-badge">{run.result.method}</span>
+              </div>
+              <p class="cf-record-meta">
+                {run.result.fixturesPassed}/{run.result.fixturesTotal} fixtures pass ·{' '}
+                {run.result.capabilities.length} core capabilities · {run.result.profiles.length}{' '}
+                profile(s) · {run.result.extensions.length} extension(s)
+              </p>
+              <a
+                class="cf-inline-link"
+                href={href(`/spec/bench/results/${run.result.file}`)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Open result JSON ↗
+              </a>
+              <details>
+                <summary>Show {run.result.fixtures.length} fixture checks</summary>
+                <div class="cf-scroll">
+                  <table class="cf-table">
+                    <thead>
+                      <tr>
+                        <th>Fixture</th>
+                        <th class="cf-left">Status</th>
+                        <th class="cf-left">Message</th>
+                        <th>ms</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {run.result.fixtures.map((fixture) => {
+                        const meta = statusMeta(fixture.status);
+                        return (
+                          <tr>
+                            <td>{fixture.id}</td>
+                            <td class="cf-left" style={`color:${meta.color};font-weight:600`}>
+                              {meta.label}
+                            </td>
+                            <td class="cf-msg">{fixture.message}</td>
+                            <td>{fixture.durationMs !== null ? fixture.durationMs.toFixed(1) : '—'}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            </article>
+          ))}
+        </div>
+
+        <p class="cf-note">
+          The broader field of surveyed projects — documented coverage rather than fixture-verified
+          claims — is tracked on the <a href={href('/benchmark/')}>benchmark page</a>.
+        </p>
+      </section>
+
+      <section class="cf-section cf-reading" id="reading">
+        <h2>Reading the numbers</h2>
+        <p class="cf-note">
+          <b>This is not a ranking.</b> Conformance is capability-scoped. A server that advertises a
+          subset of capabilities is not a failure; its applicable denominator shrinks. A server that
+          advertises nothing has no passed tools to show, and one that advertises more must pass more
+          fixtures. Adapters are reviewed as part of the result and must not change semantics.
+        </p>
+        <p class="cf-note">
+          <b>Documented support is not a conformance claim.</b> The surveyed scoreboard records
+          documentation-level coverage as a readiness signal. Only a fixture-verified result record —
+          produced against a released commit or tag, with passing fixtures for every advertised
+          capability at the claimed level — is formal evidence.
+        </p>
+        <p class="cf-note">
+          <b>Claims are scoped.</b> A result applies to the recorded Bitwig/API version and server
+          commit. A new major version or backend change requires a re-run. The granular matrix keeps
+          applicable, implemented, and passed tool counts separate so a present-but-unexercised tool
+          does not masquerade as a passing one.
+        </p>
+        <p class="cf-note">
+          <b>The matrix is the denominator.</b> The {fmtNum(cf.totals.uniqueTools)} canonical tools and{' '}
+          {cf.totals.profiles} profiles/extensions come from{' '}
+          <a href={href('/spec/conformance/tool-matrix.json')}>tool-matrix.json</a>, generated from{' '}
+          {cf.sources.length} specification sources. Shared canonical names (
+          {cf.totals.sharedTools.join(', ') || 'none'}) count in each defining profile; cross-profile
+          references keep their canonical owner and are not double-counted. Result records emit this
+          matrix under <code>results.matrix</code>.
+        </p>
+        <p class="cf-note">
+          <b>Reproduce a row.</b> Run the executable core evaluation from the repository root, then
+          replay profile fixtures separately:
+        </p>
+        <pre class="cf-repro">python bench/eval/run_eval.py \
+  --command "../bitwig-core-mcp/run.sh" \
+  --include-writes \
+  --repository "https://github.com/Vanuan/bitwig-core-mcp" \
+  --commit "&lt;sha&gt;" \
+  --result bench/results/bitwig-core-mcp.1.0.0.json</pre>
+        <p class="cf-note">
+          Profile fixtures live under <code>fixtures/tools/</code> in the server repository; write
+          fixtures declare preconditions and postconditions and must replay safely on a disposable
+          session. <a href={href('/spec/conformance/tool-matrix.json')}>These matrix numbers as JSON</a>{' '}
+          · <a href={href('/docs/bench/results/')}>Result record format</a>.
+        </p>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  // Tooltip for the ring segments (and any other data-tip element inside a plot).
+  document.querySelectorAll<HTMLElement>('[data-cf-plot]').forEach((plot) => {
+    const tip = plot.querySelector<HTMLElement>('.cf-tip');
+    if (!tip) return;
+
+    const show = (event: Event) => {
+      const target = (event.target as Element | null)?.closest<HTMLElement>('[data-tip]');
+      if (!target) return;
+      tip.textContent = target.dataset.tip ?? '';
+      tip.classList.add('is-visible');
+      const rect = plot.getBoundingClientRect();
+      const targetRect = target.getBoundingClientRect();
+      const left = targetRect.left - rect.left + targetRect.width / 2 - tip.offsetWidth / 2;
+      const top = targetRect.top - rect.top - tip.offsetHeight - 8;
+      tip.style.left = `${Math.max(0, Math.min(left, rect.width - tip.offsetWidth - 4))}px`;
+      tip.style.top = `${Math.max(0, top)}px`;
+    };
+
+    const hide = () => tip.classList.remove('is-visible');
+    plot.addEventListener('pointermove', show);
+    plot.addEventListener('pointerdown', show);
+    plot.addEventListener('pointerleave', hide);
+  });
+
+  // Toggle runs on and off in the fixture comparison table.
+  const fixtureTable = document.querySelector<HTMLTableElement>('[data-fixture-table]');
+  if (fixtureTable) {
+    document.querySelectorAll<HTMLButtonElement>('[data-run-toggle]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const run = button.dataset.runToggle ?? '';
+        const next = button.getAttribute('aria-pressed') !== 'true';
+        button.setAttribute('aria-pressed', String(next));
+        fixtureTable.querySelectorAll<HTMLElement>(`[data-run="${run}"]`).forEach((cell) => {
+          cell.classList.toggle('is-hidden', !next);
+        });
+      });
+    });
+  }
+</script>

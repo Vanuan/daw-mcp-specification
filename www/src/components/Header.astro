@@ -9,13 +9,16 @@ const { current = '' } = Astro.props;
 
 const navItems = [
   { label: 'Spec', path: '/docs/bitwig-mcp-core/v0/', match: '/docs/bitwig-mcp-core/' },
-  { label: 'Conformance', path: '/#conformance', match: null },
+  { label: 'Conformance', path: '/conformance/', match: '/conformance/' },
   { label: 'Benchmark', path: '/benchmark/', match: '/benchmark/' },
   { label: 'Vision', path: '/vision/', match: '/vision/', dot: true },
 ];
 
 function isActive(item: { label: string; match: string | null }) {
   if (item.label === 'Spec' && current === href('/')) return true;
+  if (item.label === 'Conformance') {
+    return current.startsWith(href('/conformance/')) || current.startsWith(href('/docs/conformance/'));
+  }
   if (!item.match) return false;
   return current.startsWith(href(item.match));
 }
