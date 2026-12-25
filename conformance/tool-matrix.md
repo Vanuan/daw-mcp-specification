@@ -16,25 +16,35 @@ A server implements a subset of these tools. Percentages are computed from the c
 | Profile / extension | Type | Canonical tools | Required / baseline | Capability- or extension-scoped |
 |---|---|---:|---:|---:|
 | `bitwig-mcp-core/v0` | core | 16 | 12 | 4 |
-| `bitwig-drum-mcp-profile/v0` | profile | 20 | 2 | 18 |
+| `bitwig-drum-mcp-profile/v0` | profile | 25 | 2 | 23 |
 | `bitwig-mcp-ext-dsp/v0` | extension | 11 | 0 | 11 |
 | `bitwig-mcp-ext-async/v0` | extension | 2 | 0 | 2 |
 | `bitwig-mcp-ext-audio-warp/v0` | extension | 0 | 0 | 0 |
 | `bitwig-mcp-ext-matching/v0` | extension | 5 | 0 | 5 |
-| `bitwig-mcp-ext-arrangement/v0` | extension | 30 | 0 | 30 |
+| `bitwig-mcp-ext-arrangement/v0` | extension | 34 | 0 | 34 |
 | `bitwig-mcp-ext-grid/v0` | extension | 5 | 0 | 5 |
 | `bitwig-mcp-ext-modulators/v0` | extension | 8 | 0 | 8 |
-| `bitwig-mcp-ext-devices/v0` | extension | 16 | 0 | 16 |
-| `bitwig-mcp-ext-mixing/v0` | extension | 10 | 0 | 10 |
-| `bitwig-mcp-ext-measurement/v0` | extension | 8 | 0 | 8 |
-| `bitwig-mcp-ext-midi/v0` | extension | 13 | 0 | 13 |
-| `bitwig-mcp-ext-project/v0` | extension | 8 | 0 | 8 |
+| `bitwig-mcp-ext-devices/v0` | extension | 51 | 0 | 51 |
+| `bitwig-mcp-ext-mixing/v0` | extension | 26 | 0 | 26 |
+| `bitwig-mcp-ext-measurement/v0` | extension | 19 | 0 | 19 |
+| `bitwig-mcp-ext-midi/v0` | extension | 21 | 0 | 21 |
+| `bitwig-mcp-ext-project/v0` | extension | 11 | 0 | 11 |
 | `bitwig-mcp-ext-discovery/v0` | extension | 4 | 0 | 4 |
 | `bitwig-mcp-ext-escape/v0` | extension | 11 | 0 | 11 |
-| `bitwig-mcp-ext-ui/v0` | extension | 5 | 0 | 5 |
+| `bitwig-mcp-ext-ui/v0` | extension | 15 | 0 | 15 |
 | `bitwig-mcp-ext-verification/v0` | extension | 0 | 0 | 0 |
+| `bitwig-mcp-ext-settings/v0` | extension | 12 | 0 | 12 |
+| `bitwig-mcp-ext-actions/v0` | extension | 4 | 0 | 4 |
+| `bitwig-mcp-ext-composition/v0` | extension | 11 | 0 | 11 |
+| `bitwig-mcp-ext-performance/v0` | extension | 8 | 0 | 8 |
+| `bitwig-mcp-ext-session-snapshots/v0` | extension | 7 | 0 | 7 |
+| `bitwig-mcp-ext-scenes/v0` | extension | 15 | 0 | 15 |
+| `bitwig-mcp-ext-library/v0` | extension | 14 | 0 | 14 |
+| `bitwig-mcp-ext-modding/v0` | extension | 5 | 0 | 5 |
+| `bitwig-mcp-ext-protocol/v0` | extension | 10 | 0 | 10 |
+| `bitwig-mcp-ext-governance/v0` | extension | 9 | 0 | 9 |
 
-Total canonical tool entries: **172** across **18** profiles/extensions, representing **171 unique tool names** (the extra entry is the shared `capabilities` tool in core and discovery). Cross-profile references are recorded separately and are not double-counted.
+Total canonical tool entries: **359** across **28** profiles/extensions, representing **358 unique tool names** (the extra entries are shared tools such as `capabilities` in core and discovery). Cross-profile references are recorded separately and are not double-counted.
 
 ## 2. Core profile (`bitwig-mcp-core/v0`)
 
@@ -81,6 +91,11 @@ Total canonical tool entries: **172** across **18** profiles/extensions, represe
 | `adjust_drum_pattern` | `pattern-edit` | optional | write | applicable when the capability is advertised |
 | `edit_clip_notes` | `pattern-edit` | optional | write | applicable when the capability is advertised |
 | `clip_properties` | `clip-properties` | optional | read-write | applicable when the capability is advertised |
+| `inspect_pad_bank` | `pad-bank` | optional | read | applicable when the capability is advertised |
+| `select_pad_bank` | `pad-bank` | optional | write | applicable when the capability is advertised |
+| `scroll_pad_bank` | `pad-bank` | optional | write | applicable when the capability is advertised |
+| `clear_pad_mutes` | `pad-bank` | optional | write | applicable when the capability is advertised |
+| `clear_pad_solos` | `pad-bank` | optional | write | applicable when the capability is advertised |
 
 ## 4. Extensions
 
@@ -159,6 +174,10 @@ Cross-cutting contract for the .bwmcp audio-warp output and core import_clip; no
 | `record_arrangement` | — | optional | write |
 | `export_audio` | — | optional | write |
 | `export_midi` | — | optional | write |
+| `markers_launch` | — | optional | write |
+| `markers_jump` | — | optional | write |
+| `clips_gain` | — | optional | write |
+| `arranger_apply_scenes` | — | optional | write |
 
 ### `bitwig-mcp-ext-grid/v0`
 
@@ -203,6 +222,41 @@ Cross-cutting contract for the .bwmcp audio-warp output and core import_clip; no
 | `samples_load` | — | optional | write |
 | `browser_search` | — | optional | read |
 | `browser_load` | — | optional | write |
+| `devices_replace` | — | optional | write |
+| `devices_select` | — | optional | write |
+| `devices_chain_list` | — | optional | read |
+| `devices_chain_enter` | — | optional | write |
+| `devices_chain_navigate` | — | optional | write |
+| `devices_layer_list` | — | optional | read |
+| `devices_layer_set` | — | optional | write |
+| `devices_remote_list` | — | optional | read |
+| `devices_remote_define` | — | optional | write |
+| `devices_remote_delete` | — | optional | write |
+| `devices_remote_pages_list` | — | optional | read |
+| `devices_remote_page_select` | — | optional | write |
+| `devices_sidechain_get` | — | optional | read |
+| `devices_sidechain_set` | — | optional | write |
+| `devices_sampler_get` | — | optional | read |
+| `devices_sampler_set` | — | optional | write |
+| `devices_sampler_slices_edit` | — | optional | write |
+| `devices_sampler_zones_set` | — | optional | write |
+| `devices_param_bind` | — | optional | write |
+| `devices_param_increment` | — | optional | write |
+| `devices_param_reset` | — | optional | write |
+| `devices_plugin_health` | — | optional | read |
+| `browser_open` | — | optional | write |
+| `browser_state` | — | optional | read |
+| `browser_filter_set` | — | optional | write |
+| `browser_select` | — | optional | write |
+| `browser_navigate` | — | optional | write |
+| `browser_commit` | — | optional | write |
+| `browser_cancel` | — | optional | write |
+| `presets_save` | — | optional | write |
+| `presets_inspect` | — | optional | read |
+| `presets_audition` | — | optional | write |
+| `preset_index_refresh` | — | optional | write |
+| `samples_preview` | — | optional | write |
+| `samples_suggest` | — | optional | read |
 
 ### `bitwig-mcp-ext-mixing/v0`
 
@@ -218,6 +272,22 @@ Cross-cutting contract for the .bwmcp audio-warp output and core import_clip; no
 | `mixer_set_return` | — | optional | write |
 | `automation_get` | — | optional | read |
 | `automation_set` | — | optional | write |
+| `mixer_group_tracks` | — | optional | write |
+| `mixer_ungroup_tracks` | — | optional | write |
+| `mixer_move_track` | — | optional | write |
+| `mixer_track_properties_set` | — | optional | write |
+| `mixer_routing_get` | — | optional | read |
+| `mixer_routing_set` | — | optional | write |
+| `mixer_select_track` | — | optional | write |
+| `mixer_bank_scroll` | — | optional | write |
+| `mixer_track_tree` | — | optional | read |
+| `mixer_bounce_track` | — | optional | write |
+| `mixer_clear_solo` | — | optional | write |
+| `mixer_unmute_all` | — | optional | write |
+| `mixer_unarm_all` | — | optional | write |
+| `mixer_gain_stage` | — | optional | read |
+| `mixer_mastering_chain` | — | optional | write |
+| `mixer_recipe` | — | optional | write |
 
 ### `bitwig-mcp-ext-measurement/v0`
 
@@ -231,6 +301,17 @@ Cross-cutting contract for the .bwmcp audio-warp output and core import_clip; no
 | `capture_audio` | — | optional | write |
 | `capture_audio_range` | — | optional | write |
 | `analyze_master` | — | optional | read |
+| `check_tuning` | — | optional | read |
+| `fix_tuning` | — | optional | write |
+| `masking_report` | — | optional | read |
+| `masking_fix` | — | optional | write |
+| `mix_audit` | — | optional | read |
+| `ab_test` | — | optional | read |
+| `references_list` | — | optional | read |
+| `references_add` | — | optional | write |
+| `references_remove` | — | optional | write |
+| `references_compare` | — | optional | read |
+| `read_pcm` | — | optional | read |
 
 ### `bitwig-mcp-ext-midi/v0`
 
@@ -249,6 +330,14 @@ Cross-cutting contract for the .bwmcp audio-warp output and core import_clip; no
 | `note_input_set_key_translation` | — | optional | write |
 | `note_input_set_velocity_translation` | — | optional | write |
 | `note_input_assign_expression` | — | optional | write |
+| `midi_panic` | — | optional | write |
+| `note_input_set_latch` | — | optional | write |
+| `note_input_map_aftertouch` | — | optional | write |
+| `note_input_set_source` | — | optional | write |
+| `note_input_get` | — | optional | read |
+| `midi_status` | — | optional | read |
+| `note_play_on_track` | — | optional | write |
+| `midi_playing_get` | — | optional | read |
 
 ### `bitwig-mcp-ext-project/v0`
 
@@ -262,6 +351,9 @@ Cross-cutting contract for the .bwmcp audio-warp output and core import_clip; no
 | `project_collect` | — | optional | write |
 | `dawproject_export` | — | optional | write |
 | `dawproject_import` | — | optional | write |
+| `project_list` | — | optional | read |
+| `project_analyze` | — | optional | read |
+| `project_report` | — | optional | read |
 
 ### `bitwig-mcp-ext-discovery/v0`
 
@@ -297,12 +389,167 @@ Cross-cutting contract for the .bwmcp audio-warp output and core import_clip; no
 | `look_at_bitwig` | — | optional | read |
 | `edit_action` | — | optional | write |
 | `last_clicked` | — | optional | read |
+| `editor_show_clip` | — | optional | write |
+| `editor_zoom` | — | optional | write |
+| `panel_set_visibility` | — | optional | write |
+| `device_window_open` | — | optional | write |
+| `device_view_set` | — | optional | write |
+| `cursor_select` | — | optional | write |
+| `cursor_navigate` | — | optional | write |
+| `cursor_state_get` | — | optional | read |
+| `clipboard_action` | — | optional | write |
+| `piano_roll_render` | — | optional | read |
 
 ### `bitwig-mcp-ext-verification/v0`
 
 No canonical tools (contract/reference-only extension).
 
 Cross-cutting result/guard contract (verification, expected_value, expected_chain, preconditions, snapshot/rollback journal); no canonical tools.
+
+### `bitwig-mcp-ext-settings/v0`
+
+| Tool | Capability tag | Tier | Kind |
+|---|---|---|---|
+| `transport_settings_get` | — | optional | read |
+| `transport_settings_set` | — | optional | write |
+| `transport_navigate` | — | optional | write |
+| `project_settings_get` | — | optional | read |
+| `project_settings_set` | — | optional | write |
+| `groove_get` | — | optional | read |
+| `groove_set` | — | optional | write |
+| `workspace_get` | — | optional | read |
+| `workspace_set` | — | optional | write |
+| `app_settings_get` | — | optional | read |
+| `app_settings_set` | — | optional | write |
+| `app_settings_list` | — | optional | read |
+
+### `bitwig-mcp-ext-actions/v0`
+
+| Tool | Capability tag | Tier | Kind |
+|---|---|---|---|
+| `actions_list` | — | optional | read |
+| `actions_invoke` | — | optional | write |
+| `actions_invoke_on_tracks` | — | optional | write |
+| `history_list` | — | optional | read |
+
+### `bitwig-mcp-ext-composition/v0`
+
+| Tool | Capability tag | Tier | Kind |
+|---|---|---|---|
+| `notes_transform` | — | optional | write |
+| `notes_generate` | — | optional | write |
+| `chord_detect` | — | optional | read |
+| `chord_library` | — | optional | read |
+| `chord_suggest` | — | optional | read |
+| `note_expressions_get` | — | optional | read |
+| `note_expressions_set` | — | optional | write |
+| `song_plan_get` | — | optional | read |
+| `song_plan_set` | — | optional | write |
+| `song_plan_build` | — | optional | write |
+| `project_transpose` | — | optional | write |
+
+### `bitwig-mcp-ext-performance/v0`
+
+| Tool | Capability tag | Tier | Kind |
+|---|---|---|---|
+| `perform_plan` | — | optional | write |
+| `perform_ramp` | — | optional | write |
+| `perform_status` | — | optional | read |
+| `perform_abort` | — | optional | write |
+| `record_automation` | — | optional | write |
+| `automation_lanes_list` | — | optional | read |
+| `automation_clip_insert` | — | optional | write |
+| `automation_ramp` | — | optional | write |
+
+### `bitwig-mcp-ext-session-snapshots/v0`
+
+| Tool | Capability tag | Tier | Kind |
+|---|---|---|---|
+| `session_snapshot_create` | — | optional | write |
+| `session_snapshot_get` | — | optional | read |
+| `session_snapshot_list` | — | optional | read |
+| `session_snapshot_diff` | — | optional | read |
+| `session_snapshot_restore` | — | optional | write |
+| `session_restore_track_states` | — | optional | write |
+| `engine_recover` | — | optional | write |
+
+### `bitwig-mcp-ext-scenes/v0`
+
+| Tool | Capability tag | Tier | Kind |
+|---|---|---|---|
+| `scenes_create` | — | optional | write |
+| `scenes_set` | — | optional | write |
+| `scenes_duplicate` | — | optional | write |
+| `scenes_delete` | — | optional | write |
+| `scenes_move` | — | optional | write |
+| `scenes_create_from_playing` | — | optional | write |
+| `scenes_stop` | — | optional | write |
+| `scenes_select` | — | optional | write |
+| `scenes_clips_list` | — | optional | read |
+| `scenes_playback_get` | — | optional | read |
+| `clip_playback_get` | — | optional | read |
+| `clip_playback_set` | — | optional | write |
+| `clip_playhead_get` | — | optional | read |
+| `clip_launch_options_set` | — | optional | write |
+| `clip_length_get` | — | optional | read |
+
+### `bitwig-mcp-ext-library/v0`
+
+| Tool | Capability tag | Tier | Kind |
+|---|---|---|---|
+| `library_file_search` | — | optional | read |
+| `inspect_midi_file` | — | optional | read |
+| `inspect_plugin_file` | — | optional | read |
+| `inspect_device_file` | — | optional | read |
+| `plugins_list` | — | optional | read |
+| `plugin_index_refresh` | — | optional | write |
+| `vst_status` | — | optional | read |
+| `manual_search` | — | optional | read |
+| `manual_section` | — | optional | read |
+| `device_manual` | — | optional | read |
+| `device_units_get` | — | optional | read |
+| `bookmark_add` | — | optional | write |
+| `bookmark_list` | — | optional | read |
+| `bookmark_remove` | — | optional | write |
+
+### `bitwig-mcp-ext-modding/v0`
+
+| Tool | Capability tag | Tier | Kind |
+|---|---|---|---|
+| `mod_docs` | — | optional | read |
+| `mod_read_file` | — | optional | read |
+| `mod_write_file` | — | optional | write |
+| `mod_build` | — | optional | write |
+| `mod_install` | — | optional | write |
+
+### `bitwig-mcp-ext-protocol/v0`
+
+| Tool | Capability tag | Tier | Kind |
+|---|---|---|---|
+| `resources_list` | — | optional | read |
+| `resource_read` | — | optional | read |
+| `prompts_list` | — | optional | read |
+| `prompt_get` | — | optional | read |
+| `events_subscribe` | — | optional | write |
+| `events_unsubscribe` | — | optional | write |
+| `bridge_info` | — | optional | read |
+| `bridge_ping` | — | optional | read |
+| `bridge_log_set` | — | optional | write |
+| `bridge_refresh_devices` | — | optional | write |
+
+### `bitwig-mcp-ext-governance/v0`
+
+| Tool | Capability tag | Tier | Kind |
+|---|---|---|---|
+| `policy_get` | — | optional | read |
+| `plan_create` | — | optional | write |
+| `plan_approve` | — | optional | write |
+| `plan_status` | — | optional | read |
+| `plan_abort` | — | optional | write |
+| `changes_journal_get` | — | optional | read |
+| `changes_journal_rollback` | — | optional | write |
+| `daw_targets_list` | — | optional | read |
+| `daw_transfer` | — | optional | write |
 
 ## 5. Tools shared across profiles
 

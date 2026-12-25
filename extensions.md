@@ -19,19 +19,29 @@ Deduplicated prior-art mapping by extension: [`bench/prior-art.md`](bench/prior-
 | `bitwig-mcp-ext-dsp/v0` | `dsp_status`, `extract_drum_pattern`, `push_drum_pattern_to_bitwig`, `analyze_vocal_offset`, `align_vocal_track`, `analyze_audio`, `compare_tracks`, `match_audio`, `search_samples`, `analyze_beat_wave`, `synthesize_beat_wave` | DrumsMCP (drum/pattern/audio) and `voice-mcp` (vocal offset/alignment) |
 | `bitwig-mcp-ext-async/v0` | `start_job`, `get_job_status` | DrumsMCP; semantic equivalents in `bitwig-agent`, `bitwig-api-mcp` |
 | `bitwig-mcp-ext-audio-warp/v0` | No unique tools; contract for DSP `align_vocal_track` `.bwmcp` audio-warp output + core `import_clip` (which carries the file) | DrumsMCP; related audio tools in `LogicCuteGuy/bitwig-mcp`, `openwig`, `bitwig-agent` |
-| `bitwig-mcp-ext-matching/v0` | `list_audio_files`, `list_project_audio_references`, `get_arrangement`, `bounce_clip_to_wav`, `set_audio_clip_offset` (capability tags `media`, `arrangement`, `render`) | Spec seed for the drum-WAV matching workflow; adjacent support in `bitwig-agent`, `bitwig-mcp-rs`, `bitwig-claude-connector`, `LogicCuteGuy/bitwig-mcp`, `openwig`, `MixBridge`; `list_project_audio_references` in `bitwig-core-mcp` |
-| `bitwig-mcp-ext-arrangement/v0` | `arranger_list`, `arranger_selection_get`, `arranger_selection_set`, `arranger_time`, `markers_*`, `clips_*` (insert/import/move/copy/set/get/delete/split/consolidate/quantize/transpose/launch/record/transform/slice/stretch/fades), `clips_analyze_lengths`, `clips_trim_to_audio`, `record_arrangement`, `export_audio`, `export_midi` | `bitwig-agent`; 5.2 reflection clip/length tools in DrumsMCP/`bitwig-core-mcp` |
+| `bitwig-mcp-ext-matching/v0` | `list_audio_files`, `list_project_audio_references`, `get_arrangement`, `bounce_clip_to_wav`, `set_audio_clip_offset` | Spec seed for the drum-WAV matching workflow; adjacent support in `bitwig-agent`, `bitwig-mcp-rs`, `bitwig-claude-connector`, `LogicCuteGuy/bitwig-mcp`, `openwig`, `MixBridge`; `list_project_audio_references` in `bitwig-core-mcp` |
+| `bitwig-mcp-ext-arrangement/v0` | `arranger_list`, `arranger_selection_get`, `arranger_selection_set`, `arranger_time`, `markers_list`, `markers_insert`, `markers_set`, `markers_delete`, `clips_insert`, `clips_import`, `clips_move`, `clips_copy`, `clips_set`, `clips_delete`, `clips_split`, `clips_consolidate`, `clips_quantize`, `clips_transpose`, `clips_launch`, `clips_record`, `clips_transform`, `clips_slice`, `clips_stretch`, `clips_fades_set`, `clips_get`, `clips_analyze_lengths`, `clips_trim_to_audio`, `record_arrangement`, `export_audio`, `export_midi`, `markers_launch`, `markers_jump`, `clips_gain`, `arranger_apply_scenes` | `bitwig-agent`; 5.2 reflection clip/length tools in DrumsMCP/`bitwig-core-mcp`; clip audio-event/piano-roll reads in `March7-code/Bitwig-mcp` |
 | `bitwig-mcp-ext-grid/v0` | `grid_describe`, `grid_export`, `grid_apply`, `grid_render`, `grid_probe` | `bitwig-agent` |
 | `bitwig-mcp-ext-modulators/v0` | `modulators_list`, `modulators_describe`, `modulators_get`, `modulators_insert`, `modulators_delete`, `modulators_map`, `modulators_unmap`, `modulators_steps_set` | `bitwig-agent`; partial 5.2 reflection in DrumsMCP/`bitwig-core-mcp` |
-| `bitwig-mcp-ext-devices/v0` | `devices_list`, `devices_get`, `devices_insert`, `devices_delete`, `devices_move`, `devices_duplicate`, `devices_set_param`, `devices_set_params`, `devices_state_get`, `devices_state_set`, `presets_search`, `presets_load`, `samples_search`, `samples_load`, `browser_search`, `browser_load` | Cross-project (many) |
-| `bitwig-mcp-ext-mixing/v0` | `mixer_get_track`, `mixer_set_track`, `mixer_get_master`, `mixer_set_master`, `mixer_get_send`, `mixer_set_send`, `mixer_get_return`, `mixer_set_return`, `automation_get`, `automation_set` | Cross-project (many) |
-| `bitwig-mcp-ext-measurement/v0` | `measure_levels`, `measure_master`, `measure_file`, `compare_reference`, `classify_audio`, `capture_audio`, `capture_audio_range`, `analyze_master` | `MixBridge`; `bitwig-claude-connector`, `LogicCuteGuy/bitwig-mcp`; range capture in DrumsMCP/`bitwig-core-mcp` |
-| `bitwig-mcp-ext-midi/v0` | `send_midi`, `send_sysex`, `program_change`, `hardware_program_change`, `hardware_set`, `note_on`, `note_off`, `note_play`, `midi_send_raw`, `note_input_set_mpe`, `note_input_set_key_translation`, `note_input_set_velocity_translation`, `note_input_assign_expression` | `bitwig-mcp-rs`, `beat-twin`, `bitwig-api-mcp` |
-| `bitwig-mcp-ext-project/v0` | `get_project`, `project_save`, `project_save_as`, `project_open`, `project_read`, `project_collect`, `dawproject_export`, `dawproject_import` | Cross-project (timeline `export_audio`/`export_midi` are owned by arrangement) |
+| `bitwig-mcp-ext-devices/v0` | `devices_list`, `devices_get`, `devices_insert`, `devices_delete`, `devices_move`, `devices_duplicate`, `devices_set_param`, `devices_set_params`, `devices_state_get`, `devices_state_set`, `presets_search`, `presets_load`, `samples_search`, `samples_load`, `browser_search`, `browser_load`, `devices_replace`, `devices_select`, `devices_chain_list`, `devices_chain_enter`, `devices_chain_navigate`, `devices_layer_list`, `devices_layer_set`, `devices_remote_list`, `devices_remote_define`, `devices_remote_delete`, `devices_remote_pages_list`, `devices_remote_page_select`, `devices_sidechain_get`, `devices_sidechain_set`, `devices_sampler_get`, `devices_sampler_set`, `devices_sampler_slices_edit`, `devices_sampler_zones_set`, `devices_param_bind`, `devices_param_increment`, `devices_param_reset`, `devices_plugin_health`, `browser_open`, `browser_state`, `browser_filter_set`, `browser_select`, `browser_navigate`, `browser_commit`, `browser_cancel`, `presets_save`, `presets_inspect`, `presets_audition`, `preset_index_refresh`, `samples_preview`, `samples_suggest` | Cross-project (many) |
+| `bitwig-mcp-ext-mixing/v0` | `mixer_get_track`, `mixer_set_track`, `mixer_get_master`, `mixer_set_master`, `mixer_get_send`, `mixer_set_send`, `mixer_get_return`, `mixer_set_return`, `automation_get`, `automation_set`, `mixer_group_tracks`, `mixer_ungroup_tracks`, `mixer_move_track`, `mixer_track_properties_set`, `mixer_routing_get`, `mixer_routing_set`, `mixer_select_track`, `mixer_bank_scroll`, `mixer_track_tree`, `mixer_bounce_track`, `mixer_clear_solo`, `mixer_unmute_all`, `mixer_unarm_all`, `mixer_gain_stage`, `mixer_mastering_chain`, `mixer_recipe` | Cross-project (many) |
+| `bitwig-mcp-ext-measurement/v0` | `measure_levels`, `measure_master`, `measure_file`, `compare_reference`, `classify_audio`, `capture_audio`, `capture_audio_range`, `analyze_master`, `check_tuning`, `fix_tuning`, `masking_report`, `masking_fix`, `mix_audit`, `ab_test`, `references_list`, `references_add`, `references_remove`, `references_compare`, `read_pcm` | `MixBridge`; `bitwig-claude-connector`, `LogicCuteGuy/bitwig-mcp`; range capture in DrumsMCP/`bitwig-core-mcp` |
+| `bitwig-mcp-ext-midi/v0` | `send_midi`, `send_sysex`, `program_change`, `hardware_program_change`, `hardware_set`, `note_on`, `note_off`, `note_play`, `midi_send_raw`, `note_input_set_mpe`, `note_input_set_key_translation`, `note_input_set_velocity_translation`, `note_input_assign_expression`, `midi_panic`, `note_input_set_latch`, `note_input_map_aftertouch`, `note_input_set_source`, `note_input_get`, `midi_status`, `note_play_on_track`, `midi_playing_get` | `bitwig-mcp-rs`, `beat-twin`, `bitwig-api-mcp`, `maestro-bridge` |
+| `bitwig-mcp-ext-project/v0` | `get_project`, `project_save`, `project_save_as`, `project_open`, `project_read`, `project_collect`, `dawproject_export`, `dawproject_import`, `project_list`, `project_analyze`, `project_report` | Cross-project (timeline `export_audio`/`export_midi` are owned by arrangement) |
 | `bitwig-mcp-ext-discovery/v0` | `search_tools`, `call_tool`, `help`, `capabilities` | `beat-twin`; profiles/help in `bitwig-agent`; dispatcher in `openwig` |
 | `bitwig-mcp-ext-escape/v0` | `bitwig_eval`, `bitwig_call`, `bitwig_methods`, `js`, `eval`, `api_list_handles`, `api_inspect`, `api_read`, `api_query`, `api_set_value`, `api_invoke` | `LogicCuteGuy/bitwig-mcp`, `openwig`, `bitwig-api-mcp`, `CurePortal/bitwig-bridge` |
-| `bitwig-mcp-ext-ui/v0` | `read_window_text`, `ui_layout`, `look_at_bitwig`, `edit_action`, `last_clicked` | `bitwig-claude-connector` |
-| `bitwig-mcp-ext-verification/v0` (cross-cutting contract) | Result fields/guards: `verification` (`acknowledged`/`verified`/`unknown`), `expected_value`, `expected_chain`, preconditions, snapshot/rollback journal | `agent-bridge-for-bitwig`, `bitwig-control-deck`, `bitwig-agent`, `beat-twin`, `MixBridge`, `bitwig-api-mcp`, DrumsMCP |
+| `bitwig-mcp-ext-ui/v0` | `read_window_text`, `ui_layout`, `look_at_bitwig`, `edit_action`, `last_clicked`, `editor_show_clip`, `editor_zoom`, `panel_set_visibility`, `device_window_open`, `device_view_set`, `cursor_select`, `cursor_navigate`, `cursor_state_get`, `clipboard_action`, `piano_roll_render` | `bitwig-claude-connector`, `bitwig-api-mcp`, `beat-twin`, `maestro-bridge`; piano-roll images in `March7-code/Bitwig-mcp` |
+| `bitwig-mcp-ext-settings/v0` | `transport_settings_get`, `transport_settings_set`, `transport_navigate`, `project_settings_get`, `project_settings_set`, `groove_get`, `groove_set`, `workspace_get`, `workspace_set`, `app_settings_get`, `app_settings_set`, `app_settings_list` | `bitwig-api-mcp`, `maestro-bridge`, `beat-twin`, `March7-code/Bitwig-mcp`, `bitwig-agent`, `bitwig-claude-connector`, `LogicCuteGuy/bitwig-mcp` |
+| `bitwig-mcp-ext-actions/v0` | `actions_list`, `actions_invoke`, `actions_invoke_on_tracks`, `history_list` | `bitwig-mcp-rs`, `bitwig-agent`, `agent-bridge-for-bitwig`, `bitwig-control-deck`, `bitwig-claude-connector`, `maestro-bridge`, `bitwig-api-mcp`, `beat-twin`, `LogicCuteGuy/bitwig-mcp` |
+| `bitwig-mcp-ext-composition/v0` | `notes_transform`, `notes_generate`, `chord_detect`, `chord_library`, `chord_suggest`, `note_expressions_get`, `note_expressions_set`, `song_plan_get`, `song_plan_set`, `song_plan_build`, `project_transpose` | `bitwig-mcp-rs`, `bitwig-api-mcp`, `bitwig-claude-connector`, `daw-mcp`, `beat-twin`, `March7-code/Bitwig-mcp` |
+| `bitwig-mcp-ext-performance/v0` | `perform_plan`, `perform_ramp`, `perform_status`, `perform_abort`, `record_automation`, `automation_lanes_list`, `automation_clip_insert`, `automation_ramp` | `bitwig-claude-connector`, `bitwig-mcp-rs`, `bitwig-agent`, `March7-code/Bitwig-mcp`, `LogicCuteGuy/bitwig-mcp` |
+| `bitwig-mcp-ext-session-snapshots/v0` | `session_snapshot_create`, `session_snapshot_get`, `session_snapshot_list`, `session_snapshot_diff`, `session_snapshot_restore`, `session_restore_track_states`, `engine_recover` | `bitwig-claude-connector`, `LogicCuteGuy/bitwig-mcp`, `March7-code/Bitwig-mcp`, `bitwig-agent`, `bitwig-api-mcp`, `MixBridge` |
+| `bitwig-mcp-ext-scenes/v0` | `scenes_create`, `scenes_set`, `scenes_duplicate`, `scenes_delete`, `scenes_move`, `scenes_create_from_playing`, `scenes_stop`, `scenes_select`, `scenes_clips_list`, `scenes_playback_get`, `clip_playback_get`, `clip_playback_set`, `clip_playhead_get`, `clip_launch_options_set`, `clip_length_get` | `bitwig-api-mcp`, `beat-twin`, `maestro-bridge`, `bitwig-agent`, `March7-code/Bitwig-mcp`, `bitwig-claude-connector` |
+| `bitwig-mcp-ext-library/v0` | `library_file_search`, `inspect_midi_file`, `inspect_plugin_file`, `inspect_device_file`, `plugins_list`, `plugin_index_refresh`, `vst_status`, `manual_search`, `manual_section`, `device_manual`, `device_units_get`, `bookmark_add`, `bookmark_list`, `bookmark_remove` | `bitwig-api-mcp`, `bitwig-claude-connector`, `LogicCuteGuy/bitwig-mcp`, `bitwig-control-deck` |
+| `bitwig-mcp-ext-modding/v0` | `mod_docs`, `mod_read_file`, `mod_write_file`, `mod_build`, `mod_install` | `openwig` (off by default) |
+| `bitwig-mcp-ext-protocol/v0` | `resources_list`, `resource_read`, `prompts_list`, `prompt_get`, `events_subscribe`, `events_unsubscribe`, `bridge_info`, `bridge_ping`, `bridge_log_set`, `bridge_refresh_devices` | `bitwig-mcp-rs`, `WeModulate/bitwig-mcp-server`, `dadavibe/dada-vibe-connector`, `maestro-bridge` |
+| `bitwig-mcp-ext-governance/v0` | `policy_get`, `plan_create`, `plan_approve`, `plan_status`, `plan_abort`, `changes_journal_get`, `changes_journal_rollback`, `daw_targets_list`, `daw_transfer` | `beat-twin`, `daw-mcp`, `MixBridge`, `bitwig-agent` |
+| `bitwig-mcp-ext-verification/v0` (cross-cutting contract) | No unique tools; contract fields/guards/rollback journal (see section below) | `agent-bridge-for-bitwig`, `bitwig-control-deck`, `bitwig-agent`, `beat-twin`, `MixBridge`, `bitwig-api-mcp`, DrumsMCP |
 
 ## Canonical ownership and deduplication
 
@@ -48,6 +58,22 @@ To avoid double-counting tools in support lists, each tool/area has one canonica
 | `samples_search`, `samples_load`, `browser_search`, `browser_load` | `bitwig-mcp-ext-devices/v0` | Bitwig browser/sampler scoped; filesystem audio-root enumeration is matching `list_audio_files`. |
 | `project_save`, `project_open`, `project_read`, `project_collect`, `dawproject_*` | `bitwig-mcp-ext-project/v0` | Project files and DAWproject interchange; export/render is not owned here. |
 | `get_project` | `bitwig-mcp-ext-project/v0` | Read-only live project binding and resolved path roots (`.bwproject`, recordings/samples, managed samples, discovered Bitwig roots). `list_project_audio_references` (matching `media`) scans saved `.bwproject` audio references. |
+| `actions_*`, `history_list` | `bitwig-mcp-ext-actions/v0` | Host action catalog/invocation and history; UI owns window/editor actions, core transport owns undo/redo. |
+| `notes_transform`, `notes_generate`, `chord_*`, `note_expressions_*`, `song_plan_*`, `project_transpose` | `bitwig-mcp-ext-composition/v0` | Generative/harmony/note-expression/planning tools; arrangement owns clip-level transforms. |
+| `perform_*`, `record_automation`, `automation_lanes_list`, `automation_clip_insert`, `automation_ramp` | `bitwig-mcp-ext-performance/v0` | Timed performance scripts and automation lane/recording; mixing owns `automation_get`/`automation_set`. |
+| `session_snapshot_*`, `session_restore_track_states`, `engine_recover` | `bitwig-mcp-ext-session-snapshots/v0` | Session/project snapshots, diff, rollback and recovery; Drum profile snapshots remain clip-slot scoped. |
+| `scenes_*`, `clip_playback_*`, `clip_playhead_get`, `clip_launch_options_set`, `clip_length_get` | `bitwig-mcp-ext-scenes/v0` | Scene lifecycle and clip playback/launch state; core owns `list_scenes`/`launch_scene`. |
+| `manual_*`, `device_manual`, `device_units_get`, `bookmark_*`, `library_file_search`, `inspect_*_file`, `plugins_list`, `plugin_index_refresh`, `vst_status` | `bitwig-mcp-ext-library/v0` | Local file/plugin/manual/bookmark catalog; matching owns `list_audio_files` and devices owns Bitwig browser/preset/sample tools. |
+| `mod_*` | `bitwig-mcp-ext-modding/v0` | Opt-in mod/extension source, build and install tools; separate from escape hatches and normal device/Grid operations. |
+| `resources_*`, `prompts_*`, `prompt_get`, `events_*`, `bridge_info`, `bridge_ping`, `bridge_log_set`, `bridge_refresh_devices` | `bitwig-mcp-ext-protocol/v0` | MCP resources/prompts, event subscription and bridge management; `bridge_health` remains a server-specific diagnostic. |
+| `policy_get`, `plan_*`, `changes_journal_*`, `daw_targets_list`, `daw_transfer` | `bitwig-mcp-ext-governance/v0` | Policy/approval/immutable-plan/journal governance and multi-DAW targets; verification remains the guard/journal field contract. |
+| `presets_save`, `presets_inspect`, `presets_audition`, `preset_index_refresh`, `samples_preview`, `samples_suggest`, `browser_*`, `devices_chain_*`, `devices_layer_*`, `devices_remote_*`, `devices_sidechain_*`, `devices_sampler_*`, `devices_param_*` | `bitwig-mcp-ext-devices/v0` | Device chain/layer/remote/sidechain/sampler/browser/preset/sample management; pad-scoped device tools remain in the Drum profile. |
+| `mixer_group_tracks`, `mixer_ungroup_tracks`, `mixer_move_track`, `mixer_track_properties_set`, `mixer_routing_*`, `mixer_select_track`, `mixer_bank_scroll`, `mixer_track_tree`, `mixer_bounce_track`, `mixer_clear_solo`, `mixer_unmute_all`, `mixer_unarm_all`, `mixer_gain_stage`, `mixer_mastering_chain`, `mixer_recipe` | `bitwig-mcp-ext-mixing/v0` | Track properties/grouping/routing/selection/bank and mastering workflow helpers; core track-edit owns create/duplicate/remove/state. |
+| `markers_launch`, `markers_jump`, `clips_gain`, `arranger_apply_scenes` | `bitwig-mcp-ext-arrangement/v0` | Marker navigation, clip gain and applying launcher scenes to the Arrangement. |
+| `check_tuning`, `fix_tuning`, `masking_report`, `masking_fix`, `mix_audit`, `ab_test`, `references_*`, `read_pcm` | `bitwig-mcp-ext-measurement/v0` | Reference library, tuning/masking/audit/AB measurement and PCM readback. |
+| `midi_panic`, `note_input_set_latch`, `note_input_map_aftertouch`, `note_input_set_source`, `note_input_get`, `midi_status`, `note_play_on_track`, `midi_playing_get` | `bitwig-mcp-ext-midi/v0` | MIDI panic, NoteInput latch/aftertouch/source/status and playing-note/step readback. |
+| `editor_*`, `panel_set_visibility`, `device_window_open`, `device_view_set`, `cursor_*`, `clipboard_action`, `piano_roll_render` | `bitwig-mcp-ext-ui/v0` | Editor/window/cursor/clipboard navigation and image-output piano-roll readback. |
+| `project_list`, `project_analyze`, `project_report` | `bitwig-mcp-ext-project/v0` | Project enumeration, saved-project structure/analysis and report/notes; live project binding remains `get_project`. |
 
 ## Extension details
 
@@ -120,11 +146,11 @@ Arrangement timeline operations. This is an extension, not part of the core; Cli
 Canonical fields (normalized from `bitwig-agent`'s method vocabulary):
 
 - `arranger_list`, `arranger_selection_get`, `arranger_selection_set`, `arranger_time`
-- `markers_list`, `markers_insert`, `markers_set`, `markers_delete`
+- `markers_list`, `markers_insert`, `markers_set`, `markers_delete`, `markers_launch`, `markers_jump`
 - `clips_insert`, `clips_import`, `clips_move`, `clips_copy`, `clips_set`, `clips_delete`
-- `clips_split`, `clips_consolidate`, `clips_quantize`, `clips_transpose`, `clips_launch`, `clips_record`, `clips_transform`, `clips_slice`, `clips_stretch`, `clips_fades_set`
+- `clips_split`, `clips_consolidate`, `clips_quantize`, `clips_transpose`, `clips_launch`, `clips_record`, `clips_transform`, `clips_slice`, `clips_stretch`, `clips_fades_set`, `clips_gain`
 - `clips_get`, `clips_analyze_lengths`, `clips_trim_to_audio`
-- `record_arrangement`, `export_audio`, `export_midi`
+- `arranger_apply_scenes`, `record_arrangement`, `export_audio`, `export_midi`
 
 Support in surveyed servers:
 
@@ -154,7 +180,7 @@ Reference implementation mapping for the last row:
 | `analyze_clip_lengths` | `clips_analyze_lengths` | exact | Read-only reconciliation of container/model/decoded/audible lengths, warp projection, safe-to-trim reasons, recommended trim, and `expected_*` guard. |
 | `trim_arranger_clip_to_audio` | `clips_trim_to_audio` | exact | Dry-run-first overhang trim (`audible`/`decoded_eof`, optional `snap_beats`), never extends; fails closed when unsafe. |
 
-`clips_get`, `clips_analyze_lengths`, and `clips_trim_to_audio` are canonical additions. Reference tools with a `partial` match are documented equivalences; conformance percentages credit them as implemented but only fixtures can promote them to `pass`.
+`clips_get`, `clips_analyze_lengths`, and `clips_trim_to_audio` are canonical additions; `markers_launch`/`markers_jump`, `clips_gain`, and `arranger_apply_scenes` cover cue navigation, clip gain, and applying launcher scenes to the Arrangement. Reference tools with a `partial` match are documented equivalences; conformance percentages credit them as implemented but only fixtures can promote them to `pass`.
 
 ### `bitwig-mcp-ext-grid/v0`
 
@@ -175,9 +201,9 @@ Modulator inspection and mapping.
 
 ### `bitwig-mcp-ext-devices/v0`
 
-Device chains, parameters, browser, presets, samples, and plugin state.
+Device chains, parameters, browser, presets, samples, plugin state and local browser/sampler/preset management.
 
-Canonical tools: `devices_list`, `devices_get`, `devices_insert`, `devices_delete`, `devices_move`, `devices_duplicate`, `devices_set_param`, `devices_set_params`, `devices_state_get`, `devices_state_set`, `presets_search`, `presets_load`, `samples_search`, `samples_load`, `browser_search`, `browser_load`.
+Canonical tools: `devices_list`, `devices_get`, `devices_insert`, `devices_delete`, `devices_move`, `devices_duplicate`, `devices_set_param`, `devices_set_params`, `devices_state_get`, `devices_state_set`, `presets_search`, `presets_load`, `samples_search`, `samples_load`, `browser_search`, `browser_load`, `devices_replace`, `devices_select`, `devices_chain_list`, `devices_chain_enter`, `devices_chain_navigate`, `devices_layer_list`, `devices_layer_set`, `devices_remote_list`, `devices_remote_define`, `devices_remote_delete`, `devices_remote_pages_list`, `devices_remote_page_select`, `devices_sidechain_get`, `devices_sidechain_set`, `devices_sampler_get`, `devices_sampler_set`, `devices_sampler_slices_edit`, `devices_sampler_zones_set`, `devices_param_bind`, `devices_param_increment`, `devices_param_reset`, `devices_plugin_health`, `browser_open`, `browser_state`, `browser_filter_set`, `browser_select`, `browser_navigate`, `browser_commit`, `browser_cancel`, `presets_save`, `presets_inspect`, `presets_audition`, `preset_index_refresh`, `samples_preview`, `samples_suggest`.
 
 `devices_state_get`/`devices_state_set` SHOULD cover device voicing settings when the backend exposes them: Inspector `voices` (1..64; 1 = mono), `voiceMode` (for example `ALTERNATING_VOICES`/`TRUE_MONO`), `retrigger`, `notePriority`, `noteSource`, and `triggerMode`. Reference `get_device_voicing`/`set_device_voicing` are partial equivalents of these two canonical tools.
 
@@ -204,11 +230,16 @@ Support in surveyed servers:
 | DrumsMCP | Core `list_devices`/`set_device_param`; `assign_drum_machine`, `list_native_devices`, `insert_pad_device`, `delete_pad_device`, `load_sample_to_pad`, `inspect_pad_params`, `set_pad_param` (pad-scoped devices; Drum profile `pad-devices`/`pad-params`) |
 | `bitwig-core-mcp` | Core `list_devices` (`include_parameters=true` returns only the active remote-control page) and `set_device_param` (page discovery side effect: `page_index` is applied before parameter lookup, so a nonmatching `param_name` selects the page and returns `param_not_found` without writing; `param_name` matches exact case-insensitive first, then unique substring, ties fail with `ambiguous_param`). **Partial** 5.2 reflection `get_device_voicing`/`set_device_voicing` → `devices_state_get`/`devices_state_set` (Inspector `voices` 1..64, `voice_mode` `ALTERNATING_VOICES`/`TRUE_MONO`, `retrigger`, `note_priority`; UI chain `user_requested_voices` → `desired_voices` → `soft_voice_limit`/`TYl`, where `TYl` is 2× the UI Voices value on Polymer 5.2). Generic native track-device insertion exists only as bridge HTTP `POST /v1/track/device` (no MCP tool exposes it; should map to `devices_insert`). |
 
+Additional device capability groups: `devices_chain_*`/`devices_layer_*` (nested chains, layers, entry/navigation), `devices_remote_*` (remote-control pages/definitions), `devices_sidechain_*`, `devices_sampler_*` (sampler settings, slices, zones), `devices_param_*` (bind/increment/reset), `browser_open/state/filter_set/select/navigate/commit/cancel`, and `presets_save/inspect/audition`, `preset_index_refresh`, `samples_preview/suggest`. These extend the existing list/get/insert/delete/move/duplicate/set/state and presets/samples/browser search/load tools.
+
 ### `bitwig-mcp-ext-mixing/v0`
 
 Track/master/return/send and automation mixing operations.
 
-Canonical tools: `mixer_get_track`, `mixer_set_track`, `mixer_get_master`, `mixer_set_master`, `mixer_get_send`, `mixer_set_send`, `mixer_get_return`, `mixer_set_return`, `automation_get`, `automation_set`.
+Canonical tools: `mixer_get_track`, `mixer_set_track`, `mixer_get_master`, `mixer_set_master`, `mixer_get_send`, `mixer_set_send`, `mixer_get_return`, `mixer_set_return`, `automation_get`, `automation_set`, `mixer_group_tracks`, `mixer_ungroup_tracks`, `mixer_move_track`, `mixer_track_properties_set`, `mixer_routing_get`, `mixer_routing_set`, `mixer_select_track`, `mixer_bank_scroll`, `mixer_track_tree`, `mixer_bounce_track`, `mixer_clear_solo`, `mixer_unmute_all`, `mixer_unarm_all`, `mixer_gain_stage`, `mixer_mastering_chain`, `mixer_recipe`.
+
+- Grouping/routing/selection: `mixer_group_tracks`/`mixer_ungroup_tracks`, `mixer_move_track`, `mixer_routing_get`/`set`, `mixer_select_track`, `mixer_bank_scroll`, `mixer_track_tree`; `mixer_track_properties_set` covers name/color/monitor/crossfade/activated/group-expanded properties. `mixer_bounce_track` renders a track; `mixer_clear_solo`/`mixer_unmute_all`/`mixer_unarm_all` clear bulk mixer state.
+- `mixer_gain_stage`, `mixer_mastering_chain`, `mixer_recipe` are higher-level workflow helpers; servers MUST document which primitives they compose and MUST NOT claim direct state match without readback.
 
 Support: `bitwig-mcp-rs` (`set_track`, `get_meters`, `master_chain`, `create_return`); `bitwig-agent` (`tracks.set`, `tracks.sends.set`, `meters.get`, `automation.*`); `agent-bridge-for-bitwig` (`bitwig_tracks`, `bitwig_set_track`, `bitwig_track_meters`); `bitwig-control-deck` (`bitwig_set_track_mix`, `bitwig_track_meters`, `bitwig_write_automation`); `bitwig-api-mcp` (`bitwig_get_mixer_state`, `bitwig_get_send_bank`, `bitwig_set_send_value`, `bitwig_configure_send`, `bitwig_set_track_property`, `bitwig_get_track_meters`, `bitwig_transport_automation`); `maestro-bridge` (`set_track_volume/pan/mute/solo/arm`, `set_send_*`, `get_track_mixer`, `get_master_mixer`, `list_sends`); `bitwig-claude-connector` (`mix`, `set_send`, `set_track`, `gain_stage`, `mastering_chain`, `compressor_*`, `sidechain_*`, `mix_audit`); `beat-twin` (`track_selected_set_*`, `track_bank_set_*`, `mixer_*`, `track_delete`, `track_duplicate`); `LogicCuteGuy/bitwig-mcp` (`bitwig_mix`, `bitwig_automation`); `openwig` (mixing/automation via bridge methods); `WeModulate` and `bedri` (basic track volume/pan/mute/solo); `CurePortal/bitwig-bridge` (`track.set`); DrumsMCP/`bitwig-core-mcp` (`set_track_state`: mute/solo/armed and normalized `volume` `0..1`; bridge `POST /v1/track/state` applies volume via `setImmediately`, readback verification reports `verified` for flags and volume within a documented tolerance, one Undo step per changed flag/value; `list_tracks` reports normalized volume).
 
@@ -216,7 +247,9 @@ Support: `bitwig-mcp-rs` (`set_track`, `get_meters`, `master_chain`, `create_ret
 
 Signal-side measurement and reference comparison.
 
-Canonical tools: `measure_levels`, `measure_master`, `measure_file`, `compare_reference`, `classify_audio`, `capture_audio`, `capture_audio_range`, `analyze_master`.
+Canonical tools: `measure_levels`, `measure_master`, `measure_file`, `compare_reference`, `classify_audio`, `capture_audio`, `capture_audio_range`, `analyze_master`, `check_tuning`, `fix_tuning`, `masking_report`, `masking_fix`, `mix_audit`, `ab_test`, `references_list`, `references_add`, `references_remove`, `references_compare`, `read_pcm`.
+
+`references_*` manage a reference-track library and compare against it; `check_tuning`/`fix_tuning`, `masking_report`/`masking_fix`, `mix_audit` and `ab_test` are measurement-driven analysis/repair helpers; `read_pcm` reads captured PCM buffers/downlinks. Repair tools (`fix_tuning`, `masking_fix`) are writes and MUST declare side effects and Undo behavior.
 
 `capture_audio_range` is a bounded capture: realtime monitor capture of a requested Arrangement/transport beat range with optional track solo, exact-duration trim, and peak/RMS reporting; it is **not** an offline Bitwig render/export. `capture_audio` remains live signal capture.
 
@@ -226,7 +259,9 @@ Support: `MixBridge` (exact/primary: `mixbridge_*` + `daw_*`); `bitwig-claude-co
 
 Hardware/NoteInput MIDI and MPE expression configuration.
 
-Canonical tools: `send_midi`, `send_sysex`, `program_change`, `hardware_program_change`, `hardware_set`, `note_on`, `note_off`, `note_play`, `midi_send_raw`, `note_input_set_mpe`, `note_input_set_key_translation`, `note_input_set_velocity_translation`, `note_input_assign_expression`.
+Canonical tools: `send_midi`, `send_sysex`, `program_change`, `hardware_program_change`, `hardware_set`, `note_on`, `note_off`, `note_play`, `midi_send_raw`, `note_input_set_mpe`, `note_input_set_key_translation`, `note_input_set_velocity_translation`, `note_input_assign_expression`, `midi_panic`, `note_input_set_latch`, `note_input_map_aftertouch`, `note_input_set_source`, `note_input_get`, `midi_status`, `note_play_on_track`, `midi_playing_get`.
+
+`midi_panic` sends all-notes-off/panic; `note_input_set_latch`/`note_input_get` cover latch state; `note_input_map_aftertouch` maps aftertouch; `note_input_set_source` and `note_play_on_track` route note input/playback to a track; `midi_status` and `midi_playing_get` expose MIDI/NoteInput and playing-note/step readback.
 
 Support: `bitwig-mcp-rs` (`send_midi`, `program_change`, `hardware_program_change`, `hardware_set`, `send_sysex`, `play_notes`); `beat-twin` (`midi_send_raw`, `note_on`, `note_off`, `note_play`, `note_input_set_mpe`, `note_input_assign_expression`, translation tools); `bitwig-api-mcp` (`bitwig_midi`, `bitwig_play_timed_note`, `bitwig_note_input_panic`, `bitwig_set_note_input_key_translation`, `bitwig_set_note_input_velocity_translation`, `bitwig_configure_note_input_mpe`, `bitwig_map_note_input_aftertouch`, `bitwig_set_absolute_midi_note`); `maestro-bridge` (`send_midi`, `send_sysex`, `play_note`, `play_note_on_track`, `set_note_input`); `LogicCuteGuy/bitwig-mcp` (`bitwig_note_receiver`); `dadavibe` (MPE workflow via dispatcher).
 
@@ -234,7 +269,9 @@ Support: `bitwig-mcp-rs` (`send_midi`, `program_change`, `hardware_program_chang
 
 Project save/open/read and DAWproject interchange.
 
-Canonical tools: `get_project`, `project_save`, `project_save_as`, `project_open`, `project_read`, `project_collect`, `dawproject_export`, `dawproject_import`.
+Canonical tools: `get_project`, `project_save`, `project_save_as`, `project_open`, `project_read`, `project_collect`, `dawproject_export`, `dawproject_import`, `project_list`, `project_analyze`, `project_report`.
+
+`project_list` enumerates known project files; `project_analyze` inspects saved project structure/tree/notes; `project_report` returns a structured summary report.
 
 - `get_project` — read-only live project binding: `name`, `modified`, `projectBinding` (`file`/`untitled`/`ambiguous`/`unknown`), resolved `.bwproject` `path`/`pathResolved`, `projectDir`, `recordingsDir`, `samplesDir`, `managedSamplesDir` (with existence flags and managed-samples source), discovered `bitwigRoots` (`configDirs`, `prefsFiles`, `projects`, `libraries`, `soundContent`) and `assetRoots`. Live `name` is read from the host on every call; project roots are discovered from Bitwig prefs (optional `BITWIG_PROJECTS_ROOTS`/`BITWIG_PROJECT_OVERRIDE` overrides). Ambiguous name matches return `projectBinding: "ambiguous"` with `candidates` (or an `ambiguous_project` error); missing/unresolved paths return `pathResolved: false` rather than guessing. `list_project_audio_references` (matching `media`) scans the saved `.bwproject` for audio references.
 
@@ -260,8 +297,122 @@ Support: `LogicCuteGuy/bitwig-mcp` (`bitwig_eval`, `bitwig_describe`); `openwig`
 
 UI/window-driven operations. Not headless/default-safe.
 
-Canonical tools: `read_window_text`, `ui_layout`, `look_at_bitwig`, `edit_action`, `last_clicked`.
-Support: `bitwig-claude-connector` only (documented as requiring Bitwig visible for UI-driven tools).
+Canonical tools: `read_window_text`, `ui_layout`, `look_at_bitwig`, `edit_action`, `last_clicked`, `editor_show_clip`, `editor_zoom`, `panel_set_visibility`, `device_window_open`, `device_view_set`, `cursor_select`, `cursor_navigate`, `cursor_state_get`, `clipboard_action`, `piano_roll_render`.
+
+- Editor/window/cursor tools change Bitwig focus and selection; servers MUST document those side effects. `piano_roll_render` is an image-output read contract: clients must opt in to image content and non-image clients must receive a structured fallback.
+
+Support: `bitwig-claude-connector` (`read_window_text`, `ui_layout`, `look_at_bitwig`, `edit_action`, `last_clicked`, `open_device_browser`), `bitwig-api-mcp` (browser/window/cursor navigation, device container/window), `beat-twin` (editor/application shortcuts, panel/zoom, device/browser navigation), `maestro-bridge` (`zoom_editor`, `show_clip_in_editor`, device windows), `March7-code/Bitwig-mcp` (piano-roll image outputs), `bitwig-control-deck` (`bitwig_open_device_window`).
+
+
+### `bitwig-mcp-ext-settings/v0`
+
+Transport, project, workspace and application settings beyond the small core transport surface.
+
+Canonical tools: `transport_settings_get`, `transport_settings_set`, `transport_navigate`, `project_settings_get`, `project_settings_set`, `groove_get`, `groove_set`, `workspace_get`, `workspace_set`, `app_settings_get`, `app_settings_set`, `app_settings_list`.
+
+- `transport_settings_get`/`set` cover time signature, metronome, pre-roll, arranger/launcher overdub, punch in/out/region, launch quantization, play start, master recording and recording settings. `transport_navigate` covers tap tempo, nudge, rewind/fast-forward, jump/launch from play start and cue navigation.
+- `project_settings_get`/`set` cover project key, performance mix, track crossfade, recording settings, launcher defaults and project notes; `groove_get`/`set` cover groove profiles; `workspace_get`/`set` cover view/workspace state.
+- `app_settings_get`/`set`/`list` are application-level settings (risk-classified write; servers MUST document which settings are writable and reject unknown keys).
+
+Support: `bitwig-api-mcp` (`get/set_time_signature`, performance mix, crossfade, metronome, recording, punch, groove, launcher defaults, workspace), `maestro-bridge` (`set/get/list_settings`, transport extras), `beat-twin` (`transport_*` extras, groove), `March7-code/Bitwig-mcp` (`transport_set_time_signature`), `bitwig-agent` (`project.key.*`, `project.analyze`), `bitwig-claude-connector` (`set_groove`/`set_metronome`), `LogicCuteGuy/bitwig-mcp` (`bitwig_groove`), `agent-bridge-for-bitwig`.
+
+### `bitwig-mcp-ext-actions/v0`
+
+Host action catalog, invocation, bulk invocation and history.
+
+Canonical tools: `actions_list`, `actions_invoke`, `actions_invoke_on_tracks`, `history_list`.
+
+- `actions_list` enumerates host-visible actions with stable ids/categories; `actions_invoke` invokes one by id with optional parameters; `actions_invoke_on_tracks` applies an action to a resolved track selection. `history_list` reports undo/redo history entries when the backend exposes it.
+- Action invocation is a write with host-defined side effects; servers MUST validate ids, return `unsupported_action` for unknown actions, and document Undo behavior.
+
+Support: `bitwig-mcp-rs` (`list_actions`/`invoke_action`/`history`), `bitwig-agent` (`actions.list`/`invoke`), `agent-bridge-for-bitwig` and `bitwig-control-deck` (`bitwig_actions`/`bitwig_invoke_action`), `bitwig-claude-connector` (`list_bitwig_actions`/`run_bitwig_action`, `run_action_on_tracks`), `maestro-bridge`, `bitwig-api-mcp`, `beat-twin` (`application_list_actions`), `LogicCuteGuy/bitwig-mcp` (`bitwig_actions`).
+
+### `bitwig-mcp-ext-composition/v0`
+
+Musical generation, harmony, note transforms, note expressions and song/arrangement planning.
+
+Canonical tools: `notes_transform`, `notes_generate`, `chord_detect`, `chord_library`, `chord_suggest`, `note_expressions_get`, `note_expressions_set`, `song_plan_get`, `song_plan_set`, `song_plan_build`, `project_transpose`.
+
+- `notes_generate` generates notes/clips (chords, basslines, arps, drums, melodies, Euclidean/chord/arpeggio patterns); `notes_transform` applies quantize/humanize/legato/accent/swing/velocity/scale/invert transforms. `chord_detect`, `chord_library` and `chord_suggest` cover harmony analysis/voicing; `note_expressions_get`/`set` cover per-note expression curves.
+- `song_plan_get`/`set`/`build` cover declarative song/arrangement plans; `project_transpose` transposes project content as one operation. Generation/transforms are writes and MUST validate ranges and declare whether writes are Undo-able.
+
+Support: `bitwig-mcp-rs` (`write_chords`/`write_bassline`/`write_arp`/`write_drums`/`write_melody`, `build_song`/`get_song_plan`/`set_song_plan`), `bitwig-api-mcp` (note transforms/generators, `bitwig_build_production`), `bitwig-claude-connector` (`write_bass`/`write_chords`/`write_melody`/`write_euclidean`/`write_voiced_chords`, `chord_library`, `suggest_voicing`, `detect_chords`, `transpose_project`, `make_variation`, `note_expressions`), `daw-mcp` (`batch_create_euclid_pattern`), `beat-twin` (`bitwig_arrangement_plan`, `clip_*_note_expressions`), `March7-code/Bitwig-mcp` (`scene_analyze_harmony`).
+
+### `bitwig-mcp-ext-performance/v0`
+
+Timed performance scripts and automation lanes/recording.
+
+Canonical tools: `perform_plan`, `perform_ramp`, `perform_status`, `perform_abort`, `record_automation`, `automation_lanes_list`, `automation_clip_insert`, `automation_ramp`.
+
+- `perform_plan` schedules a timed live plan; `perform_ramp` ramps a parameter/automation over time; `perform_status`/`perform_abort` observe/abort a running plan.
+- `record_automation` records automation from live control/value changes; `automation_lanes_list` and `automation_clip_insert` describe Automation clips; `automation_ramp` writes a linear/ramped segment. Mixing's `automation_get`/`automation_set` remain point-level get/set.
+
+Support: `bitwig-claude-connector` (`perform_plan`/`perform_ramp`/`perform_status`/`perform_abort`), `bitwig-mcp-rs` (`record_automation`), `bitwig-agent` (`automation.lanes.list`, `automation.clips.insert`), `March7-code/Bitwig-mcp` (`automation_ramp_parameter`), `LogicCuteGuy/bitwig-mcp` (`bitwig_automation`).
+
+### `bitwig-mcp-ext-session-snapshots/v0`
+
+Session/project snapshots, diff, rollback and recovery, distinct from Drum profile clip-slot snapshots.
+
+Canonical tools: `session_snapshot_create`, `session_snapshot_get`, `session_snapshot_list`, `session_snapshot_diff`, `session_snapshot_restore`, `session_restore_track_states`, `engine_recover`.
+
+- `session_snapshot_create` captures observable session state (tracks/mixer/scenes/clips/devices as scoped by the server); `get`/`list` inspect snapshots; `diff` compares snapshots; `restore` restores one; `session_restore_track_states` restores track mixer state (and related state) from a snapshot.
+- `engine_recover` attempts a documented recovery/restart of the audio/project engine. Servers MUST document snapshot scope, persistence, and what restore does not cover; snapshots without full project serialization MUST NOT be presented as whole-project backups.
+
+Support: `bitwig-claude-connector` (`snapshot`, `reset_track_states`, `engine_recover`), `LogicCuteGuy/bitwig-mcp` (`bitwig_snapshot`), `March7-code/Bitwig-mcp` (`project_snapshot`), `bitwig-agent` (`song.view`/`song.diff`, `project.activateEngine`), `bitwig-api-mcp` (`bitwig_get_session_snapshot`), `MixBridge` (changes journal/rollback/recover).
+
+### `bitwig-mcp-ext-scenes/v0`
+
+Scene lifecycle and Clip Launcher playback / launch state.
+
+Canonical tools: `scenes_create`, `scenes_set`, `scenes_duplicate`, `scenes_delete`, `scenes_move`, `scenes_create_from_playing`, `scenes_stop`, `scenes_select`, `scenes_clips_list`, `scenes_playback_get`, `clip_playback_get`, `clip_playback_set`, `clip_playhead_get`, `clip_launch_options_set`, `clip_length_get`.
+
+- `scenes_create`, `scenes_set` (name/color), `scenes_duplicate`, `scenes_delete`, `scenes_move`, `scenes_create_from_playing`, `scenes_stop`, `scenes_select`, `scenes_clips_list`, `scenes_playback_get` cover scene management and playback state.
+- `clip_playback_get`/`set`, `clip_playhead_get`, `clip_launch_options_set` and `clip_length_get` cover launcher clip playback/launch options and length; destructive scene deletes MUST require `overwrite`/confirmation semantics and respect running playback.
+
+Support: `bitwig-api-mcp`, `beat-twin`, `maestro-bridge`, `bitwig-agent` (`scenes.insert/set/duplicate/delete`, `launcher.stop`), `March7-code/Bitwig-mcp` (`scene_manage`, `get_clips_in_scene`), `bitwig-claude-connector` (`set_scene_name`, `scene_from_playing_clips`, `clip_settings`), `WigAI` (`get_clips_in_scene`).
+
+### `bitwig-mcp-ext-library/v0`
+
+Local file/plugin/assets inspection, plugin index, manuals, device reference and bookmarks.
+
+Canonical tools: `library_file_search`, `inspect_midi_file`, `inspect_plugin_file`, `inspect_device_file`, `plugins_list`, `plugin_index_refresh`, `vst_status`, `manual_search`, `manual_section`, `device_manual`, `device_units_get`, `bookmark_add`, `bookmark_list`, `bookmark_remove`.
+
+- `library_file_search` searches a configured local file/content index; `inspect_midi_file`, `inspect_plugin_file`, `inspect_device_file` are read-only header/static inspections (no load/execute). `plugins_list` and `plugin_index_refresh` cover the local plugin inventory; `vst_status` reports VST link/scan status.
+- `manual_search`, `manual_section` and `device_manual` retrieve documentation excerpts; `device_units_get` maps normalized/core values to device display units; `bookmark_add`/`list`/`remove` manage user bookmarks. Path operations MUST respect configured roots and sanitize/avoid personal paths in fixtures.
+
+Support: `bitwig-api-mcp` (plugin/device/preset/MIDI/audio file inspection), `bitwig-claude-connector` (`manual_search`/`manual_section`/`device_manual`/`device_units`/`bookmark`/`vst_status`), `LogicCuteGuy/bitwig-mcp` (`bitwig_files`, `bitwig_plugin_health`), `bitwig-control-deck` (`bitwig_plugins`/`refresh_plugin_index`).
+
+### `bitwig-mcp-ext-modding/v0`
+
+Opt-in Patchbay/mod source authoring, build and installation. High risk; MUST be off by default.
+
+Canonical tools: `mod_docs`, `mod_read_file`, `mod_write_file`, `mod_build`, `mod_install`.
+
+- `mod_docs`, `mod_read_file` are read-only; `mod_write_file`, `mod_build` and `mod_install` write/build/install code inside the Bitwig process. Servers MUST document authentication/approval, writable scopes, and that these tools are excluded from untrusted/default tool surfaces.
+
+Support: `openwig` (`mod_docs`, `mod_read_file`, `mod_write_file`, `mod_build`, `mod_install`, off by default).
+
+### `bitwig-mcp-ext-protocol/v0`
+
+MCP protocol-surface and bridge-management capabilities: resources, prompts, event subscriptions and bridge diagnostics.
+
+Canonical tools: `resources_list`, `resource_read`, `prompts_list`, `prompt_get`, `events_subscribe`, `events_unsubscribe`, `bridge_info`, `bridge_ping`, `bridge_log_set`, `bridge_refresh_devices`.
+
+- `resources_list`/`resource_read` and `prompts_list`/`prompt_get` expose the server's MCP resources/prompts as tool-callable equivalents for clients that cannot discover them directly. `events_subscribe`/`unsubscribe` manage change/event notifications; `bridge_info`/`bridge_ping`/`bridge_log_set`/`bridge_refresh_devices` manage the local bridge connection.
+- Servers MUST document resource URI schemes, prompt variables, event delivery mechanism (outside tools where applicable), and bridge-management privileges. `bridge_health` remains a server-specific `server_status` diagnostic and is not a canonical protocol tool.
+
+Support: `bitwig-mcp-rs` (resources/prompts), `WeModulate/bitwig-mcp-server` (resources/prompts), `dadavibe/dada-vibe-connector` (prompts/resources/dispatcher), `maestro-bridge` (`subscribe`/`unsubscribe`, `bridge_info`/`bridge_ping`/`bridge_log_set`/`refresh_devices`).
+
+### `bitwig-mcp-ext-governance/v0`
+
+Policy gates, approvals, immutable plans, changes journals and multi-DAW targeting.
+
+Canonical tools: `policy_get`, `plan_create`, `plan_approve`, `plan_status`, `plan_abort`, `changes_journal_get`, `changes_journal_rollback`, `daw_targets_list`, `daw_transfer`.
+
+- `policy_get` reports active write policy/read-only/allow-lists; `plan_create`/`plan_approve`/`plan_status`/`plan_abort` implement immutable execution plans and human/approval gates. `changes_journal_get`/`changes_journal_rollback` expose journal/rollback over guarded writes.
+- `daw_targets_list`/`daw_transfer` cover multi-DAW target selection and cross-DAW transfer; Bitwig-only servers MUST return `unsupported_action` for non-Bitwig targets rather than silently targeting Bitwig.
+
+Support: `beat-twin` (policy-gated write classes, pairing/quotas/immutable plans/human confirmation), `daw-mcp` (`get_daws`, cross-DAW `daw` selector/transfer), `MixBridge` (changes journal/rollback/verify/recover), `bitwig-agent`/servers with read-only/profile modes.
 
 ### `bitwig-mcp-ext-verification/v0` (cross-cutting)
 

@@ -1,6 +1,7 @@
 # Capability gaps across the surveyed ecosystem
 
-**Date:** 2026-12-25  
+**Date:** 2026-12-25
+**Status:** Folded into the canonical catalog on 2026-12-25 — see [Canonization status](#4-canonization-status)
 **Basis:** Source/documentation-level review of the 20 projects listed in `awesome-bitwig-mcp/README.md` and their `reviews/*.md` inventories (review date 2026-12-22). This is a specification-coverage audit, not live verification and not a conformance claim.
 
 This register extends the reference-stack audit (DrumsMCP/`drum-mcp`, `bitwig-core-mcp`, `voice-mcp`, `bitwig-mcp-backend`) to every surveyed project. Each documented tool was compared with the canonical tool registry in [`../conformance/tool-matrix.json`](../conformance/tool-matrix.json) and the extension catalog in [`../extensions.md`](../extensions.md). Tools are grouped into capability clusters; a cluster is **specified** when an existing canonical tool/contract covers it, **partial** when only support prose or a subset contract exists, and **unspecified** when no canonical tool or normative contract captures it.
@@ -67,9 +68,13 @@ The following capabilities are already mentioned in existing support prose or pa
 - MCP **resources and prompts** are returned by `bitwig-mcp-rs`, `WeModulate`, and `dadavibe` but are outside the tool-centric catalog; `capabilities`/discovery only cover tools.
 - `dadavibe` is an opaque dispatcher whose underlying feature names are not enumerated; it remains `?` in the documented-support matrices.
 
-## 4. Candidate spec work (ordered by leverage)
+## 4. Canonization status
 
-1. **New extension profiles:** `settings`, `actions`, `composition`, `performance`, `session-snapshots`, `scenes`, `library`, `modding`, and `protocol`/`governance` (resources/prompts/events/policy/multi-DAW).
-2. **Expand existing extensions:** `devices` (chains/layers/remote/sidechain/sampler/browser control/presets-samples), `mixing` (grouping/routing/track properties/selection/bank/automation lanes/recording/bounce/clear-solo-all), `arrangement` (marker launch/jump, clip playback/launch options/playhead/gain), `measurement` (reference library/tuning/masking/mix audit/AB test/PCM read), `midi` (panic/latch/aftertouch/source/status/latch), `ui` (editor/window/cursor/selection/clipboard/piano-roll), `project` (`project_list`/`project_analyze`/`project_report`).
-3. **Drum profile:** add pad-bank selection/scroll and pad mix-state/clear-all tools if kit-agnostic bank semantics are desired.
-4. **Governance/meta:** decide whether policy gates/human confirmation, immutable plans, and multi-DAW selection are specification scope; otherwise record them as out-of-scope architecture features. Likewise decide whether MCP resources/prompts and event subscriptions belong in `bitwig-mcp-ext-protocol/v0` or remain tool-catalog-external.
+All clusters above were folded into [`../extensions.md`](../extensions.md) and [`../conformance/tool-matrix.json`](../conformance/tool-matrix.json):
+
+1. **New extension profiles:** `bitwig-mcp-ext-settings/v0`, `bitwig-mcp-ext-actions/v0`, `bitwig-mcp-ext-composition/v0`, `bitwig-mcp-ext-performance/v0`, `bitwig-mcp-ext-session-snapshots/v0`, `bitwig-mcp-ext-scenes/v0`, `bitwig-mcp-ext-library/v0`, `bitwig-mcp-ext-modding/v0`, `bitwig-mcp-ext-protocol/v0`, `bitwig-mcp-ext-governance/v0`.
+2. **Expanded existing extensions:** `devices` (chains/layers/remote/sidechain/sampler/browser control/presets-samples), `mixing` (grouping/routing/track properties/selection/bank/bounce/clear-solo-all/mastering workflow), `arrangement` (marker launch/jump, clip gain, apply launcher scenes), `measurement` (reference library/tuning/masking/mix audit/AB test/PCM read), `midi` (panic/latch/aftertouch/source/status/playing readback), `ui` (editor/window/cursor/selection/clipboard/piano-roll), `project` (`project_list`/`project_analyze`/`project_report`).
+3. **Drum profile:** added capability `pad-bank` with `inspect_pad_bank`, `select_pad_bank`, `scroll_pad_bank`, `clear_pad_mutes`, `clear_pad_solos` (25 canonical tools total).
+4. **Governance/meta:** policy gates/approvals/immutable plans, changes-journal rollback, multi-DAW targets and resource/prompt/event/bridge protocol contracts are now canonized under `governance` and `protocol` extensions rather than left out of scope.
+
+Remaining work is implementation/fixtures: surveyed servers map to these canonical additions via per-server adapters or later reference-server updates; documented-support scoreboards remain the 2026-12-22 review projection.

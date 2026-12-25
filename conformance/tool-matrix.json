@@ -143,7 +143,8 @@
         "pad-devices",
         "pad-params",
         "pattern-edit",
-        "clip-properties"
+        "clip-properties",
+        "pad-bank"
       ],
       "tools": [
         {
@@ -268,6 +269,36 @@
           "capability": "clip-properties",
           "tier": "optional",
           "kind": "read-write"
+        },
+        {
+          "tool": "inspect_pad_bank",
+          "capability": "pad-bank",
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "select_pad_bank",
+          "capability": "pad-bank",
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "scroll_pad_bank",
+          "capability": "pad-bank",
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "clear_pad_mutes",
+          "capability": "pad-bank",
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "clear_pad_solos",
+          "capability": "pad-bank",
+          "tier": "optional",
+          "kind": "write"
         }
       ]
     },
@@ -608,6 +639,30 @@
           "capability": null,
           "tier": "optional",
           "kind": "write"
+        },
+        {
+          "tool": "markers_launch",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "markers_jump",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "clips_gain",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "arranger_apply_scenes",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
         }
       ]
     },
@@ -803,6 +858,216 @@
           "capability": null,
           "tier": "optional",
           "kind": "write"
+        },
+        {
+          "tool": "devices_replace",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "devices_select",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "devices_chain_list",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "devices_chain_enter",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "devices_chain_navigate",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "devices_layer_list",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "devices_layer_set",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "devices_remote_list",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "devices_remote_define",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "devices_remote_delete",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "devices_remote_pages_list",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "devices_remote_page_select",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "devices_sidechain_get",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "devices_sidechain_set",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "devices_sampler_get",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "devices_sampler_set",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "devices_sampler_slices_edit",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "devices_sampler_zones_set",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "devices_param_bind",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "devices_param_increment",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "devices_param_reset",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "devices_plugin_health",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "browser_open",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "browser_state",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "browser_filter_set",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "browser_select",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "browser_navigate",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "browser_commit",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "browser_cancel",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "presets_save",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "presets_inspect",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "presets_audition",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "preset_index_refresh",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "samples_preview",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "samples_suggest",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
         }
       ]
     },
@@ -870,6 +1135,102 @@
           "capability": null,
           "tier": "optional",
           "kind": "write"
+        },
+        {
+          "tool": "mixer_group_tracks",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "mixer_ungroup_tracks",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "mixer_move_track",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "mixer_track_properties_set",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "mixer_routing_get",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "mixer_routing_set",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "mixer_select_track",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "mixer_bank_scroll",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "mixer_track_tree",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "mixer_bounce_track",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "mixer_clear_solo",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "mixer_unmute_all",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "mixer_unarm_all",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "mixer_gain_stage",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "mixer_mastering_chain",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "mixer_recipe",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
         }
       ]
     },
@@ -922,6 +1283,72 @@
         },
         {
           "tool": "analyze_master",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "check_tuning",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "fix_tuning",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "masking_report",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "masking_fix",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "mix_audit",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "ab_test",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "references_list",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "references_add",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "references_remove",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "references_compare",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "read_pcm",
           "capability": null,
           "tier": "optional",
           "kind": "read"
@@ -1010,6 +1437,54 @@
           "capability": null,
           "tier": "optional",
           "kind": "write"
+        },
+        {
+          "tool": "midi_panic",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "note_input_set_latch",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "note_input_map_aftertouch",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "note_input_set_source",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "note_input_get",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "midi_status",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "note_play_on_track",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "midi_playing_get",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
         }
       ]
     },
@@ -1065,6 +1540,24 @@
           "capability": null,
           "tier": "optional",
           "kind": "write"
+        },
+        {
+          "tool": "project_list",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "project_analyze",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "project_report",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
         }
       ]
     },
@@ -1209,6 +1702,66 @@
           "capability": null,
           "tier": "optional",
           "kind": "read"
+        },
+        {
+          "tool": "editor_show_clip",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "editor_zoom",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "panel_set_visibility",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "device_window_open",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "device_view_set",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "cursor_select",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "cursor_navigate",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "cursor_state_get",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "clipboard_action",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "piano_roll_render",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
         }
       ]
     },
@@ -1219,6 +1772,646 @@
       "tools": [],
       "contractOnly": true,
       "note": "Cross-cutting result/guard contract (verification, expected_value, expected_chain, preconditions, snapshot/rollback journal); no canonical tools."
+    },
+    {
+      "id": "bitwig-mcp-ext-settings/v0",
+      "type": "extension",
+      "capabilities": [],
+      "tools": [
+        {
+          "tool": "transport_settings_get",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "transport_settings_set",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "transport_navigate",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "project_settings_get",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "project_settings_set",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "groove_get",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "groove_set",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "workspace_get",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "workspace_set",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "app_settings_get",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "app_settings_set",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "app_settings_list",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        }
+      ]
+    },
+    {
+      "id": "bitwig-mcp-ext-actions/v0",
+      "type": "extension",
+      "capabilities": [],
+      "tools": [
+        {
+          "tool": "actions_list",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "actions_invoke",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "actions_invoke_on_tracks",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "history_list",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        }
+      ]
+    },
+    {
+      "id": "bitwig-mcp-ext-composition/v0",
+      "type": "extension",
+      "capabilities": [],
+      "tools": [
+        {
+          "tool": "notes_transform",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "notes_generate",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "chord_detect",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "chord_library",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "chord_suggest",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "note_expressions_get",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "note_expressions_set",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "song_plan_get",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "song_plan_set",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "song_plan_build",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "project_transpose",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        }
+      ]
+    },
+    {
+      "id": "bitwig-mcp-ext-performance/v0",
+      "type": "extension",
+      "capabilities": [],
+      "tools": [
+        {
+          "tool": "perform_plan",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "perform_ramp",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "perform_status",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "perform_abort",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "record_automation",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "automation_lanes_list",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "automation_clip_insert",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "automation_ramp",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        }
+      ]
+    },
+    {
+      "id": "bitwig-mcp-ext-session-snapshots/v0",
+      "type": "extension",
+      "capabilities": [],
+      "tools": [
+        {
+          "tool": "session_snapshot_create",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "session_snapshot_get",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "session_snapshot_list",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "session_snapshot_diff",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "session_snapshot_restore",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "session_restore_track_states",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "engine_recover",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        }
+      ]
+    },
+    {
+      "id": "bitwig-mcp-ext-scenes/v0",
+      "type": "extension",
+      "capabilities": [],
+      "tools": [
+        {
+          "tool": "scenes_create",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "scenes_set",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "scenes_duplicate",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "scenes_delete",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "scenes_move",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "scenes_create_from_playing",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "scenes_stop",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "scenes_select",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "scenes_clips_list",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "scenes_playback_get",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "clip_playback_get",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "clip_playback_set",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "clip_playhead_get",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "clip_launch_options_set",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "clip_length_get",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        }
+      ]
+    },
+    {
+      "id": "bitwig-mcp-ext-library/v0",
+      "type": "extension",
+      "capabilities": [],
+      "tools": [
+        {
+          "tool": "library_file_search",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "inspect_midi_file",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "inspect_plugin_file",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "inspect_device_file",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "plugins_list",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "plugin_index_refresh",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "vst_status",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "manual_search",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "manual_section",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "device_manual",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "device_units_get",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "bookmark_add",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "bookmark_list",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "bookmark_remove",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        }
+      ]
+    },
+    {
+      "id": "bitwig-mcp-ext-modding/v0",
+      "type": "extension",
+      "capabilities": [],
+      "tools": [
+        {
+          "tool": "mod_docs",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "mod_read_file",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "mod_write_file",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "mod_build",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "mod_install",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        }
+      ]
+    },
+    {
+      "id": "bitwig-mcp-ext-protocol/v0",
+      "type": "extension",
+      "capabilities": [],
+      "tools": [
+        {
+          "tool": "resources_list",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "resource_read",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "prompts_list",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "prompt_get",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "events_subscribe",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "events_unsubscribe",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "bridge_info",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "bridge_ping",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "bridge_log_set",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "bridge_refresh_devices",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        }
+      ]
+    },
+    {
+      "id": "bitwig-mcp-ext-governance/v0",
+      "type": "extension",
+      "capabilities": [],
+      "tools": [
+        {
+          "tool": "policy_get",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "plan_create",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "plan_approve",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "plan_status",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "plan_abort",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "changes_journal_get",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "changes_journal_rollback",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "daw_targets_list",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "daw_transfer",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        }
+      ]
     }
   ],
   "mappings": {

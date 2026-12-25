@@ -30,6 +30,7 @@ Profile capability tags:
 | `arrangement-print` | `print_slot_to_arrangement` (optional) |
 | `pad-devices` | `assign_drum_machine`, `list_native_devices`, `insert_pad_device`, `delete_pad_device`, `load_sample_to_pad` |
 | `pad-params` | `inspect_pad_params`, `set_pad_param` |
+| `pad-bank` | `inspect_pad_bank`, `select_pad_bank`, `scroll_pad_bank`, `clear_pad_mutes`, `clear_pad_solos` |
 | `pattern-edit` | `read_clip_notes`, `adjust_drum_pattern`, `edit_clip_notes` |
 | `clip-properties` | `clip_properties` |
 
@@ -57,6 +58,11 @@ Profile capability tags:
 | `adjust_drum_pattern` | `pattern-edit` | write | `adjust_drum_pattern(slot, track_name?, track_index?, name?, timing_offset_ms=0, timing_offset_beats=0, quantize_grid_beats?, quantize_strength=1.0, swing=0, swing_grid_beats=0.25, humanize_ms=0, humanize_velocity=0, velocity_scale=1.0, velocity_offset=0, velocity_gamma=1.0, duration_scale=1.0, duration_beats?, duration_offset_beats=0, per_pad?, length_beats?, seed?, dry_run=false, verify=true, max_report=20) -> Result` |
 | `edit_clip_notes` | `pattern-edit` | write | `edit_clip_notes(slot, track_name?, track_index?, edits?, add_notes?, delete_notes?, name?, length_beats?, dry_run=false, verify=true, max_report=20) -> Result` |
 | `clip_properties` | `clip-properties` | read/write | `clip_properties(slot, track_name?, track_index?, loop_enabled?, loop_start_beats?, loop_length_beats?, play_start_beats?, play_stop_beats?, name?, shuffle?, accent?) -> Result` |
+| `inspect_pad_bank` | `pad-bank` | read | `inspect_pad_bank(track_name?, track_index?, start_key?, limit?) -> PadBank` |
+| `select_pad_bank` | `pad-bank` | write | `select_pad_bank(start_key, track_name?, track_index?) -> Result` |
+| `scroll_pad_bank` | `pad-bank` | write | `scroll_pad_bank(delta, track_name?, track_index?) -> PadBank` |
+| `clear_pad_mutes` | `pad-bank` | write | `clear_pad_mutes(track_name?, track_index?) -> Result` |
+| `clear_pad_solos` | `pad-bank` | write | `clear_pad_solos(track_name?, track_index?) -> Result` |
 
 ### 2.1 `inspect_drum_kit`
 
@@ -219,4 +225,4 @@ Profile fixtures extend core fixture format with:
 - expected pattern/snapshot fields normalized legally (see [`../fixtures/README.md`](../fixtures/README.md));
 - write cases with `preconditions`/`postconditions` and disposable-session or snapshot/undo cleanup.
 
-Minimum fixture coverage for a profile claim: one happy-path and one negative/precondition case per advertised capability; at least one `slot_occupied` and one snapshot restore case for `snapshots`/`drum-grid` claims; at least one `pad_occupied`/overwrite case for `pad-devices`; at least one `clip_overlap` or `not_notes_clip` case for `arrangement-print` when offline print is advertised.
+Minimum fixture coverage for a profile claim: one happy-path and one negative/precondition case per advertised capability; at least one `slot_occupied` and one snapshot restore case for `snapshots`/`drum-grid` claims; at least one `pad_occupied`/overwrite case for `pad-devices`; at least one bank-window/clear-mute-or-solo case for `pad-bank`; at least one `clip_overlap` or `not_notes_clip` case for `arrangement-print` when offline print is advertised.
