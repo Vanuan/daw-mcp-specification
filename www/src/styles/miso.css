@@ -568,13 +568,14 @@
 .miso-presets-panel {
   position: absolute;
   top: calc(100% + 6px);
-  right: 0;
+  left: 0;
   z-index: 45;
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: 6px;
-  min-width: 170px;
+  min-width: 250px;
+  max-width: calc(100vw - 24px);
   padding: 8px;
   border: 1px solid var(--miso-panel-border);
   border-radius: 12px;
@@ -584,6 +585,42 @@
 
 .miso-presets-panel .btn {
   justify-content: flex-start;
+}
+
+.miso-presets-heading {
+  margin-top: 2px;
+  color: var(--text-faint);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.miso-presets-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.miso-presets-grid .btn {
+  justify-content: center;
+  padding: 4px 6px;
+}
+
+.miso-presets-panel .btn.is-active {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.miso-presets-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--miso-panel-border);
 }
 
 .miso-orient-popover {

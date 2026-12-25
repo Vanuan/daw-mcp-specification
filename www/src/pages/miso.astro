@@ -138,9 +138,28 @@ import '../styles/miso.css';
               <details class="miso-presets-popover" id="qwertyPresetPopover">
                 <summary class="miso-presets-summary">Presets ▾</summary>
                 <div class="miso-presets-panel">
-                  <button id="presetQwerty" class="btn btn-sm" type="button">Default QWERTY</button>
-                  <button id="presetExtras" class="btn btn-sm" type="button">Fill Extras</button>
-                  <button id="presetClear" class="btn btn-sm btn-danger" type="button">Clear Layer</button>
+                  <span class="miso-presets-heading">Key layout</span>
+                  <div class="miso-presets-grid">
+                    <button id="presetQwerty" class="btn btn-sm" type="button" data-typing-layout="qwerty">QWERTY</button>
+                    <button class="btn btn-sm" type="button" data-typing-layout="dvorak">Dvorak</button>
+                    <button class="btn btn-sm" type="button" data-typing-layout="colemak">Colemak</button>
+                    <button class="btn btn-sm" type="button" data-typing-layout="azerty">AZERTY</button>
+                    <button class="btn btn-sm" type="button" data-typing-layout="qwertz">QWERTZ</button>
+                  </div>
+                  <span class="miso-presets-heading">Key colors</span>
+                  <div class="miso-presets-grid">
+                    <button class="btn btn-sm" type="button" data-typing-color="default">Segments</button>
+                    <button class="btn btn-sm" type="button" data-typing-color="pastel">Pastel</button>
+                    <button class="btn btn-sm" type="button" data-typing-color="ocean">Ocean</button>
+                    <button class="btn btn-sm" type="button" data-typing-color="sunset">Sunset</button>
+                    <button class="btn btn-sm" type="button" data-typing-color="mono">Mono</button>
+                    <button class="btn btn-sm" type="button" data-typing-color="neon">Neon</button>
+                  </div>
+                  <div class="miso-presets-edit miso-remap-only">
+                    <span class="miso-presets-heading">Edit layer</span>
+                    <button id="presetExtras" class="btn btn-sm" type="button">Fill Extras</button>
+                    <button id="presetClear" class="btn btn-sm btn-danger" type="button">Clear Layer</button>
+                  </div>
                 </div>
               </details>
             </div>
@@ -514,6 +533,16 @@ TL.0 = #ff9f43"></textarea>
     return l <= 1 ? '0.56' : l === 2 ? '0.47' : l === 3 ? '0.39' : l === 4 ? '0.34' : l === 5 ? '0.30' : '0.25';
   }
 
+  function isDarkHex(color: string) {
+    const match = /^#?([0-9a-f]{6})$/i.exec(color.trim());
+    if (!match) return false;
+    const n = parseInt(match[1], 16);
+    const r = (n >> 16) & 255;
+    const g = (n >> 8) & 255;
+    const b = n & 255;
+    return (r * 299 + g * 587 + b * 114) / 1000 < 140;
+  }
+
   function noteLabelFor(midi: unknown) {
     if (!Number.isFinite(Number(midi))) return '';
     return midiToName(Number(midi) + octave * 12);
@@ -662,13 +691,17 @@ TL.0 = #ff9f43"></textarea>
         return;
       }
       if (playDomain === 'qwerty') {
+        const accent = String(cfg.qwertyAccents?.[keyId] || '').trim();
+        const labelFill = accent
+          ? (isDarkHex(accent) ? '#f4f4f5' : '#1f1f1f')
+          : (darkTheme ? '#f4f4f5' : '#1f1f1f');
         label.textContent = qLabel;
         label.setAttribute('font-size', playFontSize(qLabel));
-        label.setAttribute('fill', darkTheme ? '#f4f4f5' : '#1f1f1f');
+        label.setAttribute('fill', labelFill);
         sub.textContent = '';
         sub.setAttribute('opacity', '0');
         label.setAttribute('y', Number(hex.cy).toFixed(3));
-        polygon.setAttribute('fill', `var(--play-seg-${Number(hex.segId) || 0})`);
+        polygon.setAttribute('fill', accent || `var(--play-seg-${Number(hex.segId) || 0})`);
         return;
       }
       const midi = cfg.notes?.[keyId];

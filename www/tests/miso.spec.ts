@@ -96,6 +96,33 @@ test.describe('MISO prototype', () => {
     await expect(page.locator('#miso-text-output')).toHaveValue('q\np');
   });
 
+  test('Typing presets change key layout and key colors', async ({ page }) => {
+    await gotoMiso(page);
+    await page.click('#mappingTabs [data-mapping-target="qwerty"]');
+    await page.click('#qwertyPresetPopover > summary');
+
+    await expect(page.locator('[data-typing-layout="qwerty"]')).toHaveClass(/is-active/);
+    await expect(page.locator('[data-typing-color="default"]')).toHaveClass(/is-active/);
+    await expect(page.locator('#presetExtras')).toBeHidden();
+
+    const before = await hexLabels(page, 124);
+    const qIndex = before.indexOf('Q');
+    expect(qIndex).toBeGreaterThanOrEqual(0);
+
+    await page.click('[data-typing-layout="dvorak"]');
+    await expect(page.locator('[data-typing-layout="dvorak"]')).toHaveClass(/is-active/);
+    await expect.poll(async () => (await hexLabels(page, 124))[qIndex]).toBe("'");
+
+    const fillBefore = await firstPlayFill(page);
+    await page.click('[data-typing-color="ocean"]');
+    await expect(page.locator('[data-typing-color="ocean"]')).toHaveClass(/is-active/);
+    await expect.poll(async () => firstPlayFill(page)).not.toBe(fillBefore);
+    expect(await firstPlayFill(page)).toMatch(/^#[0-9a-f]{6}$/i);
+
+    await page.click('#miso-edit-toggle');
+    await expect(page.locator('#presetExtras')).toBeVisible();
+  });
+
   test('Music Play plays notes and responds to presets and tuning', async ({ page }) => {
     await gotoMiso(page);
     await expect.poll(async () => (await hexLabels(page, 6)).filter(Boolean).length).toBeGreaterThan(0);

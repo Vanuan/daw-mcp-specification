@@ -63,6 +63,7 @@ export interface MisoConfig {
   viewBox: string;
   hexes: MisoHex[];
   qwerty: Record<string, string>;
+  qwertyAccents: Record<string, string>;
   notes: Record<string, number>;
   colors: Record<string, string>;
   colorPreset: ColorPresetSetting;

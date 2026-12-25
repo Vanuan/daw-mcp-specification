@@ -214,6 +214,14 @@ import '../styles/miso-remapper.css';
     serializeDslDocument,
   } from '../lib/miso/dsl';
   import { getMisoController } from '../lib/miso/store';
+  import {
+    normalizeTypingColorPreset,
+    normalizeTypingLayout,
+    TYPING_COLOR_LABELS,
+    TYPING_LAYOUT_LABELS,
+    typingColorPresetFor,
+    typingLayoutFor,
+  } from '../lib/miso/typing';
 
   interface HexNode {
     g: SVGGElement;
@@ -730,6 +738,28 @@ import '../styles/miso-remapper.css';
       if (readout) readout.textContent = `${formatAnimationSpeed(animation.speed)}×`;
     }
 
+    function syncTypingPresetsUI() {
+      if (!state || !hexes) return;
+      const layerMap = state.layers[state.activeLayer] || {};
+      const sameLayer = (candidate: LayerMap) =>
+        hexes.every((h) => (layerMap[h.keyId] || '').trim() === (candidate[h.keyId] || '').trim());
+      document.querySelectorAll<HTMLButtonElement>('[data-typing-layout]').forEach((b) => {
+        const preset = normalizeTypingLayout(b.dataset.typingLayout);
+        const active = preset ? sameLayer(typingLayoutFor(defaultLayer0, preset)) : false;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      const accents = state.accents[state.activeLayer] || {};
+      const sameAccents = (candidate: AccentMap) =>
+        hexes.every((h) => (accents[h.keyId] || '') === (candidate[h.keyId] || ''));
+      document.querySelectorAll<HTMLButtonElement>('[data-typing-color]').forEach((b) => {
+        const preset = normalizeTypingColorPreset(b.dataset.typingColor);
+        const active = preset ? sameAccents(typingColorPresetFor(hexes, preset)) : false;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
+
     function getReference2x2(): Board {
       const refStack = normalizeStack({ topology: '2x2', rot: 0, level: 'auto' });
       const key = stackKey(refStack);
@@ -942,10 +972,13 @@ import '../styles/miso-remapper.css';
       if (!board) return null;
       const layer: LayerMap = state.layers[state.activeLayer] || {};
       const qwerty: Record<string, string> = {};
+      const qwertyAccents: Record<string, string> = {};
       const notes: NoteMap = {};
       const colors: ColorMap = {};
       hexes.forEach((h) => {
         qwerty[h.keyId] = (layer[h.keyId] || '').trim();
+        const accent = (state.accents[state.activeLayer]?.[h.keyId] || '').trim();
+        if (accent) qwertyAccents[h.keyId] = accent;
         const midi = state.notes?.[h.keyId];
         if (Number.isFinite(Number(midi))) notes[h.keyId] = Math.round(Number(midi));
         const color = parseColor(state.colors?.[h.keyId]);
@@ -976,6 +1009,7 @@ import '../styles/miso-remapper.css';
           verts: h.verts.map((v) => ({ x: v.x, y: v.y })),
         })),
         qwerty,
+        qwertyAccents,
         notes,
         colors,
         colorPreset: state.colorPreset || 'custom',
@@ -1074,6 +1108,7 @@ import '../styles/miso-remapper.css';
       syncMusicPresetUI();
       syncColorPresetUI();
       syncColorAnimationUI();
+      syncTypingPresetsUI();
       emitConfig();
     }
 
@@ -1983,12 +2018,34 @@ import '../styles/miso-remapper.css';
     }
     byId('btnUndo').addEventListener('click', performUndo);
     byId('btnRedo').addEventListener('click', performRedo);
-    byId('presetQwerty').addEventListener('click', () => {
+    function applyTypingLayout(kind: string) {
+      const preset = normalizeTypingLayout(kind);
+      if (!preset) return;
       pushUndo();
-      state.layers[state.activeLayer] = { ...defaultLayer0 };
+      state.layers[state.activeLayer] = typingLayoutFor(defaultLayer0, preset);
       saveState();
       renderKeyboard();
-      showToast('Applied Default QWERTY');
+      showToast(`Applied ${TYPING_LAYOUT_LABELS[preset]} layout`);
+    }
+    document.querySelectorAll<HTMLButtonElement>('[data-typing-layout]').forEach((b) => {
+      b.addEventListener('click', () => applyTypingLayout(b.dataset.typingLayout || ''));
+    });
+
+    function applyTypingColors(kind: string) {
+      const preset = normalizeTypingColorPreset(kind);
+      if (!preset) return;
+      pushUndo();
+      state.accents[state.activeLayer] = typingColorPresetFor(hexes, preset);
+      saveState();
+      renderKeyboard();
+      showToast(
+        preset === 'default'
+          ? 'Typing colors reset to segments'
+          : `Applied ${TYPING_COLOR_LABELS[preset]} key colors`,
+      );
+    }
+    document.querySelectorAll<HTMLButtonElement>('[data-typing-color]').forEach((b) => {
+      b.addEventListener('click', () => applyTypingColors(b.dataset.typingColor || ''));
     });
     byId('presetExtras').addEventListener('click', () => {
       pushUndo();
