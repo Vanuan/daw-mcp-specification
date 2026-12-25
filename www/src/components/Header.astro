@@ -1,0 +1,86 @@
+---
+import Logo from './Logo.astro';
+import { SITE, href } from '../lib/site';
+
+interface Props {
+  current?: string;
+}
+const { current = '' } = Astro.props;
+
+const navItems = [
+  { label: 'Core Specification', path: '/docs/bitwig-mcp-core/v0/', match: '/docs/bitwig-mcp-core/' },
+  { label: 'How It Works', path: '/#how-it-works', match: null },
+  { label: 'DAW Profiles', path: '/#profiles', match: null },
+  { label: 'Extensions', path: '/docs/extensions/', match: '/docs/extensions' },
+  { label: 'Conformance Suite', path: '/docs/conformance/', match: '/docs/conformance' },
+  { label: 'Benchmark Scoreboard', path: '/#benchmark', match: null },
+  { label: 'Docs', path: '/docs/overview/', match: '/docs/overview/' },
+];
+
+function isActive(item: { match: string | null }) {
+  if (!item.match) return false;
+  return current.startsWith(href(item.match));
+}
+---
+
+<header class="site-header">
+  <div class="site-header-inner container">
+    <a class="brand" href={href('/')} aria-label={`${SITE.name} home`}>
+      <Logo size={40} />
+      <span class="brand-text">
+        <span class="brand-name">DAW MCP</span>
+        <span class="brand-version">Specification &amp; Benchmark</span>
+      </span>
+    </a>
+
+    <nav class="top-nav" aria-label="Primary">
+      {
+        navItems.map((item) => (
+          <a
+            href={href(item.path)}
+            class:list={['top-nav-link', { active: isActive(item) }]}
+            aria-current={isActive(item) ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="header-actions">
+      <span class="version-pill" title={`${SITE.status} · ${SITE.date}`}>
+        <span class="version-dot"></span>
+        {SITE.profileVersion}
+      </span>
+
+      <a class="github-pill" href={SITE.repo} target="_blank" rel="noreferrer" aria-label="Source on GitHub">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+        </svg>
+        <span class="github-pill-label">Source</span>
+      </a>
+
+      <button class="header-icon-btn" type="button" data-search-open aria-label="Search documentation" title="Search documentation">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-3.5-3.5"></path>
+        </svg>
+      </button>
+
+      <button class="header-icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Toggle color theme">
+        <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+        </svg>
+        <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8Z"></path>
+        </svg>
+      </button>
+
+      <a class="header-cta" href={href('/docs/bitwig-mcp-core/v0/')}>
+        <span class="header-cta-full">Read the spec</span>
+        <span class="header-cta-short">Spec</span>
+      </a>
+    </div>
+  </div>
+</header>

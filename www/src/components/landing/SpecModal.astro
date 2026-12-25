@@ -1,0 +1,128 @@
+<dialog class="lp-modal" id="spec-modal" aria-labelledby="spec-modal-title">
+  <div class="lp-modal-card">
+    <div class="lp-modal-head">
+      <div>
+        <span class="lp-modal-badge" id="modal-badge">bitwig-mcp-core/v0</span>
+        <h3 id="spec-modal-title">Core contract</h3>
+      </div>
+      <button type="button" class="lp-modal-close" data-close-modal aria-label="Close modal">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <div class="lp-modal-body" id="modal-body"></div>
+    <div class="lp-modal-foot">
+      <span class="lp-modal-note">
+        Verification states: <strong class="v-ok">verified</strong> ·
+        <strong class="v-warn">acknowledged</strong> ·
+        <strong class="v-err">unknown</strong>
+      </span>
+      <button type="button" class="lp-btn lp-btn-dark lp-btn-sm" data-close-modal>Close</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const specContent: Record<string, { badge: string; title: string; html: string }> = {
+    overview: {
+      badge: 'bitwig-mcp-core/v0 · Normative Core Profile',
+      title: 'Core universe (12 required tools + optional track-edit)',
+      html: `
+        <p><strong>Transport-neutral contract:</strong> HTTP, TCP, OSC, BLE MIDI bridges, controller scripts, or stdio wrappers are backend details. Conformance is defined strictly by observable MCP behavior.</p>
+        <pre class="lp-code">{
+  "ok": true,
+  "backend": "bitwig",
+  "verification": "verified",
+  "data": {
+    "spec": "bitwig-mcp-core/v0",
+    "capabilities": ["health", "session", "transport", "tracks", "scenes", "clip-slots", "clip-notes", "devices"],
+    "conformance": "core/full"
+  }
+}</pre>
+        <p class="lp-modal-small"><strong>Safety invariants:</strong> validate before mutation · no implicit overwrite · no silent fallback · unknown is sticky (never auto-retry).</p>
+      `,
+    },
+    transport: {
+      badge: '01 · Session & Transport',
+      title: 'transport · get_session · server_status',
+      html: `
+        <p>Controls global playback, tempo (20..999 BPM), playhead position in beats, looping, recording, and undo/redo. <code>get_session</code> returns a bounded snapshot of transport, tracks, scenes, and occupied clip slots.</p>
+        <pre class="lp-code">// Canonical transport actions
+["play", "stop", "continue", "toggle_play", "restart",
+ "record", "set_tempo", "set_position", "toggle_loop",
+ "undo", "redo"]</pre>
+        <p class="lp-modal-small"><strong>Errors:</strong> <code>unsupported_action</code>, <code>backend_unavailable</code>, <code>bad_request</code></p>
+      `,
+    },
+    tracks: {
+      badge: '02 · Tracks & Signal Flow',
+      title: 'list_tracks · list_scenes · launch_scene',
+      html: `
+        <p>Deterministic target resolution by <code>track_id</code>, <code>track_index</code>, or exact <code>track_name</code>. Servers MUST NOT silently retarget a call when a selector is ambiguous or stale.</p>
+        <pre class="lp-code">{
+  "scene": { "index": 4, "name": "Chorus" },
+  "launched": true,
+  "transport": { "playing": true, "positionBeats": 16.0 }
+}</pre>
+        <p class="lp-modal-small"><strong>Errors:</strong> <code>track_not_found</code>, <code>ambiguous_track</code>, <code>scene_not_found</code>, <code>ambiguous_scene</code></p>
+      `,
+    },
+    clips: {
+      badge: '03 · Clips & MIDI Performance',
+      title: 'read_clip · write_clip · launch_clip',
+      html: `
+        <p>Reads and writes MIDI notes (<code>pitch 0..127</code>, <code>startBeats</code>, <code>durationBeats</code>, <code>velocity 1..127</code>). Writing to an occupied slot with <code>overwrite=false</code> MUST fail with <code>slot_occupied</code>.</p>
+        <pre class="lp-code">{
+  "track": { "index": 1, "name": "Rhodes" },
+  "slot": 0,
+  "mode": "replace",
+  "noteCount": 14,
+  "clip": { "name": "4-Bar Rhodes", "loopLengthBeats": 16.0 }
+}</pre>
+        <p class="lp-modal-small"><strong>Errors:</strong> <code>slot_occupied</code>, <code>invalid_slot</code>, <code>no_clip</code>, <code>bad_request</code></p>
+      `,
+    },
+    devices: {
+      badge: '04 · Devices & Sound Shaping',
+      title: 'list_devices · set_device_param',
+      html: `
+        <p>Lists devices and sets normalized parameters (<code>0.0..1.0</code>) with optional <code>expected_current</code> precondition guards and remote-control <code>page_index</code> support.</p>
+        <pre class="lp-code">{
+  "track": { "index": 1, "name": "Rhodes" },
+  "device": { "index": 0, "name": "Filter" },
+  "param": { "index": 0, "name": "Cutoff", "pageIndex": 0 },
+  "value": 0.62,
+  "displayed": "1.42 kHz"
+}</pre>
+        <p class="lp-modal-small"><strong>Errors:</strong> <code>device_not_found</code>, <code>ambiguous_device</code>, <code>param_not_found</code>, <code>ambiguous_param</code>, <code>page_not_found</code>, <code>precondition_failed</code></p>
+      `,
+    },
+  };
+
+  const modal = document.getElementById('spec-modal') as HTMLDialogElement | null;
+  const badge = document.getElementById('modal-badge');
+  const title = document.getElementById('spec-modal-title');
+  const body = document.getElementById('modal-body');
+
+  function openSpecModal(key: string) {
+    const data = specContent[key] ?? specContent.overview;
+    if (badge) badge.textContent = data.badge;
+    if (title) title.textContent = data.title;
+    if (body) body.innerHTML = data.html;
+    if (modal && !modal.open) modal.showModal();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-open-spec]').forEach((trigger) => {
+    trigger.addEventListener('click', () => openSpecModal(trigger.dataset.openSpec ?? 'overview'));
+  });
+
+  modal?.querySelectorAll('[data-close-modal]').forEach((button) => {
+    button.addEventListener('click', () => modal.close());
+  });
+
+  modal?.addEventListener('click', (event) => {
+    if (event.target === modal) modal.close();
+  });
+</script>

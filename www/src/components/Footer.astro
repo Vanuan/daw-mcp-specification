@@ -1,0 +1,49 @@
+---
+import { SITE, href } from '../lib/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <strong>DAW MCP Specification</strong>
+      <p>
+        Independent and not owned by any single vendor. Conformance claims are backed by fixtures in the
+        specification repository.
+      </p>
+      <p class="footer-status">
+        <span class="status-dot"></span>
+        {SITE.profileVersion} · {SITE.status} · {SITE.date}
+      </p>
+    </div>
+
+    <div class="footer-column">
+      <h3>Specification</h3>
+      <a href={href('/docs/overview/')}>Overview</a>
+      <a href={href('/docs/bitwig-mcp-core/v0/')}>Core profile</a>
+      <a href={href('/docs/profiles/drum-machine/')}>Drum Machine profile</a>
+      <a href={href('/docs/extensions/')}>Extensions</a>
+    </div>
+
+    <div class="footer-column">
+      <h3>Verify</h3>
+      <a href={href('/docs/conformance/')}>Conformance suite</a>
+      <a href={href('/docs/conformance/tool-matrix/')}>Tool matrix</a>
+      <a href={href('/docs/bench/')}>Benchmark</a>
+      <a href={href('/docs/bench/eval/')}>Evaluation runner</a>
+    </div>
+
+    <div class="footer-column">
+      <h3>Repository</h3>
+      <a href={SITE.repo} target="_blank" rel="noreferrer">GitHub source ↗</a>
+      <a href={`${SITE.repo}/issues`} target="_blank" rel="noreferrer">Issues ↗</a>
+      <a href={href('/spec/conformance/tool-matrix.json')}>tool-matrix.json</a>
+      <a href={href('/docs/fixtures/')}>Fixtures</a>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <span>© {year} DAW MCP Specification contributors</span>
+    <span>Transport-neutral · Capability-scoped · Fixture-verified</span>
+  </div>
+</footer>

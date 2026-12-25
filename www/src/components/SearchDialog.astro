@@ -1,0 +1,179 @@
+<dialog class="search-dialog" data-search-dialog aria-label="Search documentation">
+  <div class="search-panel">
+    <div class="search-input-row">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="m20 20-3.5-3.5"></path>
+      </svg>
+      <input
+        type="search"
+        placeholder="Search the specification…"
+        autocomplete="off"
+        spellcheck="false"
+        data-search-input
+        aria-label="Search the specification"
+      />
+      <kbd>Esc</kbd>
+    </div>
+    <div class="search-results" data-search-results>
+      <p class="search-hint">Type to search across every document. Try “capabilities”, “snapshot”, or “fixtures”.</p>
+    </div>
+    <div class="search-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+      <span><kbd>↵</kbd> open</span>
+      <span><kbd>esc</kbd> close</span>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  interface SearchItem {
+    title: string;
+    description: string;
+    section: string;
+    sectionLabel: string;
+    href: string;
+    text: string;
+  }
+
+  const dialog = document.querySelector<HTMLDialogElement>('[data-search-dialog]');
+  const input = document.querySelector<HTMLInputElement>('[data-search-input]');
+  const resultsEl = document.querySelector<HTMLElement>('[data-search-results]');
+  const base = document.documentElement.dataset.base ?? '/';
+
+  let index: SearchItem[] = [];
+  let loadPromise: Promise<void> | null = null;
+  let selected = 0;
+  let matches: SearchItem[] = [];
+
+  async function loadIndex() {
+    if (index.length) return;
+    if (!loadPromise) {
+      loadPromise = fetch(`${base.replace(/\/$/, '')}/search-index.json`)
+        .then((response) => response.json())
+        .then((data: SearchItem[]) => {
+          index = data;
+        })
+        .catch(() => {
+          index = [];
+        });
+    }
+    await loadPromise;
+  }
+
+  function escapeHtml(value: string): string {
+    return value
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;');
+  }
+
+  function scoreItem(item: SearchItem, tokens: string[]): number {
+    const title = item.title.toLowerCase();
+    const description = item.description.toLowerCase();
+    const section = item.sectionLabel.toLowerCase();
+    const text = item.text.toLowerCase();
+    let score = 0;
+    for (const token of tokens) {
+      if (title.includes(token)) score += 12;
+      if (description.includes(token)) score += 6;
+      if (section.includes(token)) score += 2;
+      const occurrences = text.split(token).length - 1;
+      if (occurrences) score += Math.min(occurrences, 5);
+      if (!title.includes(token) && !description.includes(token) && !text.includes(token)) {
+        return 0;
+      }
+    }
+    return score;
+  }
+
+  function render() {
+    if (!resultsEl) return;
+    if (!matches.length) {
+      const query = input?.value.trim() ?? '';
+      resultsEl.innerHTML = query
+        ? `<p class="search-hint">No documents match “${escapeHtml(query)}”.</p>`
+        : `<p class="search-hint">Type to search across every document. Try “capabilities”, “snapshot”, or “fixtures”.</p>`;
+      return;
+    }
+    resultsEl.innerHTML = matches
+      .map((item, index) => {
+        const active = index === selected ? ' active' : '';
+        return `<a class="search-result${active}" href="${item.href}" data-search-result="${index}">
+          <span class="search-result-meta">${escapeHtml(item.sectionLabel)}</span>
+          <span class="search-result-title">${escapeHtml(item.title)}</span>
+          <span class="search-result-desc">${escapeHtml(item.description)}</span>
+        </a>`;
+      })
+      .join('');
+  }
+
+  function search(query: string) {
+    const tokens = query
+      .toLowerCase()
+      .split(/\s+/)
+      .map((token) => token.trim())
+      .filter(Boolean);
+    if (!tokens.length) {
+      matches = [];
+      render();
+      return;
+    }
+    matches = index
+      .map((item) => ({ item, score: scoreItem(item, tokens) }))
+      .filter((entry) => entry.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 10)
+      .map((entry) => entry.item);
+    selected = 0;
+    render();
+  }
+
+  async function openSearch() {
+    if (!dialog) return;
+    if (!dialog.open) dialog.showModal();
+    input?.focus();
+    input?.select();
+    await loadIndex();
+    if (input?.value.trim()) search(input.value);
+  }
+
+  document.querySelectorAll('[data-search-open]').forEach((button) => {
+    button.addEventListener('click', openSearch);
+  });
+
+  input?.addEventListener('input', () => search(input.value));
+
+  dialog?.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+
+  dialog?.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      // Input[type=search] clears itself on Escape; close the dialog instead.
+      event.preventDefault();
+      dialog.close();
+    } else if (event.key === 'ArrowDown' && matches.length) {
+      event.preventDefault();
+      selected = (selected + 1) % matches.length;
+      render();
+      resultsEl?.querySelector('.active')?.scrollIntoView({ block: 'nearest' });
+    } else if (event.key === 'ArrowUp' && matches.length) {
+      event.preventDefault();
+      selected = (selected - 1 + matches.length) % matches.length;
+      render();
+      resultsEl?.querySelector('.active')?.scrollIntoView({ block: 'nearest' });
+    } else if (event.key === 'Enter' && matches[selected]) {
+      event.preventDefault();
+      window.location.href = matches[selected].href;
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      void openSearch();
+    }
+  });
+</script>

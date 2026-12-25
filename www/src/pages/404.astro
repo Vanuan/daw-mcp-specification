@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { href } from '../lib/site';
+---
+
+<BaseLayout title="Page not found" noindex>
+  <section class="not-found container">
+    <span class="eyebrow">404</span>
+    <h1>This route is not in the contract.</h1>
+    <p>The document may have moved, or the capability has not been specified yet.</p>
+    <div class="hero-actions">
+      <a class="button primary" href={href('/')}>Back to overview</a>
+      <a class="button ghost" href={href('/docs/overview/')}>Browse the docs</a>
+    </div>
+  </section>
+</BaseLayout>

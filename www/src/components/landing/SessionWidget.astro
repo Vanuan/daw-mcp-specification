@@ -1,0 +1,179 @@
+<section class="lp-session" aria-label="Interactive DAW MCP session">
+  <div class="lp-session-head">
+    <span class="lp-session-title">DAW MCP // ON-THE-GO INTERACTIVE SESSION</span>
+    <span class="lp-session-online"><i></i> Online</span>
+  </div>
+
+  <div class="lp-session-log" id="session-log" aria-live="polite">
+    <div class="lp-turn">
+      <div class="lp-avatar lp-avatar-user">M</div>
+      <div class="lp-turn-body">
+        <div class="lp-turn-name">Musician</div>
+        <div class="lp-bubble lp-bubble-user">
+          <span class="lp-mic-glyph" aria-hidden="true">🎙</span>
+          “Add a mellow 4-bar Rhodes progression on Track 2, duck the delay, and set filter cutoff to 1.4 kHz.”
+        </div>
+      </div>
+    </div>
+
+    <div class="lp-turn">
+      <div class="lp-avatar lp-avatar-mcp" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="6" y1="4" x2="6" y2="20"></line>
+          <line x1="12" y1="4" x2="12" y2="20"></line>
+          <line x1="18" y1="4" x2="18" y2="20"></line>
+          <circle cx="6" cy="14" r="2" fill="currentColor"></circle>
+          <circle cx="12" cy="8" r="2" fill="currentColor"></circle>
+          <circle cx="18" cy="16" r="2" fill="currentColor"></circle>
+        </svg>
+      </div>
+      <div class="lp-turn-body">
+        <div class="lp-turn-meta">
+          <span class="lp-turn-name">DAW MCP</span>
+          <span class="lp-turn-tools">write_clip · set_device_param</span>
+        </div>
+        <div class="lp-bubble lp-bubble-mcp">
+          <span class="lp-ok">✓ Executed:</span> Placed 4-bar Rhodes on Track 2. Delay ducked. Filter Cutoff set to 1.4 kHz.
+          <span class="lp-verified-tag">[✓ verified]</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <form class="lp-session-form" id="session-form">
+    <input
+      id="session-input"
+      type="text"
+      placeholder="Type a command or tap mic to speak..."
+      autocomplete="off"
+      aria-label="Type a command for DAW MCP"
+    />
+    <button type="button" class="lp-mic-btn" id="mic-btn" title="Insert a sample voice prompt" aria-label="Insert a sample voice prompt">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+        <line x1="12" y1="19" x2="12" y2="23"></line>
+        <line x1="8" y1="23" x2="16" y2="23"></line>
+      </svg>
+    </button>
+    <button type="submit" class="lp-send-btn">Send</button>
+  </form>
+</section>
+
+<script>
+  const voicePresets = [
+    'Set tempo to 112 BPM and loop bars 1 to 4',
+    'Launch Scene 2 "Chorus" and solo the Rhodes track',
+    'Write a 2-bar syncopated sub-bass line on Track 3',
+    'Lower Drum Machine Gain to -4.5 dB on Track 1',
+  ];
+  let presetIndex = 0;
+
+  const log = document.getElementById('session-log');
+  const form = document.getElementById('session-form') as HTMLFormElement | null;
+  const input = document.getElementById('session-input') as HTMLInputElement | null;
+  const micBtn = document.getElementById('mic-btn');
+
+  function escapeHtml(value: string) {
+    return value
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;');
+  }
+
+  function resolveCommand(cmd: string) {
+    const lower = cmd.toLowerCase();
+    if (/(tempo|bpm|loop|stop|play|position)/.test(lower)) {
+      const bpm = cmd.match(/\d+/)?.[0];
+      return {
+        tools: 'transport',
+        reply: `Transport updated (${bpm ? `${bpm} BPM` : 'state toggled'}). Loop and playhead synced.`,
+        hud: 'transport(action="set_tempo")',
+      };
+    }
+    if (/(scene|chorus|solo|mute|launch)/.test(lower)) {
+      return {
+        tools: 'launch_scene · list_tracks',
+        reply: 'Resolved scene and track target deterministically. Playback active with no silent retargeting.',
+        hud: 'launch_scene(scene_name="Chorus")',
+      };
+    }
+    if (/(filter|gain|cutoff|param|fx|delay)/.test(lower)) {
+      return {
+        tools: 'list_devices · set_device_param',
+        reply: 'Device parameter updated and confirmed with read-back verification.',
+        hud: 'set_device_param(param="Cutoff", value=0.62)',
+      };
+    }
+    return {
+      tools: 'write_clip · read_clip',
+      reply: 'Clip written safely (overwrite guard checked). MIDI notes read back and confirmed.',
+      hud: 'write_clip(track="Rhodes", slot=0, mode="replace")',
+    };
+  }
+
+  function appendTurn(text: string) {
+    if (!log || !text.trim()) return;
+    const user = escapeHtml(text.trim());
+    log.insertAdjacentHTML(
+      'beforeend',
+      `<div class="lp-turn">
+        <div class="lp-avatar lp-avatar-user">M</div>
+        <div class="lp-turn-body">
+          <div class="lp-turn-name">Musician</div>
+          <div class="lp-bubble lp-bubble-user">“${user}”</div>
+        </div>
+      </div>`,
+    );
+    log.scrollTop = log.scrollHeight;
+
+    const result = resolveCommand(text);
+    window.setTimeout(() => {
+      log.insertAdjacentHTML(
+        'beforeend',
+        `<div class="lp-turn">
+          <div class="lp-avatar lp-avatar-mcp" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="6" y1="4" x2="6" y2="20"></line>
+              <line x1="12" y1="4" x2="12" y2="20"></line>
+              <line x1="18" y1="4" x2="18" y2="20"></line>
+              <circle cx="6" cy="14" r="2" fill="currentColor"></circle>
+              <circle cx="12" cy="8" r="2" fill="currentColor"></circle>
+              <circle cx="18" cy="16" r="2" fill="currentColor"></circle>
+            </svg>
+          </div>
+          <div class="lp-turn-body">
+            <div class="lp-turn-meta">
+              <span class="lp-turn-name">DAW MCP</span>
+              <span class="lp-turn-tools">${result.tools}</span>
+            </div>
+            <div class="lp-bubble lp-bubble-mcp">
+              <span class="lp-ok">✓ Executed:</span> ${result.reply}
+              <span class="lp-verified-tag">[✓ verified]</span>
+            </div>
+          </div>
+        </div>`,
+      );
+      log.scrollTop = log.scrollHeight;
+    }, 280);
+  }
+
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!input?.value.trim()) return;
+    appendTurn(input.value);
+    input.value = '';
+  });
+
+  micBtn?.addEventListener('click', () => {
+    const prompt = voicePresets[presetIndex % voicePresets.length];
+    presetIndex += 1;
+    if (input) {
+      input.value = prompt;
+      input.focus();
+    }
+    appendTurn(prompt);
+    if (input) input.value = '';
+  });
+</script>

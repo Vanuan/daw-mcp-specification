@@ -1,0 +1,453 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroVisual from '../components/landing/HeroVisual.astro';
+import SessionWidget from '../components/landing/SessionWidget.astro';
+import SpecModal from '../components/landing/SpecModal.astro';
+import ConformanceModal from '../components/landing/ConformanceModal.astro';
+import { href } from '../lib/site';
+import { SECTIONS, labelForId, hrefForId, orderedDocs } from '../lib/docs';
+import statsJson from '../data/stats.json';
+import type { SiteStats } from '../lib/types';
+import '../styles/landing.css';
+
+const stats = statsJson as SiteStats;
+const docs = orderedDocs(await getCollection('docs'));
+const groups = SECTIONS.map((section) => ({
+  ...section,
+  docs: docs.filter((doc) => doc.data.section === section.id),
+})).filter((group) => group.docs.length > 0);
+
+const evalResult =
+  stats.results.find((result) => result.file === 'bitwig-core-mcp.1.0.0.json') ?? stats.results[0];
+const scoreboard = stats.scoreboard.slice(0, 12);
+const passingRuns = stats.results.filter(
+  (result) => result.fixturesTotal > 0 && result.fixturesPassed === result.fixturesTotal,
+).length;
+
+const profiles = [
+  {
+    name: 'Bitwig Studio',
+    tag: 'Active profile · Ref',
+    active: true,
+    color: '#ff5a00',
+    icon: 'bitwig',
+  },
+  { name: 'Ableton Live', tag: 'Candidate profile', active: false, color: '#3b82a6', icon: 'ableton' },
+  { name: 'Reaper', tag: 'Candidate profile', active: false, color: '#1f7a5c', icon: 'reaper' },
+  { name: 'Logic Pro', tag: 'Candidate profile', active: false, color: '#31251f', icon: 'logic' },
+  { name: 'Cubase', tag: 'Candidate profile', active: false, color: '#2a6787', icon: 'cubase' },
+];
+---
+
+<BaseLayout announcement>
+  <div class="lp-main">
+    <div class="lp-container">
+      <div class="lp-hero-grid">
+        <div class="lp-left">
+          <span class="lp-eyebrow">
+            <span class="lp-dot"></span>
+            Independent Specification · Human-Computer Interface (HCI) · Mobile &amp; On-The-Go
+          </span>
+
+          <h1 class="lp-h1">
+            Musicians should be musicians.<br />
+            <span>Wherever inspiration strikes.</span>
+          </h1>
+
+          <p class="lp-lede">
+            The independent open specification bridging generative AI, tactile ultra-portable controllers,
+            and mobile DAWs directly into professional timelines — getting technology out of the way so
+            you can stay in pure creative flow on the go.
+          </p>
+
+          <div class="lp-audience">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            <span>
+              <strong>For Mobile Music Creators, DAW Authors, and MCP Implementers</strong> · From prompt to
+              timeline, untethered.
+            </span>
+          </div>
+
+          <SessionWidget />
+
+          <div class="lp-actions">
+            <a class="lp-btn lp-btn-dark" href={href('/docs/bitwig-mcp-core/v0/')}>
+              Read Core v0 Specification
+              <span aria-hidden="true">→</span>
+            </a>
+            <button class="lp-btn lp-btn-light" type="button" data-open-conformance>
+              Run Conformance Suite
+            </button>
+          </div>
+
+          <div class="lp-cli" id="cli-block">
+            <div class="lp-cli-row">
+              <div class="lp-cli-line">
+                <span class="lp-cli-prompt">$ </span><span id="cli-command">python bench/eval/run_eval.py --command "../bitwig-core-mcp/run.sh" --include-writes</span>
+              </div>
+              <button type="button" class="lp-cli-copy" id="copy-cli-btn">Copy</button>
+            </div>
+            <div class="lp-cli-out">
+              <span>✓ capabilities declared</span>
+              <span>✓ {stats.core.id} [{stats.core.required}/{stats.core.required} tools]</span>
+              <span class="lp-cli-ver">✓ verification: verified</span>
+            </div>
+          </div>
+
+          <div class="lp-pills">
+            <span class="lp-pill"><span>✓</span> {stats.core.required} Canonical Core Tools</span>
+            <span class="lp-pill"><span>✓</span> Observable Verification</span>
+            <span class="lp-pill"><span>✓</span> Automated Fixtures</span>
+            <span class="lp-pill"><span>✓</span> Transport-Neutral Architecture</span>
+          </div>
+        </div>
+
+        <div class="lp-right">
+          <HeroVisual />
+
+          <section id="standardizes">
+            <div class="lp-block-head">
+              <h2>What DAW MCP Standardizes</h2>
+              <p>
+                The four core pillars of human-computer interaction in professional DAWs. Click any card
+                to inspect its JSON contract.
+              </p>
+            </div>
+
+            <div class="lp-pillar-grid">
+              <button class="lp-pillar" type="button" data-open-spec="transport">
+                <div class="lp-pillar-top">
+                  <span class="lp-pillar-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                      <circle cx="18" cy="18" r="3"></circle>
+                      <path d="M18 15v-2"></path>
+                    </svg>
+                  </span>
+                  <span class="lp-pillar-num">01 · CORE →</span>
+                </div>
+                <h3 class="lp-pillar-title">01 · Session &amp; Transport</h3>
+                <div class="lp-pillar-tools">transport, get_session, server_status</div>
+                <p class="lp-pillar-text">
+                  Playback, tempo, playhead position, loop points, and bounded session snapshots. Musical
+                  intent translated instantly to timeline action.
+                </p>
+              </button>
+
+              <button class="lp-pillar" type="button" data-open-spec="tracks">
+                <div class="lp-pillar-top">
+                  <span class="lp-pillar-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <line x1="4" y1="21" x2="4" y2="14"></line>
+                      <line x1="4" y1="10" x2="4" y2="3"></line>
+                      <line x1="12" y1="21" x2="12" y2="12"></line>
+                      <line x1="12" y1="8" x2="12" y2="3"></line>
+                      <line x1="20" y1="21" x2="20" y2="16"></line>
+                      <line x1="20" y1="12" x2="20" y2="3"></line>
+                      <line x1="1" y1="14" x2="7" y2="14"></line>
+                      <line x1="9" y1="8" x2="15" y2="8"></line>
+                      <line x1="17" y1="16" x2="23" y2="16"></line>
+                    </svg>
+                  </span>
+                  <span class="lp-pillar-num">02 · CORE →</span>
+                </div>
+                <h3 class="lp-pillar-title">02 · Tracks &amp; Signal Flow</h3>
+                <div class="lp-pillar-tools">list_tracks, list_scenes, launch_scene</div>
+                <p class="lp-pillar-text">
+                  Deterministic track resolution, group routing, mutes, solos, and scene launching with zero
+                  silent retargeting.
+                </p>
+              </button>
+
+              <button class="lp-pillar" type="button" data-open-spec="clips">
+                <div class="lp-pillar-top">
+                  <span class="lp-pillar-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                      <line x1="3" y1="9" x2="21" y2="9"></line>
+                      <line x1="9" y1="21" x2="9" y2="9"></line>
+                      <line x1="15" y1="21" x2="15" y2="9"></line>
+                    </svg>
+                  </span>
+                  <span class="lp-pillar-num">03 · CORE →</span>
+                </div>
+                <h3 class="lp-pillar-title">03 · Clips &amp; MIDI Performance</h3>
+                <div class="lp-pillar-tools">read_clip, write_clip, launch_clip</div>
+                <p class="lp-pillar-text">
+                  Surgical MIDI note writing, chord editing, step sequencing, and clip launching protected by
+                  strict overwrite guards.
+                </p>
+              </button>
+
+              <button class="lp-pillar" type="button" data-open-spec="devices">
+                <div class="lp-pillar-top">
+                  <span class="lp-pillar-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9"></circle>
+                      <path d="M12 12l4-3"></path>
+                      <path d="M4 18c4-6 12-6 16-12" opacity="0.4"></path>
+                    </svg>
+                  </span>
+                  <span class="lp-pillar-num">04 · CORE →</span>
+                </div>
+                <h3 class="lp-pillar-title">04 · Devices &amp; Sound Shaping</h3>
+                <div class="lp-pillar-tools">list_devices, set_device_param</div>
+                <p class="lp-pillar-text">
+                  Normalized parameter mapping, synth remote controls, and live parameter modulation with
+                  read-back verification.
+                </p>
+              </button>
+            </div>
+          </section>
+
+          <section id="profiles">
+            <div class="lp-block-head">
+              <h2>DAW Profiles &amp; Conformance</h2>
+              <p>
+                One transport-neutral core. Bitwig Studio is the verified reference profile today; other DAW
+                profiles are candidate extensions of the same contract.
+              </p>
+            </div>
+
+            <div class="lp-profile-grid">
+              {
+                profiles.map((profile) => (
+                  <div class="lp-profile-card">
+                    <div class="lp-profile-head">
+                      <span class="lp-profile-icon" style={`background:${profile.color}`}>
+                        {profile.icon === 'bitwig' && (
+                          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                            <circle cx="4" cy="5" r="1.3" /><circle cx="8" cy="5" r="1.3" /><circle cx="12" cy="5" r="1.3" />
+                            <circle cx="4" cy="9" r="1.3" /><circle cx="8" cy="9" r="1.3" /><circle cx="12" cy="9" r="1.3" />
+                            <circle cx="6" cy="12.5" r="1.3" /><circle cx="10" cy="12.5" r="1.3" />
+                          </svg>
+                        )}
+                        {profile.icon === 'ableton' && (
+                          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                            <rect x="2" y="3" width="2" height="10" /><rect x="5" y="3" width="2" height="10" />
+                            <rect x="9" y="3" width="5" height="2" /><rect x="9" y="7" width="5" height="2" />
+                            <rect x="9" y="11" width="5" height="2" />
+                          </svg>
+                        )}
+                        {profile.icon === 'reaper' && (
+                          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M3 13L8 3l5 10" /><path d="M5.5 9.5h5" />
+                          </svg>
+                        )}
+                        {profile.icon === 'logic' && (
+                          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <circle cx="8" cy="8" r="5.5" /><circle cx="8" cy="8" r="1.5" fill="currentColor" />
+                          </svg>
+                        )}
+                        {profile.icon === 'cubase' && (
+                          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                            <polygon points="8,2 14,8 8,14 2,8" />
+                          </svg>
+                        )}
+                      </span>
+                      <span class="lp-profile-name">{profile.name}</span>
+                    </div>
+                    <span class:list={['lp-profile-tag', { active: profile.active }]}>{profile.tag}</span>
+                  </div>
+                ))
+              }
+            </div>
+
+            <div class="lp-cert-bar">
+              <span class="lp-cert-label">4 Certification Levels:</span>
+              <div class="lp-cert-steps">
+                <span class="lp-cert-step">1. Declared</span>
+                <span class="lp-cert-arrow">→</span>
+                <span class="lp-cert-step">2. Core Conformant</span>
+                <span class="lp-cert-arrow">→</span>
+                <span class="lp-cert-step">3. Profile Conformant</span>
+                <span class="lp-cert-arrow">→</span>
+                <span class="lp-cert-step active">4. Extension Conformant</span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="section section-alt lp-section" id="benchmark">
+    <div class="container">
+      <div class="section-heading split-heading">
+        <div>
+          <span class="eyebrow">Benchmark</span>
+          <h2>Ecosystem scoreboard</h2>
+          <p>
+            Documented semantic support is a readiness indicator, not a conformance claim. Fixture-verified
+            records are the only evidence that counts formally.
+          </p>
+        </div>
+        <a class="button ghost small" href={href('/docs/bench/')}>Full benchmark methodology →</a>
+      </div>
+
+      <div class="scoreboard-wrap">
+        <table class="scoreboard-table">
+          <thead>
+            <tr>
+              <th>Project</th>
+              <th>Core (of 12)</th>
+              <th>Drum (of 20)</th>
+              <th>Fixture-verified</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              scoreboard.map((row) => (
+                <tr class:list={{ 'row-highlight': row.project.includes('DrumsMCP') }}>
+                  <th scope="row">{row.project}</th>
+                  <td>
+                    <div class="bar-cell">
+                      <div class="bar-track">
+                        <span class="bar-fill core" style={`width:${Math.min(row.corePct, 100)}%`} />
+                      </div>
+                      <span class="bar-value">{row.corePct.toFixed(1)}%</span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="bar-cell">
+                      <div class="bar-track">
+                        <span class="bar-fill drum" style={`width:${Math.min(row.drumPct, 100)}%`} />
+                      </div>
+                      <span class="bar-value">{row.drumPct.toFixed(1)}%</span>
+                    </div>
+                  </td>
+                  <td>
+                    <span
+                      class:list={[
+                        'verify-badge',
+                        {
+                          verified: !row.fixtureVerified.toLowerCase().startsWith('no'),
+                          pending: row.fixtureVerified.toLowerCase().startsWith('partial'),
+                        },
+                      ]}
+                    >
+                      {row.fixtureVerified.toLowerCase().startsWith('no') ? 'Not yet' : row.fixtureVerified}
+                    </span>
+                  </td>
+                  <td class="notes-cell">{row.notes}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      {
+        stats.results.length > 0 && (
+          <div class="result-cards">
+            {stats.results.map((result) => (
+              <a
+                class="result-card"
+                href={href(`/spec/bench/results/${result.file}`)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <div class="result-card-top">
+                  <span class="result-server">{result.server}</span>
+                  <span class="result-version">v{result.version}</span>
+                </div>
+                <div class="result-meta">
+                  <span>{result.evaluatedAt}</span>
+                  <span>{result.method.replace('-', ' ')}</span>
+                </div>
+                <div class="result-stats">
+                  <span><strong>{result.fixturesPassed}/{result.fixturesTotal}</strong> fixtures</span>
+                  <span>{result.capabilities.length} core capabilities</span>
+                </div>
+                <div class="badge-row">
+                  {result.levels.map((level) => <span class="level-badge">{level}</span>)}
+                  <span class="level-badge json">result json ↗</span>
+                </div>
+              </a>
+            ))}
+          </div>
+        )
+      }
+
+      <p class="table-note">
+        {passingRuns}/{stats.results.length} recorded runs are passing. Fixture-verified claims are backed by
+        result records in the specification repository.
+      </p>
+    </div>
+  </section>
+
+  <section class="section lp-section" id="docs">
+    <div class="container">
+      <div class="section-heading">
+        <span class="eyebrow">Documentation</span>
+        <h2>Explore the specification</h2>
+        <p>Every document in the repository is rendered here with source links back to the markdown.</p>
+      </div>
+
+      <div class="docs-grid">
+        {
+          groups.map((group) => (
+            <article class={`docs-card accent-${group.accent}`}>
+              <div class="docs-card-head">
+                <span class={`doc-chip chip-${group.accent}`}>{group.label}</span>
+              </div>
+              <p class="docs-card-desc">{group.description}</p>
+              <ul>
+                {group.docs.map((doc) => (
+                  <li>
+                    <a href={hrefForId(doc.id)}>
+                      <span>{labelForId(doc.id, doc.data.title)}</span>
+                      <span class="doc-card-arrow" aria-hidden="true">→</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <SpecModal />
+  <ConformanceModal result={evalResult} />
+</BaseLayout>
+
+<script>
+  const copyBtn = document.getElementById('copy-cli-btn');
+  const commandEl = document.getElementById('cli-command');
+
+  copyBtn?.addEventListener('click', async () => {
+    const text = commandEl?.textContent ?? '';
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        (document as unknown as { execCommand: (commandId: string) => boolean }).execCommand('copy');
+        document.body.removeChild(textarea);
+      }
+      copyBtn.textContent = 'Copied!';
+      window.setTimeout(() => {
+        copyBtn.textContent = 'Copy';
+      }, 1500);
+    } catch {
+      copyBtn.textContent = 'Copy failed';
+      window.setTimeout(() => {
+        copyBtn.textContent = 'Copy';
+      }, 1500);
+    }
+  });
+</script>

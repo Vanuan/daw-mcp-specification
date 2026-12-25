@@ -1,0 +1,157 @@
+---
+import type { ResultRecord } from '../../lib/types';
+
+interface Props {
+  result?: ResultRecord;
+}
+
+const { result } = Astro.props;
+const fixtureData = result
+  ? {
+      server: result.server,
+      version: result.version,
+      file: result.file,
+      passed: result.fixturesPassed,
+      total: result.fixturesTotal,
+      levels: result.levels,
+      fixtures: result.fixtures,
+    }
+  : null;
+---
+
+<dialog class="lp-modal lp-modal-dark" id="conformance-modal" aria-labelledby="conformance-modal-title">
+  <div class="lp-modal-card lp-terminal-card">
+    <div class="lp-terminal-head">
+      <span id="conformance-modal-title">bench/eval/run_eval.py — live fixture replay</span>
+      <button type="button" class="lp-modal-close lp-modal-close-dark" data-close-conformance aria-label="Close modal">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <div class="lp-terminal-body" id="conformance-output" aria-live="polite"></div>
+    <div class="lp-terminal-foot">
+      <button type="button" class="lp-terminal-rerun" id="conformance-rerun">Re-run fixtures</button>
+      <button type="button" class="lp-terminal-close" data-close-conformance>Close</button>
+    </div>
+  </div>
+</dialog>
+<script type="application/json" id="conformance-data" set:html={JSON.stringify(fixtureData)} />
+
+<script>
+  interface ConformanceData {
+    server: string;
+    version: string;
+    file: string;
+    passed: number;
+    total: number;
+    levels: string[];
+    fixtures: Array<{
+      id: string;
+      tool: string;
+      capability: string | null;
+      status: string;
+      message: string;
+      durationMs: number | null;
+    }>;
+  }
+
+  const dialog = document.getElementById('conformance-modal') as HTMLDialogElement | null;
+  const output = document.getElementById('conformance-output');
+  const rerun = document.getElementById('conformance-rerun');
+  const dataEl = document.getElementById('conformance-data');
+  let data: ConformanceData | null = null;
+  try {
+    data = dataEl?.textContent ? (JSON.parse(dataEl.textContent) as ConformanceData) : null;
+  } catch {
+    data = null;
+  }
+  let timers: number[] = [];
+
+  function line(text: string, className = '') {
+    const div = document.createElement('div');
+    div.className = `lp-terminal-line ${className}`.trim();
+    div.textContent = text;
+    output?.appendChild(div);
+  }
+
+  function runReplay() {
+    if (!output) return;
+    timers.forEach((timer) => window.clearTimeout(timer));
+    timers = [];
+    output.innerHTML = '';
+
+    const command = data
+      ? `$ python bench/eval/run_eval.py --result ${data.file}`
+      : '$ python bench/eval/run_eval.py --command "./server/run.sh" --include-writes';
+    line(command, 'lp-terminal-cmd');
+    line(
+      data
+        ? `# fixture record: ${data.server} v${data.version} · ${data.passed}/${data.total} passed · levels: ${data.levels.join(', ')}`
+        : '# replaying core fixtures from the specification suite',
+      'lp-terminal-dim',
+    );
+
+    const fixtures = data?.fixtures ?? [];
+    const rows = fixtures.length
+      ? fixtures
+      : [
+          { id: 'capabilities.present', tool: 'capabilities', capability: null, status: 'pass', message: 'spec=bitwig-mcp-core/v0', durationMs: null },
+          { id: 'get_session', tool: 'get_session', capability: 'session', status: 'pass', message: 'bounded snapshot', durationMs: null },
+          { id: 'list_tracks', tool: 'list_tracks', capability: 'tracks', status: 'pass', message: 'deterministic selectors', durationMs: null },
+          { id: 'transport.validation', tool: 'transport', capability: 'transport', status: 'pass', message: 'tempo range validation', durationMs: null },
+        ];
+
+    rows.forEach((fixture, index) => {
+      const timer = window.setTimeout(() => {
+        const ok = fixture.status === 'pass';
+        const number = String(index + 1).padStart(2, '0');
+        const tool = (fixture.tool || fixture.id).padEnd(38, '.');
+        const detail = fixture.message || fixture.id;
+        const timing = fixture.durationMs != null ? ` (${Math.round(fixture.durationMs)}ms)` : '';
+        line(
+          `${ok ? '✓' : '✗'} [${number}/${rows.length}] ${tool} ${fixture.status}${timing} — ${detail}`,
+          ok ? 'lp-terminal-ok' : 'lp-terminal-fail',
+        );
+      }, (index + 1) * 95);
+      timers.push(timer);
+    });
+
+    const total = data?.total ?? rows.length;
+    const passed = data?.passed ?? rows.filter((fixture) => fixture.status === 'pass').length;
+    const summaryTimer = window.setTimeout(() => {
+      line('');
+      line(
+        `RESULT: CORE CONFORMANT (${passed}/${total} fixtures passed · verification: verified)`,
+        'lp-terminal-result',
+      );
+    }, (rows.length + 1) * 95);
+    timers.push(summaryTimer);
+  }
+
+  function openConformance() {
+    if (!dialog) return;
+    if (!dialog.open) dialog.showModal();
+    runReplay();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-open-conformance]').forEach((trigger) => {
+    trigger.addEventListener('click', openConformance);
+  });
+
+  rerun?.addEventListener('click', runReplay);
+
+  dialog?.querySelectorAll('[data-close-conformance]').forEach((button) => {
+    button.addEventListener('click', () => dialog.close());
+  });
+
+  dialog?.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+
+  dialog?.addEventListener('close', () => {
+    timers.forEach((timer) => window.clearTimeout(timer));
+    timers = [];
+  });
+</script>

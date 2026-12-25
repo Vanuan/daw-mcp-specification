@@ -1,0 +1,29 @@
+---
+import { href } from '../../lib/site';
+
+const webpSrcset = `${href('/images/hero-cafe-producer-900.webp')} 900w, ${href('/images/hero-cafe-producer-1600.webp')} 1600w`;
+const jpgSrcset = `${href('/images/hero-cafe-producer-900.jpg')} 900w, ${href('/images/hero-cafe-producer-1600.jpg')} 1600w`;
+const sizes = '(max-width: 1180px) calc(100vw - 64px), 748px';
+---
+
+<section
+  class="lp-visual-card"
+  id="how-it-works"
+  aria-label="On-the-go producer with live DAW MCP session and AR timeline HUD"
+>
+  <picture class="lp-visual-picture">
+    <source type="image/webp" srcset={webpSrcset} sizes={sizes} />
+    <img
+      class="lp-visual-img"
+      src={href('/images/hero-cafe-producer-1600.jpg')}
+      srcset={jpgSrcset}
+      sizes={sizes}
+      width="1600"
+      height="900"
+      loading="eager"
+      fetchpriority="high"
+      decoding="async"
+      alt="A producer at a cafe table wearing AR audio glasses, shaping a Rhodes progression on a colorful pad controller with a phone and laptop while a live DAW MCP session and timeline float beside him."
+    />
+  </picture>
+</section>

@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 .DS_Store
+
+# User-provided design reference screenshots (not published)
+/Gemini_Generated_Image_*.jpeg
