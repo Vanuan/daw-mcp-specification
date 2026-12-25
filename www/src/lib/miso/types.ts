@@ -24,10 +24,26 @@ export type MusicPreset = 'wicki' | 'bosanquet' | 'harmonic' | 'qwerty';
 export type MusicPresetSetting = MusicPreset | 'custom';
 export type ColorPreset = 'rainbow' | 'wave' | 'heat' | 'segments' | 'solid';
 export type ColorPresetSetting = ColorPreset | 'custom';
-export type ColorAnimationType = 'static' | 'breathe' | 'pulse' | 'wave' | 'rainbow' | 'chase';
+export type TypingColorPreset = 'default' | 'pastel' | 'ocean' | 'sunset' | 'mono' | 'neon';
+export type TypingColorPresetSetting = TypingColorPreset | 'custom';
+export type ColorAnimationType =
+  | 'static'
+  | 'breathe'
+  | 'pulse'
+  | 'wave'
+  | 'rainbow'
+  | 'chase'
+  | 'ripple'
+  | 'text';
 export interface ColorAnimation {
   type: ColorAnimationType;
   speed: number;
+  text?: string;
+  textMode?: 'marquee' | 'flash';
+  fg?: string;
+  bg?: string;
+  holdMs?: number;
+  fadeMs?: number;
 }
 export type Tuning = 12 | 19 | 22 | 31 | 53;
 
@@ -99,6 +115,7 @@ export interface MisoState {
   accents: AccentMap[];
   notes: NoteMap;
   musicPreset: MusicPresetSetting;
+  typingColorPreset: TypingColorPresetSetting;
   colors: ColorMap;
   colorPreset: ColorPresetSetting;
   colorAnimation: ColorAnimation;

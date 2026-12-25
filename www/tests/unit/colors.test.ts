@@ -11,6 +11,7 @@ import {
   normalizeColorAnimation,
   normalizeColorAnimationType,
   normalizeColorPreset,
+  mixColors,
   parseColor,
 } from '../../src/lib/miso/colors';
 
@@ -36,6 +37,8 @@ describe('color parsing', () => {
     expect(COLOR_PALETTE.length).toBeGreaterThan(8);
     expect(COLOR_PRESETS).toEqual(['rainbow', 'wave', 'heat', 'segments', 'solid']);
     expect(COLOR_ANIMATION_TYPES).toContain('chase');
+    expect(COLOR_ANIMATION_TYPES).toContain('ripple');
+    expect(COLOR_ANIMATION_TYPES).toContain('text');
   });
 });
 
@@ -66,8 +69,48 @@ describe('color presets and animations', () => {
     expect(normalizeAnimationSpeed('abc', 2)).toBe(2);
     expect(normalizeColorAnimation({ type: 'wave', speed: '1.5' })).toEqual({ type: 'wave', speed: 1.5 });
     expect(normalizeColorAnimation({ type: 'nope' })).toBeNull();
+    expect(normalizeColorAnimation({ type: 'text' })).toEqual({
+      type: 'text',
+      speed: 1,
+      text: 'MISO',
+      textMode: 'marquee',
+      fg: '#38bdf8',
+      bg: '#0f172a',
+      holdMs: 450,
+      fadeMs: 250,
+    });
+    expect(
+      normalizeColorAnimation({
+        type: 'text',
+        textMode: 'flash',
+        text: 'SAVED',
+        fg: '#f93',
+        holdMs: '450ms',
+        fadeMs: '0.25s',
+      }),
+    ).toEqual({
+      type: 'text',
+      speed: 1,
+      text: 'SAVED',
+      textMode: 'flash',
+      fg: '#ff9933',
+      bg: '#0f172a',
+      holdMs: 450,
+      fadeMs: 250,
+    });
+    expect(normalizeColorAnimation({ type: 'ripple', fadeMs: '400ms' })).toEqual({
+      type: 'ripple',
+      speed: 1,
+      fadeMs: 400,
+    });
     expect(formatAnimationSpeed(1)).toBe('1.0');
     expect(formatAnimationSpeed(1.25)).toBe('1.25');
+  });
+
+  it('mixes colors for LED overlays', () => {
+    expect(mixColors('#000000', '#ffffff', 0)).toBe('#000000');
+    expect(mixColors('#000000', '#ffffff', 1)).toBe('#ffffff');
+    expect(mixColors('#000000', '#ffffff', 0.5)).toBe('#808080');
   });
 
   it('keeps static colors unchanged', () => {

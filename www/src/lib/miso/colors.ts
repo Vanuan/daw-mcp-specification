@@ -43,6 +43,8 @@ export const COLOR_ANIMATION_TYPES: readonly ColorAnimationType[] = [
   'wave',
   'rainbow',
   'chase',
+  'ripple',
+  'text',
 ];
 
 export const COLOR_PALETTE = [
@@ -102,10 +104,35 @@ export function normalizeAnimationSpeed(value: unknown, fallback = 1): number {
 
 export function normalizeColorAnimation(value: unknown): ColorAnimation | null {
   if (!value || typeof value !== 'object') return null;
-  const source = value as { type?: unknown; speed?: unknown };
+  const source = value as { type?: unknown; speed?: unknown } & Record<string, unknown>;
   const type = normalizeColorAnimationType(source.type);
   if (!type) return null;
-  return { type, speed: normalizeAnimationSpeed(source.speed, 1) };
+  const speed = normalizeAnimationSpeed(source.speed, 1);
+  const out: ColorAnimation = { type, speed };
+  if (type === 'text') {
+    out.text = String(source.text ?? 'MISO').slice(0, 32);
+    out.textMode = source.textMode === 'flash' ? 'flash' : 'marquee';
+    out.fg = parseColor(source.fg) ?? '#38bdf8';
+    out.bg = parseColor(source.bg) ?? '#0f172a';
+    out.holdMs = normalizeDurationMs(source.holdMs, 450);
+    out.fadeMs = normalizeDurationMs(source.fadeMs, 250);
+  } else if (type === 'ripple') {
+    out.fadeMs = normalizeDurationMs(source.fadeMs, 900);
+  }
+  return out;
+}
+
+function normalizeDurationMs(value: unknown, fallback: number): number {
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return Math.min(10000, Math.max(50, Math.round(value)));
+  }
+  const text = String(value ?? '').trim().toLowerCase();
+  const match = /^(\d+(?:\.\d+)?)(ms|s)?$/.exec(text);
+  if (!match) return fallback;
+  const amount = Number(match[1]);
+  if (!Number.isFinite(amount)) return fallback;
+  const ms = match[2] === 's' ? amount * 1000 : amount;
+  return Math.min(10000, Math.max(50, Math.round(ms)));
 }
 
 export function formatAnimationSpeed(speed: number): string {
@@ -224,11 +251,23 @@ export function colorAtTime(
     return scaleRgb(r, g, b, factor);
   }
 
-  // wave
+  if (type !== 'wave') return base;
+
   const [h, s, l] = rgbToHsl(r, g, b);
   const hueShift = 48 * Math.sin(timeSec * Math.PI * 2 * speed + hex.col * 0.55 + hex.row * 0.35);
   const lightShift = 8 * Math.sin(timeSec * Math.PI * 2 * speed * 0.5 + phase);
   return hslToHex(h + hueShift, s, Math.min(92, Math.max(8, l + lightShift)));
+}
+
+export function mixColors(base: string, overlay: string, amount: number): string {
+  const [ar, ag, ab] = hexToRgb(base);
+  const [br, bg, bb] = hexToRgb(overlay);
+  const t = Math.max(0, Math.min(1, amount));
+  const toHex = (from: number, to: number) =>
+    Math.round(from + (to - from) * t)
+      .toString(16)
+      .padStart(2, '0');
+  return `#${toHex(ar, br)}${toHex(ag, bg)}${toHex(ab, bb)}`;
 }
 
 export function isValidColorPreset(value: unknown): value is ColorPreset {

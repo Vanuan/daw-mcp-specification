@@ -171,6 +171,7 @@ import '../styles/miso-remapper.css';
     StackInput,
     StackTopology,
     Tuning,
+    TypingColorPresetSetting,
   } from '../lib/miso/types';
   import {
     COLOR_PALETTE,
@@ -215,11 +216,16 @@ import '../styles/miso-remapper.css';
   } from '../lib/miso/dsl';
   import { getMisoController } from '../lib/miso/store';
   import {
+    KEY_FUNCTION_GROUPS as KEY_PALETTE,
+    type KeyFunctionGroup as PaletteCategory,
+  } from '../lib/miso/key-groups';
+  import {
     normalizeTypingColorPreset,
     normalizeTypingLayout,
+    resolveTypingKeyColor,
     TYPING_COLOR_LABELS,
     TYPING_LAYOUT_LABELS,
-    typingColorPresetFor,
+    typingColorMappingFor,
     typingLayoutFor,
   } from '../lib/miso/typing';
 
@@ -281,14 +287,6 @@ import '../styles/miso-remapper.css';
     sy: number;
   }
 
-  type PaletteCategory =
-    | 'Alpha'
-    | 'Numbers'
-    | 'Punctuation'
-    | 'Modifiers'
-    | 'Navigation'
-    | 'Function'
-    | 'Media / Blank';
 
   interface StateSnapshot {
     layers: LayerMap[];
@@ -296,6 +294,7 @@ import '../styles/miso-remapper.css';
     layerNames: string[];
     notes?: NoteMap;
     musicPreset?: unknown;
+    typingColorPreset?: unknown;
     colors?: ColorMap;
     colorPreset?: unknown;
     colorAnimation?: unknown;
@@ -559,6 +558,7 @@ import '../styles/miso-remapper.css';
           accents: [{}, {}, {}, {}],
           notes: notesPresetFor(hexes, 'wicki'),
           musicPreset: 'wicki',
+          typingColorPreset: 'default',
           colors: colorPresetFor(hexes, 'rainbow'),
           colorPreset: 'rainbow',
           colorAnimation: defaultColorAnimation(),
@@ -590,6 +590,11 @@ import '../styles/miso-remapper.css';
             normalizeColorPreset(p.colorPreset) || (p.colors ? 'custom' : 'rainbow');
           const colorAnimation: ColorAnimation =
             normalizeColorAnimation(p.colorAnimation) ?? defaultColorAnimation();
+          const rawTypingColorPreset = String(p.typingColorPreset || '').trim().toLowerCase();
+          const typingColorPreset: TypingColorPresetSetting =
+            rawTypingColorPreset === 'custom'
+              ? 'custom'
+              : (normalizeTypingColorPreset(rawTypingColorPreset) ?? 'default');
           return {
             activeLayer: Math.min(Math.max(0, p.activeLayer || 0), 3),
             layerNames: names.slice(0, 4),
@@ -597,6 +602,7 @@ import '../styles/miso-remapper.css';
             accents: accents.slice(0, 4),
             notes,
             musicPreset,
+            typingColorPreset,
             colors,
             colorPreset,
             colorAnimation,
@@ -633,16 +639,6 @@ import '../styles/miso-remapper.css';
     // ============================================================
     // 2. STATE, PALETTE & PERSISTENCE
     // ============================================================
-    const KEY_PALETTE: Record<PaletteCategory, string[]> = {
-      Alpha: 'A B C D E F G H I J K L M N O P Q R S T U V W X Y Z'.split(' '),
-      Numbers: '1 2 3 4 5 6 7 8 9 0'.split(' '),
-      Punctuation: ['`', '~', '!', '@', '#', '$', '%', '^', '&', '*', '(', ')', '-', '_', '=', '+', '[', ']', '{', '}', '\\', '|', ';', ':', "'", '"', ',', '.', '/', '<', '>', '?'],
-      Modifiers: ['Ctrl', 'Shift', 'Alt', 'Win', 'Fn', 'Tab', 'Caps', 'Bksp', 'Enter', 'Esc', 'Del', 'Space', 'Ins', 'Menu', 'PrtSc'],
-      Navigation: ['←', '↑', '↓', '→', 'Home', 'End', 'PgUp', 'PgDn', 'Pause'],
-      Function: ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12'],
-      'Media / Blank': ['Vol+', 'Vol-', 'Mute', 'Play', 'Next', 'Prev', 'MO(1)', 'MO(2)', 'TO(0)', 'TG(1)', 'Reset', '_'],
-    };
-
     const boards = new Map<string, Board>();
     let board: Board = null as unknown as Board;
     let currentStack: StackConfig = DEFAULT_STACK_3;
@@ -726,7 +722,7 @@ import '../styles/miso-remapper.css';
     }
 
     function syncColorAnimationUI() {
-      const animation = state?.colorAnimation || defaultColorAnimation();
+      const animation = normalizeColorAnimation(state?.colorAnimation) || defaultColorAnimation();
       document.querySelectorAll<HTMLButtonElement>('[data-color-animation]').forEach((b) => {
         const active = b.dataset.colorAnimation === animation.type;
         b.classList.toggle('active', active);
@@ -736,6 +732,20 @@ import '../styles/miso-remapper.css';
       if (speedInput) speedInput.value = String(animation.speed);
       const readout = document.getElementById('miso-color-speed-readout');
       if (readout) readout.textContent = `${formatAnimationSpeed(animation.speed)}×`;
+      const textControls = document.getElementById('miso-led-text-controls');
+      if (textControls) textControls.hidden = animation.type !== 'text';
+      const textInput = document.getElementById('miso-led-text') as HTMLInputElement | null;
+      if (textInput && document.activeElement !== textInput) textInput.value = animation.text ?? 'MISO';
+      const textMode = animation.textMode || 'marquee';
+      document.querySelectorAll<HTMLButtonElement>('[data-led-text-mode]').forEach((b) => {
+        const active = b.dataset.ledTextMode === textMode;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      const fgInput = document.getElementById('miso-led-fg') as HTMLInputElement | null;
+      if (fgInput && document.activeElement !== fgInput) fgInput.value = animation.fg ?? '#38bdf8';
+      const bgInput = document.getElementById('miso-led-bg') as HTMLInputElement | null;
+      if (bgInput && document.activeElement !== bgInput) bgInput.value = animation.bg ?? '#0f172a';
     }
 
     function syncTypingPresetsUI() {
@@ -749,12 +759,10 @@ import '../styles/miso-remapper.css';
         b.classList.toggle('is-active', active);
         b.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
-      const accents = state.accents[state.activeLayer] || {};
-      const sameAccents = (candidate: AccentMap) =>
-        hexes.every((h) => (accents[h.keyId] || '') === (candidate[h.keyId] || ''));
+      const activeColorPreset = state.typingColorPreset || 'default';
       document.querySelectorAll<HTMLButtonElement>('[data-typing-color]').forEach((b) => {
         const preset = normalizeTypingColorPreset(b.dataset.typingColor);
-        const active = preset ? sameAccents(typingColorPresetFor(hexes, preset)) : false;
+        const active = preset ? activeColorPreset === preset : false;
         b.classList.toggle('is-active', active);
         b.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
@@ -822,6 +830,7 @@ import '../styles/miso-remapper.css';
         layerNames: state.layerNames,
         notes: state.notes,
         musicPreset: state.musicPreset,
+        typingColorPreset: state.typingColorPreset,
         colors: state.colors,
         colorPreset: state.colorPreset,
         colorAnimation: state.colorAnimation,
@@ -975,10 +984,16 @@ import '../styles/miso-remapper.css';
       const qwertyAccents: Record<string, string> = {};
       const notes: NoteMap = {};
       const colors: ColorMap = {};
+      const typingMapping = typingColorMappingFor(state.typingColorPreset || 'default');
       hexes.forEach((h) => {
-        qwerty[h.keyId] = (layer[h.keyId] || '').trim();
+        const label = (layer[h.keyId] || '').trim();
+        qwerty[h.keyId] = label;
         const accent = (state.accents[state.activeLayer]?.[h.keyId] || '').trim();
-        if (accent) qwertyAccents[h.keyId] = accent;
+        const typingColor = typingMapping
+          ? (resolveTypingKeyColor(typingMapping, h.keyId, label) || '')
+          : '';
+        const effective = accent || typingColor;
+        if (effective) qwertyAccents[h.keyId] = effective;
         const midi = state.notes?.[h.keyId];
         if (Number.isFinite(Number(midi))) notes[h.keyId] = Math.round(Number(midi));
         const color = parseColor(state.colors?.[h.keyId]);
@@ -1039,6 +1054,8 @@ import '../styles/miso-remapper.css';
       const accentMap = state.accents[state.activeLayer];
       const { showTint, showIds, showCoords, highlightEmpty, showBorders } = state.options;
       const darkTheme = isSiteDark();
+      const typingMapping =
+        mappingTarget === 'qwerty' ? typingColorMappingFor(state.typingColorPreset || 'default') : null;
       let assigned = 0;
       let empty = 0;
 
@@ -1050,12 +1067,14 @@ import '../styles/miso-remapper.css';
             ? rawColor
             : (layerMap[keyId] || '').trim();
         const accent = colorsMode ? '' : accentMap[keyId] || '';
+        const typingColor = typingMapping ? resolveTypingKeyColor(typingMapping, keyId, val) || '' : '';
+        const effectiveColor = accent || typingColor;
         const isEmpty = !val;
         isEmpty ? empty++ : assigned++;
 
         const fill = colorsMode
           ? (rawColor || 'var(--cell-neutral)')
-          : accent || (showTint ? hex.segFill : 'var(--cell-neutral)');
+          : effectiveColor || (showTint ? hex.segFill : 'var(--cell-neutral)');
         poly.setAttribute('fill', fill);
 
         if (highlightEmpty && isEmpty) {
@@ -1068,8 +1087,8 @@ import '../styles/miso-remapper.css';
 
         const darkFill = colorsMode
           ? (rawColor ? isDarkColor(rawColor) : darkTheme)
-          : accent
-            ? isDarkColor(accent)
+          : effectiveColor
+            ? isDarkColor(effectiveColor)
             : darkTheme;
         const displayVal = colorsMode ? rawColor.toUpperCase() : val;
         labelText.textContent = displayVal;
@@ -1187,6 +1206,7 @@ import '../styles/miso-remapper.css';
         mappingTarget,
         musicPreset: state.musicPreset || 'custom',
         colorPreset: state.colorPreset || 'custom',
+        keyColors: state.typingColorPreset || 'default',
         colorAnimation: state.colorAnimation || defaultColorAnimation(),
         colors: state.colors || {},
         tuning,
@@ -1292,6 +1312,7 @@ import '../styles/miso-remapper.css';
             ? 'default'
             : null)
         : null;
+      const typingColorPreset = targetMapping === 'qwerty' ? meta.keyColors : null;
 
       const lines = text.split(/\r?\n/);
       const warnings: string[] = [...header.warnings, ...meta.warnings];
@@ -1312,7 +1333,7 @@ import '../styles/miso-remapper.css';
         const lineNo = i + 1;
         let line = rawLine.trim();
         if (!line || line.startsWith('#')) return;
-        if (/^@(?:stack|layout|mapping|domain|mode|preset|tuning|animation)\b/i.test(line)) return;
+        if (/^@(?:stack|layout|mapping|domain|mode|preset|key-colors|keycolors|tuning|animation)\b/i.test(line)) return;
         line = line.replace(/\s+#(?![0-9a-fA-F]{3,6}\b).*$/, '').trim();
         if (!line) return;
 
@@ -1406,7 +1427,9 @@ import '../styles/miso-remapper.css';
         !colorUpdates.length &&
         !musicPreset &&
         !qwertyPreset &&
+        !typingColorPreset &&
         !colorPreset &&
+        !(meta.led ?? meta.animation) &&
         !clearedNotes &&
         !clearedColors &&
         !clearedLayers.size
@@ -1436,6 +1459,11 @@ import '../styles/miso-remapper.css';
         }
       }
 
+      if (typingColorPreset) {
+        state.typingColorPreset = typingColorPreset;
+        state.accents = state.accents.map(() => ({}));
+      }
+
       if (clearedLayers.size) {
         clearedLayers.forEach((idx) => {
           if (idx === qPresetLayer) return;
@@ -1451,8 +1479,9 @@ import '../styles/miso-remapper.css';
         state.colors = {};
         state.colorPreset = 'custom';
       }
-      if (meta.animation) {
-        state.colorAnimation = { ...meta.animation };
+      const incomingAnimation = meta.led ?? meta.animation;
+      if (incomingAnimation) {
+        state.colorAnimation = { ...incomingAnimation };
       }
 
       updates.forEach((u) => {
@@ -1979,6 +2008,7 @@ import '../styles/miso-remapper.css';
         layerNames: state.layerNames,
         notes: state.notes,
         musicPreset: state.musicPreset,
+        typingColorPreset: state.typingColorPreset,
         colors: state.colors,
         colorPreset: state.colorPreset,
         colorAnimation: state.colorAnimation,
@@ -1990,6 +2020,11 @@ import '../styles/miso-remapper.css';
       state.layerNames = prev.layerNames;
       state.notes = prev.notes || {};
       state.musicPreset = normalizeMusicPreset(prev.musicPreset) || 'custom';
+      const rawTypingColor = String(prev.typingColorPreset || '').trim().toLowerCase();
+      state.typingColorPreset =
+        rawTypingColor === 'custom'
+          ? 'custom'
+          : (normalizeTypingColorPreset(rawTypingColor) ?? 'default');
       state.colors = prev.colors || {};
       state.colorPreset = normalizeColorPreset(prev.colorPreset) || 'custom';
       state.colorAnimation = normalizeColorAnimation(prev.colorAnimation) ?? defaultColorAnimation();
@@ -2035,7 +2070,8 @@ import '../styles/miso-remapper.css';
       const preset = normalizeTypingColorPreset(kind);
       if (!preset) return;
       pushUndo();
-      state.accents[state.activeLayer] = typingColorPresetFor(hexes, preset);
+      state.typingColorPreset = preset;
+      state.accents[state.activeLayer] = {};
       saveState();
       renderKeyboard();
       showToast(
@@ -2091,13 +2127,23 @@ import '../styles/miso-remapper.css';
       b.addEventListener('click', () => applyColorPreset(b.dataset.colorPreset || ''));
     });
 
+    function updateColorAnimation(patch: Partial<ColorAnimation>) {
+      const base = normalizeColorAnimation(state.colorAnimation) ?? defaultColorAnimation();
+      const next = normalizeColorAnimation({ ...base, ...patch });
+      if (!next) return;
+      state.colorAnimation = next;
+      saveState();
+      syncColorAnimationUI();
+      emitConfig();
+    }
+
     function setColorAnimationType(type: string | undefined) {
       const next = normalizeColorAnimationType(type);
       if (!next) return;
-      state.colorAnimation = {
-        type: next,
-        speed: normalizeAnimationSpeed(state.colorAnimation?.speed, 1),
-      };
+      const current = normalizeColorAnimation(state.colorAnimation) ?? defaultColorAnimation();
+      const speed = normalizeAnimationSpeed(current.speed, 1);
+      state.colorAnimation =
+        normalizeColorAnimation({ ...current, type: next, speed }) ?? { type: next, speed };
       saveState();
       syncColorAnimationUI();
       emitConfig();
@@ -2105,10 +2151,10 @@ import '../styles/miso-remapper.css';
     }
 
     function setColorAnimationSpeed(value: unknown) {
-      state.colorAnimation = {
-        type: state.colorAnimation?.type || 'static',
-        speed: normalizeAnimationSpeed(value, 1),
-      };
+      const current = normalizeColorAnimation(state.colorAnimation) ?? defaultColorAnimation();
+      const speed = normalizeAnimationSpeed(value, 1);
+      state.colorAnimation =
+        normalizeColorAnimation({ ...current, speed }) ?? { ...current, speed };
       saveState();
       syncColorAnimationUI();
       emitConfig();
@@ -2119,6 +2165,18 @@ import '../styles/miso-remapper.css';
     });
     const colorSpeedInput = byId<HTMLInputElement>('miso-color-speed');
     colorSpeedInput.addEventListener('input', () => setColorAnimationSpeed(colorSpeedInput.value));
+
+    const ledTextInput = document.getElementById('miso-led-text') as HTMLInputElement | null;
+    ledTextInput?.addEventListener('input', () => updateColorAnimation({ text: ledTextInput.value }));
+    document.querySelectorAll<HTMLButtonElement>('[data-led-text-mode]').forEach((b) => {
+      b.addEventListener('click', () =>
+        updateColorAnimation({ textMode: b.dataset.ledTextMode === 'flash' ? 'flash' : 'marquee' }),
+      );
+    });
+    const ledFgInput = document.getElementById('miso-led-fg') as HTMLInputElement | null;
+    ledFgInput?.addEventListener('input', () => updateColorAnimation({ fg: ledFgInput.value }));
+    const ledBgInput = document.getElementById('miso-led-bg') as HTMLInputElement | null;
+    ledBgInput?.addEventListener('input', () => updateColorAnimation({ bg: ledBgInput.value }));
 
     const exportModal = byId('exportModal');
     const exportTextarea = byId<HTMLTextAreaElement>('exportTextarea');

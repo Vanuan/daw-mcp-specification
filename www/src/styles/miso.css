@@ -731,6 +731,53 @@
   font-weight: 600;
 }
 
+.miso-led-text-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  width: 100%;
+  padding-top: 8px;
+  border-top: 1px dashed var(--miso-panel-border);
+}
+
+.miso-led-text-row[hidden] {
+  display: none;
+}
+
+.miso-led-text-field,
+.miso-led-color-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--muted);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px;
+}
+
+.miso-led-text-field input[type='text'] {
+  width: 150px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--miso-panel-border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+}
+
+.miso-led-color-field input[type='color'] {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--miso-panel-border);
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+
 .miso-page[data-action='play'] .miso-remap-only,
 .miso-page[data-action='play'] #presetExtras,
 .miso-page[data-action='play'] #presetClear {

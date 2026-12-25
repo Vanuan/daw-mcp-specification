@@ -7,6 +7,7 @@ import {
 import { musicPresetToDsl, normalizeMusicPreset, noteNameFromMidi } from './notes';
 import { stackDirective } from './stack';
 import { normalizeTuning } from './tuning';
+import { normalizeTypingColorPreset, typingColorPresetToDsl } from './typing';
 import type {
   Action,
   ColorAnimation,
@@ -17,16 +18,84 @@ import type {
   StackConfig,
   StackTopology,
   Tuning,
+  TypingColorPreset,
+  TypingColorPresetSetting,
 } from './types';
 
 export interface DslMeta {
   mode: Action | null;
   domain: MappingTarget | null;
   presetRaw: string | null;
+  keyColors: TypingColorPreset | null;
   tuning: Tuning | null;
   animation: ColorAnimation | null;
+  led: ColorAnimation | null;
   unified: boolean;
   warnings: string[];
+}
+
+function tokenizeLedValue(value: string): string[] {
+  const tokens: string[] = [];
+  let i = 0;
+  while (i < value.length) {
+    while (i < value.length && /\s/.test(value[i])) i += 1;
+    if (i >= value.length) break;
+    const ch = value[i];
+    if (ch === '"' || ch === "'") {
+      const end = value.indexOf(ch, i + 1);
+      if (end === -1) {
+        tokens.push(value.slice(i + 1));
+        break;
+      }
+      tokens.push(value.slice(i + 1, end));
+      i = end + 1;
+    } else {
+      let j = i;
+      while (j < value.length && !/\s/.test(value[j])) j += 1;
+      tokens.push(value.slice(i, j));
+      i = j;
+    }
+  }
+  return tokens;
+}
+
+export function parseLedHeader(value: string): ColorAnimation | null {
+  const tokens = tokenizeLedValue(value.trim());
+  if (!tokens.length) return null;
+  const mode = tokens.shift()!.toLowerCase();
+  let text: string | undefined;
+  const params: Record<string, string> = {};
+  tokens.forEach((token) => {
+    const eq = token.indexOf('=');
+    if (eq > 0) {
+      params[token.slice(0, eq).toLowerCase()] = token.slice(eq + 1);
+    } else if (text == null) {
+      text = token;
+    }
+  });
+  if (mode === 'marquee' || mode === 'flash') {
+    return normalizeColorAnimation({
+      type: 'text',
+      textMode: mode,
+      text: text ?? params.text ?? 'MISO',
+      speed: params.speed,
+      fg: params.fg,
+      bg: params.bg,
+      holdMs: params.hold,
+      fadeMs: params.fade,
+    });
+  }
+  if (mode === 'ripple') {
+    return normalizeColorAnimation({
+      type: 'ripple',
+      speed: params.speed,
+      fadeMs: params.fade,
+    });
+  }
+  if (mode === 'static' || mode === 'breathe' || mode === 'pulse' || mode === 'wave' || mode === 'rainbow' || mode === 'chase') {
+    return normalizeColorAnimation({ type: mode, speed: params.speed });
+  }
+  return null;
 }
 
 export function parseMetaHeaders(text: string): DslMeta {
@@ -34,8 +103,10 @@ export function parseMetaHeaders(text: string): DslMeta {
     mode: null,
     domain: null,
     presetRaw: null,
+    keyColors: null,
     tuning: null,
     animation: null,
+    led: null,
     unified: false,
     warnings: [],
   };
@@ -46,7 +117,7 @@ export function parseMetaHeaders(text: string): DslMeta {
     const stripped = line.replace(/\s+#.*$/, '').trim();
     if (!stripped) continue;
     if (/^@layer\b/i.test(stripped)) break;
-    const match = /^@(\w+)\b(.*)$/.exec(stripped);
+    const match = /^@([\w-]+)\b(.*)$/.exec(stripped);
     if (!match) {
       if (stripped.includes('=')) break;
       continue;
@@ -68,6 +139,11 @@ export function parseMetaHeaders(text: string): DslMeta {
     } else if (key === 'preset') {
       meta.unified = true;
       meta.presetRaw = value.toLowerCase();
+    } else if (key === 'key-colors' || key === 'keycolors') {
+      meta.unified = true;
+      const preset = normalizeTypingColorPreset(value);
+      if (preset) meta.keyColors = preset;
+      else meta.warnings.push(`@key-colors: Unsupported preset "${value}"; use segments, pastel, ocean, sunset, mono, or neon.`);
     } else if (key === 'tuning') {
       meta.unified = true;
       const n = normalizeTuning(value);
@@ -81,7 +157,12 @@ export function parseMetaHeaders(text: string): DslMeta {
       const speed = speedToken ? speedToken.slice(speedToken.indexOf('=') + 1) : undefined;
       const animation = normalizeColorAnimation({ type, speed });
       if (animation) meta.animation = animation;
-      else meta.warnings.push(`@animation: Unsupported animation "${value}"; use static, breathe, pulse, wave, rainbow, or chase.`);
+      else meta.warnings.push(`@animation: Unsupported animation "${value}"; use static, breathe, pulse, wave, rainbow, chase, ripple, or text.`);
+    } else if (key === 'led') {
+      meta.unified = true;
+      const animation = parseLedHeader(value);
+      if (animation) meta.led = animation;
+      else meta.warnings.push(`@led: Unsupported LED directive "${value}"; use marquee, flash, or ripple.`);
     }
   }
   return meta;
@@ -266,6 +347,7 @@ export interface SerializeDslDocumentInput {
   mappingTarget: MappingTarget;
   musicPreset: MusicPresetSetting;
   colorPreset: ColorPresetSetting;
+  keyColors?: TypingColorPresetSetting;
   colorAnimation: ColorAnimation;
   colors: Record<string, string>;
   tuning: Tuning;
@@ -277,6 +359,24 @@ export interface SerializeDslDocumentInput {
   notes: Record<string, number>;
   hexes: readonly DslHexRef[];
   defaultLayer0: Record<string, string>;
+}
+
+export function serializeLedLine(animation: ColorAnimation): string {
+  const speed = formatAnimationSpeed(animation.speed);
+  if (animation.type === 'text') {
+    const mode = animation.textMode === 'flash' ? 'flash' : 'marquee';
+    const safeText = (animation.text || 'MISO').replace(/"/g, "'");
+    const fg = parseColor(animation.fg) ?? '#38bdf8';
+    const bg = parseColor(animation.bg) ?? '#0f172a';
+    if (mode === 'flash') {
+      return `@led flash "${safeText}" speed=${speed} hold=${animation.holdMs ?? 450}ms fade=${animation.fadeMs ?? 250}ms fg=${fg} bg=${bg}`;
+    }
+    return `@led marquee "${safeText}" speed=${speed} fg=${fg} bg=${bg}`;
+  }
+  if (animation.type === 'ripple') {
+    return `@led ripple speed=${speed} fade=${animation.fadeMs ?? 900}ms`;
+  }
+  return `@animation ${animation.type} speed=${speed}`;
 }
 
 export function serializeDslDocument(input: SerializeDslDocumentInput): string {
@@ -291,13 +391,17 @@ export function serializeDslDocument(input: SerializeDslDocumentInput): string {
       ? colorPresetToDsl(input.colorPreset)
       : 'qwerty';
   const animation = normalizeColorAnimation(input.colorAnimation) ?? { type: 'static', speed: 1 };
+  const keyColors = domain === 'qwerty' && input.keyColors
+    ? `@key-colors ${typingColorPresetToDsl(input.keyColors)}`
+    : null;
   const header = [
     '# MISO Keymap v2',
     `@mode ${input.mode}`,
     `@domain ${domain}`,
     `@preset ${preset}`,
+    ...(keyColors ? [keyColors] : []),
     `@tuning ${input.tuning}edo`,
-    `@animation ${animation.type} speed=${formatAnimationSpeed(animation.speed)}`,
+    serializeLedLine(animation),
     stackDirective(input.stack),
     input.diff ? '# Diff mode: only modified keys' : '# Full assigned keys',
     '',

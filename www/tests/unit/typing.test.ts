@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { keyFunctionGroup } from '../../src/lib/miso/key-groups';
 import {
   normalizeTypingColorPreset,
   normalizeTypingLayout,
+  resolveTypingKeyColor,
+  typingColorMappingFor,
   typingColorPresetFor,
   typingLayoutFor,
 } from '../../src/lib/miso/typing';
@@ -42,6 +45,20 @@ const baseLayer = {
   shift: 'Shift',
   blank: '',
 };
+
+describe('key function groups', () => {
+  it('classifies labels into named function groups', () => {
+    expect(keyFunctionGroup('Q')).toBe('Alpha');
+    expect(keyFunctionGroup('q')).toBe('Alpha');
+    expect(keyFunctionGroup('7')).toBe('Numbers');
+    expect(keyFunctionGroup('Enter')).toBe('Modifiers');
+    expect(keyFunctionGroup('→')).toBe('Navigation');
+    expect(keyFunctionGroup('F12')).toBe('Function');
+    expect(keyFunctionGroup('MO(1)')).toBe('Media / Blank');
+    expect(keyFunctionGroup('')).toBeNull();
+    expect(keyFunctionGroup('unknown')).toBeNull();
+  });
+});
 
 describe('typing layout presets', () => {
   it('normalizes layout names and aliases', () => {
@@ -102,12 +119,13 @@ describe('typing layout presets', () => {
 });
 
 describe('typing color presets', () => {
-  const hexes = [
+  const hexList = [
     { keyId: 'a', row: 0, col: 0, segId: 0, localIdx: 0 },
     { keyId: 'b', row: 0, col: 1, segId: 1, localIdx: 0 },
     { keyId: 'c', row: 0, col: 2, segId: 2, localIdx: 0 },
     { keyId: 'd', row: 0, col: 3, segId: 3, localIdx: 0 },
   ];
+  const labels = { a: 'Q', b: '1', c: 'F1', d: 'Space' };
 
   it('normalizes color preset names and aliases', () => {
     expect(normalizeTypingColorPreset('Segments')).toBe('default');
@@ -120,23 +138,40 @@ describe('typing color presets', () => {
     expect(normalizeTypingColorPreset('unknown')).toBeNull();
   });
 
-  it('returns no accents for the default segment preset', () => {
-    expect(typingColorPresetFor(hexes, 'default')).toEqual({});
-    expect(typingColorPresetFor(hexes, 'segments')).toEqual({});
+  it('returns no colors for the default segment preset', () => {
+    expect(typingColorPresetFor(hexList, labels, 'default')).toEqual({});
+    expect(typingColorPresetFor(hexList, labels, 'segments')).toEqual({});
   });
 
-  it.each(['pastel', 'ocean', 'sunset', 'mono', 'neon'])('assigns a hex color per key for %s', (preset) => {
-    const colors = typingColorPresetFor(hexes, preset);
-    expect(Object.keys(colors)).toEqual(['a', 'b', 'c', 'd']);
-    for (const value of Object.values(colors)) {
-      expect(value).toMatch(/^#[0-9a-f]{6}$/i);
-    }
+  it.each(['pastel', 'ocean', 'sunset', 'mono', 'neon'])(
+    'assigns a group color per key for %s',
+    (preset) => {
+      const colors = typingColorPresetFor(hexList, labels, preset);
+      expect(Object.keys(colors)).toEqual(['a', 'b', 'c', 'd']);
+      for (const value of Object.values(colors)) {
+        expect(value).toMatch(/^#[0-9a-f]{6}$/i);
+      }
+      expect(colors.a).toBe(typingColorMappingFor(preset)!.groups.Alpha);
+      expect(colors.b).toBe(typingColorMappingFor(preset)!.groups.Numbers);
+      expect(colors.d).toBe(typingColorMappingFor(preset)!.groups.Modifiers);
+    },
+  );
+
+  it('skips labels that do not belong to a function group', () => {
+    expect(typingColorPresetFor([{ keyId: 'x', row: 0, col: 0, segId: 0, localIdx: 0 }], { x: '???' }, 'neon')).toEqual({});
   });
 
-  it('groups colors by segment id so quadrants stay distinct', () => {
-    const palette = typingColorPresetFor(hexes, 'neon');
-    expect(palette.a).not.toBe(palette.b);
-    expect(palette.b).not.toBe(palette.c);
-    expect(palette.c).not.toBe(palette.d);
+  it('resolves physical key > domain key > function group static overrides', () => {
+    const mapping = typingColorMappingFor('neon')!;
+    const withOverrides = {
+      groups: mapping.groups,
+      domainKeys: { Q: '#123456' },
+      physicalKeys: { key1: '#abcdef' },
+    };
+    expect(resolveTypingKeyColor(withOverrides, 'key1', 'Q')).toBe('#abcdef');
+    expect(resolveTypingKeyColor(withOverrides, 'key2', 'Q')).toBe('#123456');
+    expect(resolveTypingKeyColor(withOverrides, 'key3', 'W')).toBe(mapping.groups.Alpha);
+    expect(resolveTypingKeyColor(withOverrides, 'key4', 'F1')).toBe(mapping.groups.Function);
+    expect(resolveTypingKeyColor(mapping, 'key5', '???')).toBeNull();
   });
 });

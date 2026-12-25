@@ -185,11 +185,31 @@ import '../styles/miso.css';
                 <button type="button" class="tab-btn" data-color-animation="wave">Wave</button>
                 <button type="button" class="tab-btn" data-color-animation="rainbow">Rainbow</button>
                 <button type="button" class="tab-btn" data-color-animation="chase">Chase</button>
+                <button type="button" class="tab-btn" data-color-animation="ripple">Ripple</button>
+                <button type="button" class="tab-btn" data-color-animation="text">Text</button>
               </div>
               <label class="miso-speed-control" for="miso-color-speed">
                 <span class="miso-control-label">Speed</span>
                 <input id="miso-color-speed" type="range" min="0.25" max="3" step="0.25" value="1" />
                 <span id="miso-color-speed-readout" class="miso-speed-readout mono">1.0×</span>
+              </label>
+            </div>
+            <div class="miso-led-text-row" id="miso-led-text-controls" hidden>
+              <label class="miso-led-text-field" for="miso-led-text">
+                <span class="miso-control-label">Text</span>
+                <input id="miso-led-text" type="text" maxlength="24" value="MISO" spellcheck="false" autocomplete="off" />
+              </label>
+              <div class="tabs" id="miso-led-text-mode" role="group" aria-label="LED text mode">
+                <button type="button" class="tab-btn active" data-led-text-mode="marquee">Marquee</button>
+                <button type="button" class="tab-btn" data-led-text-mode="flash">1-by-1</button>
+              </div>
+              <label class="miso-led-color-field" for="miso-led-fg">
+                <span class="miso-control-label">FG</span>
+                <input id="miso-led-fg" type="color" value="#38bdf8" />
+              </label>
+              <label class="miso-led-color-field" for="miso-led-bg">
+                <span class="miso-control-label">BG</span>
+                <input id="miso-led-bg" type="color" value="#0f172a" />
               </label>
             </div>
           </div>
@@ -361,7 +381,8 @@ TL.0 = #ff9f43"></textarea>
 
 <script>
   import type { MisoConfig, MisoHex } from '../lib/miso/types';
-  import { colorAtTime, formatAnimationSpeed } from '../lib/miso/colors';
+  import { colorAtTime, formatAnimationSpeed, mixColors } from '../lib/miso/colors';
+  import { buildPixelGrid, sampleTextFrame, type PixelGrid } from '../lib/miso/led-text';
   import { getMisoController } from '../lib/miso/store';
 
   const controller = getMisoController();
@@ -514,6 +535,9 @@ TL.0 = #ff9f43"></textarea>
   let playDomain: 'music' | 'qwerty' | 'colors' = 'music';
   let playConfig: MisoConfig | null = controller.getConfig();
   let colorRaf: number | null = null;
+  let playPixelGrid: PixelGrid | null = null;
+  let colorAnimStartMs = performance.now();
+  let rippleState: { q: number; r: number; maxDist: number; startMs: number } | null = null;
 
   function setReadout(text: string) {
     if (readout) readout.textContent = text;
@@ -612,6 +636,22 @@ TL.0 = #ff9f43"></textarea>
     const node = playHexNodes.get(keyId);
     if (node) pulsePlayGroup(node.group);
     const animation = playConfig?.colorAnimation ?? { type: 'static', speed: 1 };
+    if (animation.type === 'ripple' && node) {
+      const origin = node.hex;
+      let maxDist = 0;
+      playHexNodes.forEach(({ hex }) => {
+        const dq = Number(hex.q) - Number(origin.q);
+        const dr = Number(hex.r) - Number(origin.r);
+        maxDist = Math.max(maxDist, Math.abs(dq), Math.abs(dr), Math.abs(dq + dr));
+      });
+      rippleState = {
+        q: Number(origin.q),
+        r: Number(origin.r),
+        maxDist,
+        startMs: performance.now(),
+      };
+      if (colorRaf == null) colorRaf = requestAnimationFrame(colorFrame);
+    }
     const dslId = node?.hex.dslId || keyId;
     setReadout(`${dslId} · ${color} · ${animation.type} ${formatAnimationSpeed(animation.speed)}×`);
   }
@@ -630,6 +670,57 @@ TL.0 = #ff9f43"></textarea>
     const cfg = playConfig;
     if (!cfg || playDomain !== 'colors') return;
     const animation = currentColorAnimation();
+
+    if (animation.type === 'text') {
+      const board = playPixelGrid;
+      if (!board) return;
+      const frame = sampleTextFrame(board, animation.text || 'MISO', now - colorAnimStartMs, {
+        mode: animation.textMode || 'marquee',
+        speed: animation.speed,
+        fg: animation.fg || '#38bdf8',
+        bg: animation.bg || '#0f172a',
+        holdMs: animation.holdMs ?? 450,
+        fadeMs: animation.fadeMs ?? 250,
+      });
+      const fills = new Map(frame.map((pixel) => [pixel.id, `rgb(${pixel.r}, ${pixel.g}, ${pixel.b})`]));
+      playHexNodes.forEach(({ polygon }, keyId) => {
+        polygon.setAttribute('fill', fills.get(keyId) || 'rgb(15, 23, 42)');
+      });
+      return;
+    }
+
+    if (animation.type === 'ripple') {
+      const state = rippleState;
+      const durationMs = Math.max(100, (animation.fadeMs ?? 900) / Math.max(0.25, animation.speed));
+      const elapsed = state ? now - state.startMs : Infinity;
+      if (!state || elapsed >= durationMs) {
+        rippleState = null;
+        playHexNodes.forEach(({ polygon }, keyId) => {
+          polygon.setAttribute('fill', String(cfg.colors?.[keyId] || '#888888'));
+        });
+        return;
+      }
+      const progress = elapsed / durationMs;
+      const maxSpan = state.maxDist + 1;
+      const radius = progress * maxSpan;
+      const ringWidth = Math.max(0.75, state.maxDist * 0.16);
+      const falloff = Math.max(0, 1 - progress);
+      playHexNodes.forEach(({ polygon, hex }, keyId) => {
+        const base = String(cfg.colors?.[keyId] || '#888888');
+        const dq = Number(hex.q) - state.q;
+        const dr = Number(hex.r) - state.r;
+        const dist = Math.max(Math.abs(dq), Math.abs(dr), Math.abs(dq + dr));
+        const delta = Math.abs(dist - radius);
+        const ring = delta <= ringWidth ? (1 - delta / ringWidth) * falloff : 0;
+        const trail =
+          dist < radius
+            ? 0.14 * falloff * Math.max(0, 1 - (radius - dist) / maxSpan)
+            : 0;
+        polygon.setAttribute('fill', mixColors(base, '#ffffff', Math.min(0.92, ring * 0.9 + trail)));
+      });
+      return;
+    }
+
     const time = now / 1000;
     playHexNodes.forEach(({ polygon, hex }, keyId) => {
       const base = String(cfg.colors?.[keyId] || '#888888');
@@ -656,7 +747,11 @@ TL.0 = #ff9f43"></textarea>
     applyColorFrame(now);
     const animation = currentColorAnimation();
     const inRemap = playPage?.classList.contains('is-remap-mode');
-    if (playDomain === 'colors' && animation.type !== 'static' && !inRemap) {
+    const continuous =
+      animation.type === 'text' ||
+      (animation.type !== 'static' && animation.type !== 'ripple') ||
+      (animation.type === 'ripple' && rippleState != null);
+    if (playDomain === 'colors' && continuous && !inRemap) {
       colorRaf = requestAnimationFrame(colorFrame);
     } else {
       colorRaf = null;
@@ -665,14 +760,19 @@ TL.0 = #ff9f43"></textarea>
 
   function syncColorAnimation() {
     stopColorAnimation();
+    rippleState = null;
+    colorAnimStartMs = performance.now();
     if (playDomain !== 'colors') return;
     if (playPage?.classList.contains('is-remap-mode')) {
       updatePlayBoardLabels();
       return;
     }
     const animation = currentColorAnimation();
-    applyColorFrame(performance.now());
-    if (animation.type !== 'static') colorRaf = requestAnimationFrame(colorFrame);
+    applyColorFrame(colorAnimStartMs);
+    const continuous =
+      animation.type === 'text' ||
+      (animation.type !== 'static' && animation.type !== 'ripple');
+    if (continuous) colorRaf = requestAnimationFrame(colorFrame);
   }
 
   function updatePlayBoardLabels() {
@@ -729,6 +829,9 @@ TL.0 = #ff9f43"></textarea>
     }
     playBoard.dataset.topology = cfg.topology || '1x3';
     playBoard.dataset.segments = String(cfg.tileCount || 0);
+    playPixelGrid = buildPixelGrid(
+      cfg.hexes.map((hex) => ({ id: hex.keyId, q: Number(hex.q), r: Number(hex.r) })),
+    );
     const svg = document.createElementNS(PLAY_SVG_NS, 'svg');
     svg.setAttribute('id', 'misoPlaySvg');
     svg.setAttribute('viewBox', cfg.viewBox || '0 0 10 10');

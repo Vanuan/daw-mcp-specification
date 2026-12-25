@@ -29,8 +29,10 @@ describe('parseMetaHeaders', () => {
       mode: 'remap',
       domain: 'notes',
       presetRaw: 'wicki-hayden',
+      keyColors: null,
       tuning: 31,
       animation: null,
+      led: null,
       unified: true,
       warnings: [],
     });
@@ -51,6 +53,33 @@ describe('parseMetaHeaders', () => {
     expect(meta.animation).toEqual({ type: 'wave', speed: 2 });
     expect(parseMetaHeaders('@animation chase').animation).toEqual({ type: 'chase', speed: 1 });
     expect(parseMetaHeaders('@animation nope').warnings).toHaveLength(1);
+  });
+
+  it('parses @key-colors typing color presets', () => {
+    expect(parseMetaHeaders('@domain qwerty\n@key-colors ocean').keyColors).toBe('ocean');
+    expect(parseMetaHeaders('@domain qwerty\n@keycolors segments').keyColors).toBe('default');
+    expect(parseMetaHeaders('@key-colors custom').warnings).toHaveLength(1);
+  });
+
+  it('parses @led directives', () => {
+    const marquee = parseMetaHeaders('@led marquee "MISO" speed=1.2 fg=#38bdf8 bg=#0f172a').led;
+    expect(marquee).toEqual({
+      type: 'text',
+      speed: 1.2,
+      text: 'MISO',
+      textMode: 'marquee',
+      fg: '#38bdf8',
+      bg: '#0f172a',
+      holdMs: 450,
+      fadeMs: 250,
+    });
+    const flash = parseMetaHeaders('@led flash "SAVED" hold=450ms fade=250ms').led;
+    expect(flash?.text).toBe('SAVED');
+    expect(flash?.textMode).toBe('flash');
+    expect(flash?.holdMs).toBe(450);
+    expect(flash?.fadeMs).toBe(250);
+    expect(parseMetaHeaders('@led ripple fade=400ms').led).toEqual({ type: 'ripple', speed: 1, fadeMs: 400 });
+    expect(parseMetaHeaders('@led nope').warnings).toHaveLength(1);
   });
 
   it('collects warnings for unsupported values', () => {
@@ -234,6 +263,61 @@ describe('serialization', () => {
     expect(doc).not.toContain('T0.1 = #');
   });
 
+  it('serializes LED text and ripple directives', () => {
+    const base = {
+      mode: 'play' as const,
+      domain: 'colors' as const,
+      mappingTarget: 'colors' as const,
+      musicPreset: 'wicki' as const,
+      colorPreset: 'rainbow' as const,
+      colors: {},
+      tuning: 12 as const,
+      stack: normalizeStack('1x3'),
+      diff: false,
+      allLayers: false,
+      activeLayer: 0,
+      layers: [{ layerIdx: 0, name: 'Base', map: {}, accents: {} }],
+      notes: {},
+      hexes: hexRefs,
+      defaultLayer0: {},
+    };
+    const marquee = serializeDslDocument({
+      ...base,
+      colorAnimation: {
+        type: 'text',
+        speed: 1.2,
+        text: 'DAW MCP',
+        textMode: 'marquee',
+        fg: '#38bdf8',
+        bg: '#0f172a',
+        holdMs: 450,
+        fadeMs: 250,
+      },
+    });
+    expect(marquee).toContain('@led marquee "DAW MCP" speed=1.2 fg=#38bdf8 bg=#0f172a');
+
+    const flash = serializeDslDocument({
+      ...base,
+      colorAnimation: {
+        type: 'text',
+        speed: 1,
+        text: 'SAVED',
+        textMode: 'flash',
+        fg: '#38bdf8',
+        bg: '#0f172a',
+        holdMs: 450,
+        fadeMs: 250,
+      },
+    });
+    expect(flash).toContain('@led flash "SAVED" speed=1.0 hold=450ms fade=250ms fg=#38bdf8 bg=#0f172a');
+
+    const ripple = serializeDslDocument({
+      ...base,
+      colorAnimation: { type: 'ripple', speed: 1, fadeMs: 400 },
+    });
+    expect(ripple).toContain('@led ripple speed=1.0 fade=400ms');
+  });
+
   it('exports all layers when requested and uses qwerty preset in qwerty domain', () => {
     const doc = serializeDslDocument({
       mode: 'play',
@@ -241,6 +325,7 @@ describe('serialization', () => {
       mappingTarget: 'qwerty',
       musicPreset: 'bosanquet',
       colorPreset: 'rainbow',
+      keyColors: 'ocean',
       colorAnimation: { type: 'static', speed: 1 },
       colors: {},
       tuning: 12,
@@ -258,6 +343,7 @@ describe('serialization', () => {
     });
     expect(doc).toContain('@domain qwerty');
     expect(doc).toContain('@preset qwerty');
+    expect(doc).toContain('@key-colors ocean');
     expect(doc).toContain('@layer Base');
     expect(doc).toContain('@layer Fn');
     expect(doc).not.toContain('@layer Notes\nT0.0 = _');
