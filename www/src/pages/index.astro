@@ -10,44 +10,24 @@ const stats = statsJson as SiteStats;
 const evalResult =
   stats.results.find((result) => result.file === 'bitwig-core-mcp.1.0.0.json') ?? stats.results[0];
 
-const drumsRow = stats.scoreboard.find((row) => row.project.includes('DrumsMCP'));
-const coreEval = stats.results.find((result) => result.server === 'bitwig-core-mcp');
-const documentedRows = stats.scoreboard
-  .filter((row) => !row.project.includes('DrumsMCP'))
-  .slice(0, 4)
-  .map((row) => ({
-    server: row.project,
-    core: `${row.coreTools}/12`,
-    profile: row.drumTools ? `${row.drumTools}/20` : '—',
-    fixtures: 'Not yet',
-    status: 'DOCUMENTED',
-    verified: false,
-    tone: 'muted',
-  }));
-
-const benchmarkRows = [
+const surveyedServers = stats.scoreboard.length;
+const verifiedServers = [
   {
-    server: 'DrumsMCP (Reference)',
-    core: `${drumsRow?.coreTools ?? 12}/12`,
+    name: 'DrumsMCP',
+    detail: 'Reference · Profile + Core',
+    core: '12/12',
     profile: 'Drum Profile',
     fixtures: '16/16 profile · 11/11 core',
-    status: 'REFERENCE',
-    verified: true,
-    tone: 'reference',
   },
   {
-    server: 'bitwig-core-mcp',
+    name: 'bitwig-core-mcp',
+    detail: 'Core full',
     core: `${stats.core.required}/12`,
     profile: '—',
-    fixtures: coreEval ? `${coreEval.fixturesPassed}/${coreEval.fixturesTotal} core` : '—',
-    status: coreEval?.levels.includes('core/full') ? 'CORE FULL' : 'DECLARED',
-    verified: true,
-    tone: 'verified',
+    fixtures: evalResult ? `${evalResult.fixturesPassed}/${evalResult.fixturesTotal} core` : '11/11 core',
   },
-  ...documentedRows,
 ];
 
-const verifiedCount = benchmarkRows.filter((row) => row.verified).length;
 const evalFixtureData = evalResult
   ? {
       server: evalResult.server,
@@ -61,20 +41,21 @@ const evalFixtureData = evalResult
   : null;
 ---
 
-<BaseLayout announcement="home">
-  <div class="lp-main sp-home">
+<BaseLayout>
+  <div class="lp-main sp-home sp-home-top">
     <div class="lp-container">
       <div class="sp-hero-grid">
         <div class="sp-hero-copy">
-          <span class="lp-eyebrow">
-            <span class="lp-dot"></span>
-            Independent Specification · Transport-Neutral · RFC 2119
-          </span>
-
-          <h1 class="sp-h1">
-            The Open MCP Contract<br />
-            for DAWs.
-          </h1>
+          <div class="sp-hero-heading">
+            <h1 class="sp-h1">
+              The Open MCP Contract<br />
+              for DAWs.
+            </h1>
+            <span class="sp-version-badge" title={stats.core.id}>
+              <span class="lp-dot"></span>
+              v0.1.0-draft
+            </span>
+          </div>
 
           <p class="lp-lede">
             Standardizing tool semantics, deterministic target resolution, write safety, and
@@ -87,42 +68,18 @@ const evalFixtureData = evalResult
               <span aria-hidden="true">→</span>
             </button>
             <button class="lp-btn lp-btn-light" type="button" data-run-eval>
-              Run Conformance Suite
+              Run Eval
             </button>
-          </div>
-
-          <div class="sp-terminal" id="cli-terminal">
-            <div class="sp-terminal-row">
-              <div class="sp-terminal-cmd">
-                <span class="sp-terminal-prompt">$ </span>
-                <span id="cli-command">python bench/eval/run_eval.py --command "../bitwig-core-mcp/run.sh"</span>
-              </div>
-              <button type="button" class="sp-terminal-copy" id="copy-cli-btn">Copy</button>
-            </div>
-            <div class="sp-terminal-output" id="cli-output" aria-live="polite">
-              <div class="sp-terminal-line ok">
-                ✓ capabilities declared <span class="dim">·</span> {stats.core.required}/{stats.core.required} core tools <span class="dim">·</span>
-                <span class="cold">verification: verified</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="sp-trust-pills">
-            <span class="sp-trust-pill"><span>✓</span> {stats.core.required} Canonical Core Tools</span>
-            <span class="sp-trust-pill"><span>✓</span> Observable Verification</span>
-            <span class="sp-trust-pill"><span>✓</span> Transport-Neutral</span>
-            <span class="sp-trust-pill"><span>✓</span> Automated Fixtures</span>
           </div>
         </div>
 
         <div class="sp-stack-card">
           <div class="sp-stack-head">
-            <span>Observable MCP Contract &amp; 3-Layer Stack</span>
-            <span class="sp-stack-hint">Click any layer to inspect</span>
+            <span>The 3-Layer Stack</span>
           </div>
 
           <div class="sp-stack-body">
-            <button type="button" class="sp-stack-layer is-active" id="layer-core" data-layer="core">
+            <a class="sp-stack-layer" href={href('/docs/bitwig-mcp-core/v0/')}>
               <div class="sp-stack-layer-top">
                 <div class="sp-stack-layer-title">
                   <span class="sp-stack-num">01</span>
@@ -139,11 +96,11 @@ const evalFixtureData = evalResult
                 <span>MIDI Notes</span>
                 <span>Device Parameters</span>
               </div>
-            </button>
+            </a>
 
             <div class="sp-stack-connector" aria-hidden="true"></div>
 
-            <button type="button" class="sp-stack-layer" id="layer-profiles" data-layer="profiles">
+            <a class="sp-stack-layer" href={href('/docs/profiles/drum-machine/')}>
               <div class="sp-stack-layer-top">
                 <div class="sp-stack-layer-title">
                   <span class="sp-stack-num muted">02</span>
@@ -155,11 +112,11 @@ const evalFixtureData = evalResult
                 Kit pad resolution, step-grid grammar, <code>.bwmcp</code> import, clip snapshots, and
                 arrangement print.
               </p>
-            </button>
+            </a>
 
             <div class="sp-stack-connector" aria-hidden="true"></div>
 
-            <button type="button" class="sp-stack-layer" id="layer-extensions" data-layer="extensions">
+            <a class="sp-stack-layer" href={href('/docs/extensions/')}>
               <div class="sp-stack-layer-top">
                 <div class="sp-stack-layer-title">
                   <span class="sp-stack-num muted">03</span>
@@ -171,28 +128,7 @@ const evalFixtureData = evalResult
                 Independent capabilities: DSP, modulators, mixing, measurement, MIDI/MPE, project files,
                 and discovery.
               </p>
-            </button>
-
-            <div class="sp-stack-note" id="layer-detail-note">
-              <strong>Core Rule:</strong> Generic, transport-neutral baseline. Must not require
-              drum-machine or DAW-specific concepts. Servers advertise a clean subset via
-              <code>capabilities</code>.
-            </div>
-          </div>
-
-          <div class="sp-stack-verify">
-            <div class="sp-verify-item">
-              <span class="sp-verify-tag verified">[✓ verified]</span>
-              <span>Read-back confirmed</span>
-            </div>
-            <div class="sp-verify-item">
-              <span class="sp-verify-tag acknowledged">[• acknowledged]</span>
-              <span>Accepted</span>
-            </div>
-            <div class="sp-verify-item">
-              <span class="sp-verify-tag unknown">[! unknown]</span>
-              <span>Inspect before write</span>
-            </div>
+            </a>
           </div>
         </div>
       </div>
@@ -200,195 +136,167 @@ const evalFixtureData = evalResult
   </div>
 
   <section class="lp-section sp-section sp-home" id="standardizes-section">
-    <div class="container">
+    <div class="lp-container">
       <div class="sp-section-head">
         <h2>What DAW MCP Standardizes</h2>
         <p>
-          The four core pillars of human-computer interaction in professional DAWs. Click any card to
+          The four core pillars of human-computer interaction in professional DAWs. Click any pillar to
           inspect its canonical JSON response, guards, and error codes.
         </p>
       </div>
 
-      <div class="lp-pillar-grid sp-pillar-grid">
-        <button class="lp-pillar" type="button" data-open-spec="transport">
-          <div class="lp-pillar-top">
-            <span class="lp-pillar-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polygon points="5 3 19 12 5 21 5 3"></polygon>
-                <circle cx="18" cy="18" r="3"></circle>
-                <path d="M18 15v-2"></path>
-              </svg>
-            </span>
-            <span class="lp-pillar-num">JSON →</span>
-          </div>
-          <h3 class="lp-pillar-title">01 · Session &amp; Transport</h3>
-          <div class="lp-pillar-tools">transport, get_session, server_status</div>
-          <p class="lp-pillar-text">
-            Playback, tempo, playhead position, loop points, and bounded session snapshots with explicit
-            health reporting.
+      <div class="sp-editorial-grid">
+        <button class="sp-editorial-item" type="button" data-open-spec="transport">
+          <span class="sp-editorial-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              <circle cx="18" cy="18" r="3"></circle>
+              <path d="M18 15v-2"></path>
+            </svg>
+          </span>
+          <h3 class="sp-editorial-title">01 · Session &amp; Transport</h3>
+          <p class="sp-editorial-text">
+            Playback, tempo, loop points, and bounded session snapshots with explicit health reporting.
           </p>
         </button>
 
-        <button class="lp-pillar" type="button" data-open-spec="tracks">
-          <div class="lp-pillar-top">
-            <span class="lp-pillar-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="4" y1="21" x2="4" y2="14"></line>
-                <line x1="4" y1="10" x2="4" y2="3"></line>
-                <line x1="12" y1="21" x2="12" y2="12"></line>
-                <line x1="12" y1="8" x2="12" y2="3"></line>
-                <line x1="20" y1="21" x2="20" y2="16"></line>
-                <line x1="20" y1="12" x2="20" y2="3"></line>
-                <line x1="1" y1="14" x2="7" y2="14"></line>
-                <line x1="9" y1="8" x2="15" y2="8"></line>
-                <line x1="17" y1="16" x2="23" y2="16"></line>
-              </svg>
-            </span>
-            <span class="lp-pillar-num">JSON →</span>
-          </div>
-          <h3 class="lp-pillar-title">02 · Tracks &amp; Signal Flow</h3>
-          <div class="lp-pillar-tools">list_tracks, list_scenes, launch_scene</div>
-          <p class="lp-pillar-text">
-            Deterministic track resolution, group routing, mutes, solos, and scene launching with zero
-            silent retargeting.
+        <button class="sp-editorial-item" type="button" data-open-spec="tracks">
+          <span class="sp-editorial-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="21" x2="4" y2="14"></line>
+              <line x1="4" y1="10" x2="4" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12" y2="3"></line>
+              <line x1="20" y1="21" x2="20" y2="16"></line>
+              <line x1="20" y1="12" x2="20" y2="3"></line>
+              <line x1="1" y1="14" x2="7" y2="14"></line>
+              <line x1="9" y1="8" x2="15" y2="8"></line>
+              <line x1="17" y1="16" x2="23" y2="16"></line>
+            </svg>
+          </span>
+          <h3 class="sp-editorial-title">02 · Tracks &amp; Signal Flow</h3>
+          <p class="sp-editorial-text">
+            Deterministic track resolution, group routing, mutes, solos, and scene launching.
           </p>
         </button>
 
-        <button class="lp-pillar" type="button" data-open-spec="clips">
-          <div class="lp-pillar-top">
-            <span class="lp-pillar-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="3" y="3" width="18" height="18" rx="2"></rect>
-                <line x1="3" y1="9" x2="21" y2="9"></line>
-                <line x1="9" y1="21" x2="9" y2="9"></line>
-                <line x1="15" y1="21" x2="15" y2="9"></line>
-              </svg>
-            </span>
-            <span class="lp-pillar-num">JSON →</span>
-          </div>
-          <h3 class="lp-pillar-title">03 · Clips &amp; MIDI Notes</h3>
-          <div class="lp-pillar-tools">read_clip, write_clip, launch_clip</div>
-          <p class="lp-pillar-text">
-            Note writing, chord editing, step sequencing, and clip launching protected by strict
-            <code>overwrite=false</code> guards.
+        <button class="sp-editorial-item" type="button" data-open-spec="clips">
+          <span class="sp-editorial-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+              <line x1="3" y1="9" x2="21" y2="9"></line>
+              <line x1="9" y1="21" x2="9" y2="9"></line>
+              <line x1="15" y1="21" x2="15" y2="9"></line>
+            </svg>
+          </span>
+          <h3 class="sp-editorial-title">03 · Clips &amp; MIDI Notes</h3>
+          <p class="sp-editorial-text">
+            Note writing, chord editing, and clip launching protected by strict overwrite guards.
           </p>
         </button>
 
-        <button class="lp-pillar" type="button" data-open-spec="devices">
-          <div class="lp-pillar-top">
-            <span class="lp-pillar-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="9"></circle>
-                <path d="M12 12l4-3"></path>
-                <path d="M4 18c4-6 12-6 16-12" opacity="0.4"></path>
-              </svg>
-            </span>
-            <span class="lp-pillar-num">JSON →</span>
-          </div>
-          <h3 class="lp-pillar-title">04 · Devices &amp; Parameters</h3>
-          <div class="lp-pillar-tools">list_devices, set_device_param</div>
-          <p class="lp-pillar-text">
-            Normalized parameter mapping, synth remote controls, and live parameter modulation with
-            read-back verification.
+        <button class="sp-editorial-item" type="button" data-open-spec="devices">
+          <span class="sp-editorial-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 12l4-3"></path>
+              <path d="M4 18c4-6 12-6 16-12" opacity="0.4"></path>
+            </svg>
+          </span>
+          <h3 class="sp-editorial-title">04 · Devices &amp; Parameters</h3>
+          <p class="sp-editorial-text">
+            Normalized parameter mapping and live modulation with read-back verification.
           </p>
         </button>
       </div>
     </div>
   </section>
 
-  <section class="lp-section sp-section sp-home" id="benchmark-section">
-    <div class="container">
-      <div class="sp-bench-grid">
-        <div class="sp-cert-card">
-          <div>
-            <h3 class="sp-card-title">4 Certification Levels</h3>
-            <p class="sp-card-sub">
-              Conformance is capability-scoped. Servers MUST NOT claim a capability whose fixtures fail.
-            </p>
-          </div>
-
-          <div class="sp-cert-steps">
-            <span class="sp-cert-step">1. Declared</span>
-            <span class="sp-cert-arrow">→</span>
-            <span class="sp-cert-step">2. Core</span>
-            <span class="sp-cert-arrow">→</span>
-            <span class="sp-cert-step">3. Profile</span>
-            <span class="sp-cert-arrow">→</span>
-            <span class="sp-cert-step active">4. Extension</span>
-          </div>
-
-          <div class="sp-cert-foot">
-            <span>Honesty is the baseline.</span>
-            <button type="button" class="sp-text-btn" data-run-eval>Run eval suite →</button>
-          </div>
-        </div>
-
-        <div class="sp-bench-card">
-          <div class="sp-bench-head">
-            <div>
-              <h3 class="sp-card-title">Surveyed Server Benchmark</h3>
-              <p class="sp-card-sub">
-                Documented and fixture-verified coverage across surveyed DAW MCP implementations.
-              </p>
-            </div>
-            <div class="sp-filter" role="group" aria-label="Filter benchmark table">
-              <button type="button" class="is-active" data-bench-filter="all">All ({benchmarkRows.length})</button>
-              <button type="button" data-bench-filter="verified">Verified Only</button>
-            </div>
-          </div>
-
-          <div class="sp-bench-table-wrap">
-            <table class="sp-bench-table">
-              <thead>
-                <tr>
-                  <th>Server</th>
-                  <th>Core v0</th>
-                  <th>Profile</th>
-                  <th>Fixtures</th>
-                  <th class="right">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {
-                  benchmarkRows.map((row) => (
-                    <tr data-verified={row.verified ? 'true' : 'false'}>
-                      <td class="server">{row.server}</td>
-                      <td>{row.core}</td>
-                      <td>{row.profile}</td>
-                      <td>{row.fixtures}</td>
-                      <td class="right">
-                        <span class={`sp-status tone-${row.tone}`}>[{row.status}]</span>
-                      </td>
-                    </tr>
-                  ))
-                }
-              </tbody>
-            </table>
-          </div>
-
-          <div class="sp-bench-foot">
-            <span>{verifiedCount} fixture-verified of {benchmarkRows.length} shown</span>
-            <a href={href('/docs/bench/')}>Full benchmark methodology →</a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="lp-section sp-section sp-home" style="padding-top: 0">
-    <div class="container">
-      <a class="sp-vision-banner" href={href('/vision/')}>
-        <span class="sp-vision-icon" aria-hidden="true">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 18V5l12-2v13"></path>
-            <circle cx="6" cy="18" r="3"></circle>
-            <circle cx="18" cy="16" r="3"></circle>
-          </svg>
-        </span>
+  <section class="lp-section sp-section sp-home sp-conformance-section" id="conformance">
+    <div class="lp-container">
+      <div class="sp-section-head">
+        <h2>Conformance &amp; Benchmark</h2>
         <p>
-          <strong>The Human-in-the-Loop Vision:</strong> Musicians should be musicians, not technicians.
+          Capability-scoped certification, fixture-verified read-back, and surveyed server coverage.
+          Servers MUST NOT claim a capability whose fixtures fail.
         </p>
-        <span class="sp-vision-link">Explore the On-the-Go Showcase →</span>
+      </div>
+
+      <div class="sp-conformance-ladder" aria-label="Certification levels">
+        <span class="sp-ladder-step">1. Declared</span>
+        <span class="sp-ladder-arrow">→</span>
+        <span class="sp-ladder-step">2. Core</span>
+        <span class="sp-ladder-arrow">→</span>
+        <span class="sp-ladder-step">3. Profile</span>
+        <span class="sp-ladder-arrow">→</span>
+        <span class="sp-ladder-step active">4. Extension</span>
+      </div>
+
+      <div class="sp-conformance-grid">
+        <div class="sp-terminal" id="cli-terminal">
+          <div class="sp-terminal-row">
+            <div class="sp-terminal-cmd">
+              <span class="sp-terminal-prompt">$ </span>
+              <span id="cli-command">python bench/eval/run_eval.py --command "../bitwig-core-mcp/run.sh"</span>
+            </div>
+            <button type="button" class="sp-terminal-copy" id="copy-cli-btn">Copy</button>
+          </div>
+          <div class="sp-terminal-output" id="cli-output" aria-live="polite">
+            <div class="sp-terminal-line ok">
+              ✓ capabilities declared <span class="dim">·</span> {stats.core.required}/{stats.core.required} core tools <span class="dim">·</span>
+              <span class="cold">verification: verified</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sp-conformance-summary">
+          <div class="sp-stat-strip">
+            <div class="sp-stat-block">
+              <strong>{stats.core.required}</strong>
+              <span>Core Tools</span>
+            </div>
+            <div class="sp-stat-block">
+              <strong>{surveyedServers}</strong>
+              <span>Surveyed Servers</span>
+            </div>
+            <div class="sp-stat-block">
+              <strong>{verifiedServers.length}</strong>
+              <span>Fixture-Verified</span>
+            </div>
+          </div>
+
+          <div class="sp-verified-list">
+            <span class="sp-mini-label">Top verified servers</span>
+            {
+              verifiedServers.map((server) => (
+                <a class="sp-verified-item" href={href('/benchmark/')}>
+                  <span class="sp-verified-name">{server.name}</span>
+                  <span class="sp-verified-detail">{server.detail}</span>
+                </a>
+              ))
+            }
+          </div>
+
+          <a class="sp-bench-link" href={href('/benchmark/')}>Open the full benchmark →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sp-vision-section" id="vision">
+    <div class="lp-container sp-vision-callout">
+      <span class="lp-eyebrow">
+        <span class="lp-dot"></span>
+        Human-in-the-loop vision
+      </span>
+      <h2>Musicians should be musicians,<br />not technicians.</h2>
+      <p>
+        Wherever inspiration strikes — step into the café session, playable hex keyboard, and live AR HUD
+        powered by this contract.
+      </p>
+      <a class="lp-btn lp-btn-dark" href={href('/vision/')}>
+        Explore the Human-in-the-Loop Vision
+        <span aria-hidden="true">→</span>
       </a>
     </div>
   </section>
@@ -422,26 +330,6 @@ const evalFixtureData = evalResult
   } catch {
     evalData = null;
   }
-
-  const layerNotes: Record<string, string> = {
-    core: '<strong>Core Rule:</strong> Generic, transport-neutral baseline (12 required tools + optional <code>track-edit</code>). Must not require drum-machine or DAW-specific concepts. Servers advertise their exact subset via <code>capabilities</code>.',
-    profiles:
-      '<strong>Profile Rule:</strong> Domain contracts (e.g. <code>bitwig-drum-mcp-profile/v0</code>) narrow and extend core semantics for specialized workflows like kit pad resolution, step-grid ASCII, and clip snapshots.',
-    extensions:
-      '<strong>Extension Rule:</strong> Independent workflow capabilities (<code>bitwig-mcp-ext-*</code>) for DSP, Matching, Grid, Modulators, Mixing, and Project Files. Clients discover them via <code>tools/list</code>.',
-  };
-
-  function selectStackLayer(key: string) {
-    document.querySelectorAll<HTMLElement>('[data-layer]').forEach((layer) => {
-      layer.classList.toggle('is-active', layer.dataset.layer === key);
-    });
-    const note = document.getElementById('layer-detail-note');
-    if (note) note.innerHTML = layerNotes[key] ?? layerNotes.core;
-  }
-
-  document.querySelectorAll<HTMLButtonElement>('[data-layer]').forEach((layer) => {
-    layer.addEventListener('click', () => selectStackLayer(layer.dataset.layer ?? 'core'));
-  });
 
   let evalRunning = false;
   let evalTimers: number[] = [];
@@ -546,29 +434,7 @@ const evalFixtureData = evalResult
     }
   });
 
-  function filterBenchmark(mode: string) {
-    document.querySelectorAll<HTMLElement>('[data-bench-filter]').forEach((button) => {
-      button.classList.toggle('is-active', button.dataset.benchFilter === mode);
-    });
-    document.querySelectorAll<HTMLTableRowElement>('.sp-bench-table tbody tr').forEach((row) => {
-      row.hidden = mode === 'verified' && row.dataset.verified !== 'true';
-    });
+  if (location.hash === '#cli-terminal') {
+    window.setTimeout(triggerEval, 100);
   }
-
-  document.querySelectorAll<HTMLElement>('[data-bench-filter]').forEach((button) => {
-    button.addEventListener('click', () => filterBenchmark(button.dataset.benchFilter ?? 'all'));
-  });
-
-  function applyHash() {
-    const hash = location.hash;
-    if (hash === '#layer-core') selectStackLayer('core');
-    if (hash === '#layer-profiles') selectStackLayer('profiles');
-    if (hash === '#layer-extensions') selectStackLayer('extensions');
-    if (hash === '#cli-terminal') {
-      window.setTimeout(triggerEval, 80);
-    }
-  }
-
-  window.addEventListener('hashchange', applyHash);
-  applyHash();
 </script>

@@ -10,7 +10,6 @@ interface Props {
   description?: string;
   ogType?: string;
   noindex?: boolean;
-  announcement?: 'home' | 'vision' | false;
 }
 
 const {
@@ -18,7 +17,6 @@ const {
   description = SITE.description,
   ogType = 'website',
   noindex = false,
-  announcement = false,
 } = Astro.props;
 
 const pageTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} — ${SITE.profileVersion}`;
@@ -72,34 +70,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://example.com
 
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    {
-      announcement === 'home' && (
-        <div class="announce-bar">
-          <div class="announce-inner">
-            <span class="announce-accent">Open specification</span>
-            <span class="announce-sep">·</span>
-            <span>Independent &amp; transport-neutral</span>
-            <span class="announce-sep">·</span>
-            <span class="announce-version">bitwig-mcp-core/v0</span>
-          </div>
-        </div>
-      )
-    }
-    {
-      announcement === 'vision' && (
-        <div class="announce-bar">
-          <div class="announce-inner">
-            <span class="announce-accent">Open specification</span>
-            <span class="announce-sep">·</span>
-            <span>The future of music production on the go</span>
-            <span class="announce-sep announce-hide-sm">·</span>
-            <span class="announce-hide-sm">Human-in-the-loop music interaction</span>
-            <span class="announce-sep">·</span>
-            <span class="announce-version">{SITE.profileVersion} · {SITE.status.toLowerCase()}</span>
-          </div>
-        </div>
-      )
-    }
     <Header current={Astro.url.pathname} />
     <main id="main">
       <slot />

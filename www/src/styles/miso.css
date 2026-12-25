@@ -1,0 +1,892 @@
+/* --------------------------------------------------------------------------
+   Dedicated MISO hex keyboard player (unofficial prototype)
+   Light misoboard-inspired app surface on the site's warm paper tokens.
+   -------------------------------------------------------------------------- */
+.miso-page {
+  --miso-panel: var(--bg-elevated);
+  --miso-panel-border: var(--border);
+  --miso-chip-bg: var(--bg-soft);
+  --miso-shadow: 0 1px 2px rgba(35, 26, 22, 0.04), 0 18px 44px rgba(35, 26, 22, 0.08);
+  --miso-hex-clip: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  --miso-hex-stroke: rgba(31, 24, 20, 0.58);
+  --miso-band: #dedbd6;
+  overflow-x: clip;
+  background: var(--bg);
+}
+
+:root[data-theme='dark'] .miso-page {
+  --miso-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 22px 54px rgba(0, 0, 0, 0.42);
+  --miso-hex-stroke: rgba(244, 241, 236, 0.34);
+  --miso-band: var(--bg-soft);
+}
+
+.miso-stage {
+  position: relative;
+  min-height: calc(100vh - 64px);
+  background:
+    radial-gradient(circle at 12% 0%, rgba(242, 162, 120, 0.16), transparent 36%),
+    radial-gradient(circle at 88% 96%, rgba(108, 185, 197, 0.13), transparent 38%),
+    var(--bg);
+  color: var(--text);
+}
+
+.miso-stage-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: clamp(22px, 3vw, 40px) 32px clamp(30px, 4vw, 52px);
+}
+
+/* Header */
+.miso-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px 28px;
+}
+
+.miso-title-block {
+  max-width: 700px;
+}
+
+.miso-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  color: var(--accent);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.miso-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.miso-header h1 {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3.2vw, 2.7rem);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.032em;
+  color: var(--text);
+}
+
+.miso-sub {
+  max-width: 620px;
+  margin-top: 10px;
+  color: var(--text-muted);
+  font-size: 13.5px;
+  line-height: 1.62;
+}
+
+.miso-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.miso-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 13px;
+  border: 1px solid var(--miso-panel-border);
+  border-radius: 999px;
+  background: var(--miso-panel);
+  color: var(--text);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(35, 26, 22, 0.04);
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.miso-link-btn:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--text);
+  transform: translateY(-1px);
+}
+
+.miso-link-btn:active {
+  transform: scale(0.985);
+}
+
+.miso-fullscreen-btn {
+  border-color: var(--cta-bg);
+  background: var(--cta-bg);
+  color: var(--cta-text);
+}
+
+.miso-fullscreen-btn:hover {
+  border-color: var(--cta-bg-hover);
+  background: var(--cta-bg-hover);
+  color: var(--cta-text);
+}
+
+/* Transport / parameter toolbar */
+.miso-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 22px;
+  padding: 12px 16px;
+  border: 1px solid var(--miso-panel-border);
+  border-radius: 16px;
+  background: var(--miso-panel);
+  box-shadow: var(--miso-shadow);
+}
+
+.miso-control-group {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.miso-control-label {
+  margin-right: 2px;
+  color: var(--text-faint);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.miso-step-btn,
+.miso-chord-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 29px;
+  padding: 0 11px;
+  border: 1px solid var(--miso-panel-border);
+  border-radius: 999px;
+  background: var(--miso-chip-bg);
+  color: var(--text);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.miso-step-btn {
+  width: 29px;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.miso-step-btn:hover,
+.miso-chord-btn:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.miso-octave {
+  min-width: 25px;
+  color: var(--accent);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.miso-chord-btn.is-chord-accent {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.miso-volume {
+  width: 110px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.miso-readout {
+  margin-left: auto;
+  min-width: 0;
+  color: var(--accent);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+
+/* App panel */
+.miso-app-panel {
+  overflow: hidden;
+  padding: clamp(14px, 2vw, 22px) clamp(12px, 2vw, 24px) clamp(14px, 2vw, 20px);
+  border: 1px solid var(--miso-panel-border);
+  border-radius: 22px;
+  background: var(--miso-panel);
+  box-shadow: var(--miso-shadow);
+}
+
+.miso-layout-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 2px 0 16px;
+}
+
+.miso-layout-desc {
+  max-width: 620px;
+  color: var(--text-muted);
+  font-size: 13.5px;
+  line-height: 1.6;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Segmented pills (layout + tuning) */
+.miso-segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--miso-panel-border);
+  border-radius: 999px;
+  background: var(--miso-chip-bg);
+}
+
+.miso-segmented button {
+  height: 30px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.miso-segmented button:hover {
+  color: var(--text);
+}
+
+.miso-segmented button.is-active {
+  background: var(--cta-bg);
+  color: var(--cta-text);
+  box-shadow: 0 1px 2px rgba(35, 26, 22, 0.14);
+}
+
+.miso-segmented button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Honeycomb keybed */
+.miso-keybed-wrap {
+  display: block;
+  padding: 2px 2px 14px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+.miso-keybed {
+  --hex-h: clamp(50px, 5.2vw, 76px);
+  --hex-w: calc(var(--hex-h) * 0.866);
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  margin: 0 auto;
+  padding: 2px calc(var(--hex-w) * 0.5);
+}
+
+.miso-hex-row {
+  display: flex;
+  width: max-content;
+}
+
+.miso-hex-row + .miso-hex-row {
+  margin-top: calc(var(--hex-h) * -0.25);
+}
+
+.miso-hex-row:nth-child(even) {
+  margin-left: calc(var(--hex-w) * 0.5);
+}
+
+.miso-hex-cell {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: var(--hex-w);
+  height: var(--hex-h);
+  padding: 0;
+  border: 0;
+  background: var(--miso-hex-stroke);
+  clip-path: var(--miso-hex-clip);
+  color: var(--hex-text, rgba(31, 24, 20, 0.84));
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.09s ease,
+    filter 0.12s ease;
+}
+
+.miso-hex-cell::before {
+  content: '';
+  position: absolute;
+  inset: 1.25px;
+  background: var(--hex-fill, #f2e2a8);
+  clip-path: var(--miso-hex-clip);
+  pointer-events: none;
+}
+
+.miso-hex-cell:hover {
+  filter: brightness(1.07) saturate(1.04);
+}
+
+.miso-hex-cell:focus-visible {
+  z-index: 2;
+  outline: none;
+  filter: brightness(1.06) drop-shadow(0 0 4px var(--accent));
+}
+
+.miso-hex-cell.is-active {
+  z-index: 2;
+  transform: scale(0.94);
+  filter: brightness(1.12) saturate(1.16);
+}
+
+.miso-hex-note {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-display);
+  font-size: clamp(10px, calc(var(--hex-h) * 0.2), 15px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.miso-hex-key {
+  position: absolute;
+  top: 21%;
+  right: 19%;
+  z-index: 1;
+  color: currentColor;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: clamp(7px, calc(var(--hex-h) * 0.12), 9px);
+  font-weight: 600;
+  line-height: 1;
+  opacity: 0.52;
+  pointer-events: none;
+}
+
+/* App footer: piano toggle + tuning pills */
+.miso-app-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-top: 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--miso-panel-border);
+}
+
+.miso-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  line-height: 1.3;
+  cursor: pointer;
+  user-select: none;
+}
+
+.miso-toggle em {
+  color: var(--text-faint);
+  font-style: normal;
+}
+
+.miso-toggle input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.miso-toggle-track {
+  position: relative;
+  flex: 0 0 auto;
+  width: 38px;
+  height: 22px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--miso-chip-bg);
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease;
+}
+
+.miso-toggle-track::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 3px;
+  width: 15px;
+  height: 15px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--bg-elevated);
+  box-shadow: 0 1px 2px rgba(35, 26, 22, 0.16);
+  transform: translateY(-50%);
+  transition:
+    transform 0.16s ease,
+    background 0.16s ease,
+    border-color 0.16s ease;
+}
+
+.miso-toggle input:checked + .miso-toggle-track {
+  border-color: var(--cta-bg);
+  background: var(--cta-bg);
+}
+
+.miso-toggle input:checked + .miso-toggle-track::after {
+  border-color: transparent;
+  background: var(--cta-text);
+  transform: translate(16px, -50%);
+}
+
+.miso-toggle input:focus-visible + .miso-toggle-track {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.miso-toggle:has(input:disabled) {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.miso-tuning-tabs button {
+  padding: 0 12px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+}
+
+/* Footer disclaimer */
+.miso-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--miso-panel-border);
+  color: var(--text-muted);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+.miso-disclaimer {
+  max-width: 760px;
+}
+
+.miso-disclaimer strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.miso-footer-links {
+  white-space: nowrap;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+}
+
+.miso-footer-links a {
+  color: var(--accent);
+}
+
+.miso-footer-links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* --------------------------------------------------------------------------
+   "Plug in and play" band
+   -------------------------------------------------------------------------- */
+.miso-plug-section {
+  padding: clamp(56px, 8vw, 104px) 0;
+  border-top: 1px solid rgba(35, 26, 22, 0.08);
+  border-bottom: 1px solid rgba(35, 26, 22, 0.08);
+  background:
+    radial-gradient(circle at 84% 18%, rgba(255, 255, 255, 0.6), transparent 42%),
+    linear-gradient(180deg, #e4e1dc 0%, #dcd9d4 56%, #e0ddd8 100%);
+}
+
+:root[data-theme='dark'] .miso-plug-section {
+  border-color: var(--border);
+  background:
+    radial-gradient(circle at 84% 18%, rgba(213, 206, 198, 0.06), transparent 42%),
+    linear-gradient(180deg, var(--bg-soft), var(--bg));
+}
+
+.miso-plug-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(32px, 5vw, 76px);
+  align-items: center;
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.miso-plug-copy {
+  max-width: 520px;
+}
+
+.miso-plug-kicker {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--text-muted);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.miso-plug-copy h2 {
+  margin-bottom: 16px;
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 4vw, 3.3rem);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.032em;
+  color: var(--text);
+}
+
+.miso-plug-copy p {
+  max-width: 460px;
+  margin-bottom: 24px;
+  color: var(--text-muted);
+  font-size: 15.5px;
+  line-height: 1.65;
+}
+
+/* Button helpers used in this band (landing.css is not loaded on /miso/). */
+.miso-plug-copy .lp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--cta-bg);
+  color: var(--cta-text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(35, 26, 22, 0.1);
+  transition:
+    transform 0.15s ease,
+    background 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.miso-plug-copy .lp-btn:hover {
+  background: var(--cta-bg-hover);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.miso-plug-copy .lp-btn:active {
+  transform: scale(0.985);
+}
+
+/* Reference-inspired light-grey card with honeycomb keybed + USB cable. */
+.miso-plug-art {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  min-height: 300px;
+  border: 1px solid rgba(35, 26, 22, 0.12);
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 72% 10%, rgba(255, 255, 255, 0.92), transparent 48%),
+    linear-gradient(150deg, #e8e5e0 0%, #dad6d0 52%, #ccc8c1 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 20px 45px rgba(35, 26, 22, 0.12);
+}
+
+:root[data-theme='dark'] .miso-plug-art {
+  border-color: rgba(213, 206, 198, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 20px 45px rgba(0, 0, 0, 0.4);
+}
+
+.miso-plug-cable {
+  position: absolute;
+  top: 50%;
+  left: 2%;
+  z-index: 2;
+  width: 32%;
+  min-width: 110px;
+  max-width: 190px;
+  height: auto;
+  transform: translateY(-50%);
+  filter: drop-shadow(0 2px 3px rgba(35, 26, 22, 0.18));
+}
+
+.miso-plug-grid {
+  --plug-h: clamp(38px, 4.9vw, 78px);
+  --plug-w: calc(var(--plug-h) * 0.866);
+  position: absolute;
+  top: 50%;
+  left: 17%;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  transform: translateY(-50%);
+}
+
+.miso-plug-row {
+  display: flex;
+  width: max-content;
+}
+
+.miso-plug-row + .miso-plug-row {
+  margin-top: calc(var(--plug-h) * -0.25);
+}
+
+.miso-plug-row:nth-child(even) {
+  margin-left: calc(var(--plug-w) * 0.5);
+}
+
+.miso-plug-cell {
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--plug-w);
+  height: var(--plug-h);
+  background: rgba(35, 26, 22, 0.14);
+  clip-path: var(--miso-hex-clip);
+}
+
+.miso-plug-cell::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  background: var(--plug-fill, #f4f1ec);
+  clip-path: var(--miso-hex-clip);
+}
+
+/* --------------------------------------------------------------------------
+   Fullscreen
+   -------------------------------------------------------------------------- */
+.miso-stage:fullscreen {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  min-height: 0;
+  overflow: auto;
+  padding: clamp(12px, 1.6vw, 20px) 0;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(242, 162, 120, 0.16), transparent 36%),
+    radial-gradient(circle at 88% 96%, rgba(108, 185, 197, 0.13), transparent 38%),
+    var(--bg);
+}
+
+.miso-stage:fullscreen .miso-stage-inner {
+  max-width: none;
+  gap: 12px;
+  padding: 0 clamp(18px, 3vw, 44px);
+}
+
+.miso-stage:fullscreen .miso-layout-bar {
+  gap: 8px;
+  padding-bottom: 10px;
+}
+
+.miso-stage:fullscreen .miso-keybed {
+  --hex-h: clamp(52px, 4.9vw, 76px);
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+@media (max-width: 960px) {
+  .miso-plug-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 34px;
+  }
+
+  .miso-plug-copy {
+    max-width: 620px;
+  }
+
+  .miso-plug-art {
+    min-height: 260px;
+    aspect-ratio: 16 / 9;
+  }
+
+  .miso-plug-grid {
+    --plug-h: clamp(36px, 7.2vw, 58px);
+  }
+}
+
+@media (max-width: 860px) {
+  .miso-header {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .miso-readout {
+    width: 100%;
+    margin-left: 0;
+    padding-top: 2px;
+  }
+
+  .miso-toolbar {
+    gap: 12px 18px;
+  }
+
+  .miso-plug-copy .lp-btn {
+    padding: 11px 19px;
+  }
+}
+
+@media (max-width: 640px) {
+  .miso-stage-inner {
+    gap: 14px;
+    padding: 20px 16px 30px;
+  }
+
+  .miso-sub {
+    font-size: 12.5px;
+  }
+
+  .miso-link-btn {
+    height: 31px;
+    padding: 0 11px;
+    font-size: 10px;
+  }
+
+  .miso-app-panel {
+    border-radius: 18px;
+  }
+
+  .miso-layout-desc {
+    font-size: 12.5px;
+  }
+
+  .miso-segmented {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .miso-segmented::-webkit-scrollbar {
+    display: none;
+  }
+
+  .miso-segmented button {
+    height: 29px;
+    padding: 0 11px;
+    font-size: 11.5px;
+  }
+
+  .miso-keybed {
+    --hex-h: clamp(42px, 11.5vw, 52px);
+  }
+
+  .miso-keybed-wrap {
+    -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 26px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 26px), transparent 100%);
+  }
+
+  .miso-app-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .miso-footer {
+    flex-direction: column;
+  }
+
+  .miso-footer-links {
+    white-space: normal;
+  }
+
+  .miso-plug-section {
+    padding: 52px 0;
+  }
+
+  .miso-plug-inner {
+    padding: 0 18px;
+  }
+
+  .miso-plug-art {
+    min-height: 210px;
+    aspect-ratio: 16 / 10;
+    border-radius: 18px;
+  }
+
+  .miso-plug-grid {
+    --plug-h: clamp(34px, 10vw, 48px);
+    left: 14%;
+  }
+
+  .miso-plug-cable {
+    left: 0;
+    width: 36%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .miso-link-btn,
+  .miso-step-btn,
+  .miso-chord-btn,
+  .miso-segmented button,
+  .miso-hex-cell,
+  .miso-toggle-track,
+  .miso-toggle-track::after,
+  .miso-plug-copy .lp-btn {
+    transition: none;
+  }
+}

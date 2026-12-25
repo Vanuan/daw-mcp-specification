@@ -46,8 +46,10 @@ Source** to **GitHub Actions** once.
 ```text
 scripts/sync-docs.mjs      imports spec markdown, rewrites links, parses benchmark data
 src/content.config.ts      docs collection schema
-src/pages/index.astro      spec-first homepage: observable contract, layers, pillars, scoreboard
-src/pages/vision.astro     vision page: café hero, session simulator, playable hex keyboard
+src/pages/index.astro      spec-first homepage: contract hero, 3-layer stack, pillars, conformance
+src/pages/benchmark.astro  full surveyed-server benchmark table and fixture result records
+src/pages/vision.astro     vision page: ecosystem topology, possibilities carousel, dedicated MISO card
+src/pages/miso.astro       unofficial MISO hex keyboard prototype: misoboard-style app panel, layouts/tunings, plug-in band
 src/pages/docs/[...slug].astro  specification document pages
 src/pages/search-index.json.ts  client-side search index
 src/layouts/BaseLayout.astro    global shell, announcement bar, theme bootstrap, header/footer
@@ -56,9 +58,10 @@ src/components/            header, footer, search dialog, logo
 src/components/landing/    hero visual, session widget, hex keyboard, spec + conformance modals
 src/styles/global.css      design tokens, light/dark themes, prose + responsive styles
 src/styles/landing.css     warm cream/chocolate/cold-blue landing page + modals
-design/                    hero source image (processed with ImageMagick)
-public/images/             responsive hero JPEG/WebP variants
-scripts/prepare-hero.sh    regenerates hero image variants from design/ source
+src/styles/miso.css        MISO prototype styles: light app panel, honeycomb grid, plug-in band
+design/                    hero + vision source images (processed with ImageMagick)
+public/images/             responsive hero and vision JPEG/WebP variants
+scripts/prepare-hero.sh    regenerates hero and vision image variants from design/ sources
 public/favicon.svg         site icon
 ```
 
@@ -72,7 +75,7 @@ public/favicon.svg         site icon
 | `conformance/README.md` | `/docs/conformance/` |
 | `bench/README.md` | `/docs/bench/` |
 
-Site pages: `/` is the spec-first homepage and `/vision/` is the human-in-the-loop vision
-(café hero, session simulator, playable MISO hex keyboard). Both share the top navigation.
+Site pages: `/` is the spec-first homepage, `/vision/` is the ecosystem vision, and `/miso/` is the
+unofficial MISO hex keyboard prototype inspired by misoboard.io. All three share the top navigation.
 
 Edit `src/lib/docs.ts` to change sidebar labels, sections, or short document names.

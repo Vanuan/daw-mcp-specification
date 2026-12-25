@@ -1,0 +1,142 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { href } from '../lib/site';
+import statsJson from '../data/stats.json';
+import type { SiteStats } from '../lib/types';
+import '../styles/landing.css';
+
+const stats = statsJson as SiteStats;
+const verifiedServers = new Set(
+  stats.results
+    .filter((result) => result.fixturesTotal > 0 && result.fixturesPassed === result.fixturesTotal)
+    .map((result) => result.server),
+).size;
+const passingRuns = stats.results.filter(
+  (result) => result.fixturesTotal > 0 && result.fixturesPassed === result.fixturesTotal,
+).length;
+---
+
+<BaseLayout title="Benchmark" description="Surveyed Bitwig MCP server benchmark and fixture-verified conformance result records.">
+  <div class="lp-main bp-page">
+    <div class="lp-container">
+      <header class="bp-header">
+        <span class="lp-eyebrow">
+          <span class="lp-dot"></span>
+          Conformance benchmark
+        </span>
+        <h1>Surveyed server benchmark</h1>
+        <p>
+          Documented semantic support is a readiness indicator, not a conformance claim. Fixture-verified
+          records are the only evidence that counts formally.
+        </p>
+        <div class="lp-actions">
+          <a class="lp-btn lp-btn-dark" href={href('/docs/bench/')}>Benchmark methodology →</a>
+          <a class="lp-btn lp-btn-light" href={href('/docs/bench/eval/')}>Evaluation runner</a>
+        </div>
+      </header>
+
+      <section class="bp-section">
+        <div class="bp-section-head">
+          <h2>Surveyed servers</h2>
+          <p>
+            {stats.scoreboard.length} surveyed projects · {verifiedServers} with fixture-verified
+            result records · core, profile, and extension coverage tracked separately.
+          </p>
+        </div>
+
+        <div class="scoreboard-wrap">
+          <table class="scoreboard-table">
+            <thead>
+              <tr>
+                <th>Project</th>
+                <th>Core (of 12)</th>
+                <th>Drum (of 20)</th>
+                <th>Fixture-verified</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                stats.scoreboard.map((row) => (
+                  <tr class:list={{ 'row-highlight': row.project.includes('DrumsMCP') }}>
+                    <th scope="row">{row.project}</th>
+                    <td>
+                      <div class="bar-cell">
+                        <div class="bar-track">
+                          <span class="bar-fill core" style={`width:${Math.min(row.corePct, 100)}%`} />
+                        </div>
+                        <span class="bar-value">{row.corePct.toFixed(1)}%</span>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="bar-cell">
+                        <div class="bar-track">
+                          <span class="bar-fill drum" style={`width:${Math.min(row.drumPct, 100)}%`} />
+                        </div>
+                        <span class="bar-value">{row.drumPct.toFixed(1)}%</span>
+                      </div>
+                    </td>
+                    <td>
+                      <span
+                        class:list={[
+                          'verify-badge',
+                          {
+                            verified: !row.fixtureVerified.toLowerCase().startsWith('no'),
+                            pending: row.fixtureVerified.toLowerCase().startsWith('partial'),
+                          },
+                        ]}
+                      >
+                        {row.fixtureVerified.toLowerCase().startsWith('no') ? 'Not yet' : row.fixtureVerified}
+                      </span>
+                    </td>
+                    <td class="notes-cell">{row.notes}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="bp-section">
+        <div class="bp-section-head">
+          <h2>Fixture result records</h2>
+          <p>
+            {passingRuns}/{stats.results.length} recorded runs are passing. Each record names the server
+            version, Bitwig/API version, declared capabilities, and per-fixture outcomes.
+          </p>
+        </div>
+
+        <div class="result-cards">
+          {
+            stats.results.map((result) => (
+              <a
+                class="result-card"
+                href={href(`/spec/bench/results/${result.file}`)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <div class="result-card-top">
+                  <span class="result-server">{result.server}</span>
+                  <span class="result-version">v{result.version}</span>
+                </div>
+                <div class="result-meta">
+                  <span>{result.evaluatedAt}</span>
+                  <span>{result.method.replace('-', ' ')}</span>
+                </div>
+                <div class="result-stats">
+                  <span><strong>{result.fixturesPassed}/{result.fixturesTotal}</strong> fixtures</span>
+                  <span>{result.capabilities.length} core capabilities</span>
+                </div>
+                <div class="badge-row">
+                  {result.levels.map((level) => <span class="level-badge">{level}</span>)}
+                  <span class="level-badge json">result json ↗</span>
+                </div>
+              </a>
+            ))
+          }
+        </div>
+      </section>
+    </div>
+  </div>
+</BaseLayout>

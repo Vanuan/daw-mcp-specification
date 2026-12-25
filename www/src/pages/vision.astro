@@ -1,181 +1,428 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import HeroVisual from '../components/landing/HeroVisual.astro';
-import SessionWidget from '../components/landing/SessionWidget.astro';
-import HexKeyboard from '../components/landing/HexKeyboard.astro';
 import { href } from '../lib/site';
-import statsJson from '../data/stats.json';
-import type { SiteStats } from '../lib/types';
 import '../styles/landing.css';
-
-const stats = statsJson as SiteStats;
-
-const profiles = [
-  {
-    name: 'Bitwig Studio',
-    tag: 'Active profile · Ref',
-    active: true,
-    color: '#ff5a00',
-    icon: 'bitwig',
-  },
-  { name: 'Ableton Live', tag: 'Candidate profile', active: false, color: '#3b82a6', icon: 'ableton' },
-  { name: 'Reaper', tag: 'Candidate profile', active: false, color: '#1f7a5c', icon: 'reaper' },
-  { name: 'Logic Pro', tag: 'Candidate profile', active: false, color: '#31251f', icon: 'logic' },
-  { name: 'Cubase', tag: 'Candidate profile', active: false, color: '#2a6787', icon: 'cubase' },
-];
 ---
 
-<BaseLayout announcement="vision">
-  <div class="lp-main">
-    <div class="lp-container">
-      <div class="lp-hero-grid">
-        <div class="lp-left">
-          <span class="lp-eyebrow">
-            <span class="lp-dot"></span>
-            Independent Specification · Human-Computer Interface (HCI) · Mobile &amp; On-The-Go
-          </span>
+<BaseLayout description="The ecosystem vision: one open, verifiable protocol decoupling any human interface and AI agent from the DAW engine.">
+  <section class="vp-eco-hero lp-container">
+    <div class="vp-eco-copy">
+      <span class="vp-kicker">The ecosystem vision</span>
+      <h1 class="vp-eco-h1">
+        Decouple the interface<br />
+        from the engine.
+      </h1>
+      <p class="vp-eco-lede">
+        One open, verifiable protocol connecting any human interface and any AI agent to any DAW—so
+        musicians stay in creative flow without being locked into legacy menus.
+      </p>
+      <a class="lp-btn lp-btn-dark vp-pill-btn" href="#possible">
+        Explore the Ecosystem
+        <span aria-hidden="true">↓</span>
+      </a>
+    </div>
 
-          <h1 class="lp-h1">
-            Musicians should be musicians.<br />
-            <span>Wherever inspiration strikes.</span>
-          </h1>
+    <div class="vp-topology-card">
+      <div class="vp-topology-head">Decoupled Ecosystem Topology</div>
 
-          <p class="lp-lede">
-            The independent open specification bridging generative AI, tactile ultra-portable controllers,
-            and mobile DAWs directly into professional timelines — getting technology out of the way so
-            you can stay in pure creative flow on the go.
-          </p>
+      <div class="vp-topology-diagram">
+        <svg class="vp-topology-lines" viewBox="0 0 600 250" preserveAspectRatio="none" aria-hidden="true">
+          <g fill="none" stroke="#5ba4cf" stroke-width="1.6" stroke-linecap="round" opacity="0.8">
+            <path d="M130 72 H176 C202 72 204 112 238 112" />
+            <path d="M130 116 H216 Q232 116 238 112" />
+            <path d="M130 160 H200 C214 160 220 138 238 138" />
+            <path d="M130 204 H176 C202 204 204 138 238 138" />
+            <path d="M470 72 H424 C398 72 396 112 362 112" />
+            <path d="M470 116 H400 C386 116 380 112 362 112" />
+            <path d="M470 160 H400 C386 160 380 138 362 138" />
+            <path d="M470 204 H424 C398 204 396 138 362 138" />
+          </g>
+          <g fill="#5ba4cf">
+            <circle cx="238" cy="112" r="3.4" />
+            <circle cx="238" cy="138" r="3.4" />
+            <circle cx="362" cy="112" r="3.4" />
+            <circle cx="362" cy="138" r="3.4" />
+          </g>
+        </svg>
 
-          <div class="lp-audience">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-              <circle cx="9" cy="7" r="4"></circle>
-              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-            </svg>
-            <span>
-              <strong>For Mobile Music Creators, DAW Authors, and MCP Implementers</strong> · From prompt to
-              timeline, untethered.
-            </span>
-          </div>
+        <div class="vp-topo-group">
+          <span class="vp-topo-label">Any interface &amp; AI</span>
+          <div class="vp-topo-box">Voice &amp; AR HUD</div>
+          <div class="vp-topo-box">Tactile Hardware</div>
+          <div class="vp-topo-box">Ephemeral UIs</div>
+          <div class="vp-topo-box">AI Agents</div>
+        </div>
 
-          <SessionWidget />
-          <HexKeyboard />
-
-          <div class="lp-actions">
-            <a class="lp-btn lp-btn-dark" href={href('/docs/bitwig-mcp-core/v0/')}>
-              Read Core v0 Specification
-              <span aria-hidden="true">→</span>
-            </a>
-            <a class="lp-btn lp-btn-light" href={href('/#cli-terminal')}>
-              Run Conformance Suite
-            </a>
-          </div>
-
-          <div class="lp-pills">
-            <span class="lp-pill"><span>✓</span> {stats.core.required} Canonical Core Tools</span>
-            <span class="lp-pill"><span>✓</span> Observable Verification</span>
-            <span class="lp-pill"><span>✓</span> Automated Fixtures</span>
-            <span class="lp-pill"><span>✓</span> Transport-Neutral Architecture</span>
+        <div class="vp-topo-core">
+          <div class="vp-topo-phone">
+            <span class="vp-topo-core-name">DAW <em>MCP</em></span>
+            <span class="vp-topo-core-desc">Open<br />Observable<br />Contract</span>
           </div>
         </div>
 
-        <div class="lp-right">
-          <HeroVisual />
-
-          <a class="lp-powered-card" href={href('/')}>
-            <span class="lp-powered-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="4" y1="21" x2="4" y2="14"></line>
-                <line x1="4" y1="10" x2="4" y2="3"></line>
-                <line x1="12" y1="21" x2="12" y2="12"></line>
-                <line x1="12" y1="8" x2="12" y2="3"></line>
-                <line x1="20" y1="21" x2="20" y2="16"></line>
-                <line x1="20" y1="12" x2="20" y2="3"></line>
-                <line x1="1" y1="14" x2="7" y2="14"></line>
-                <line x1="9" y1="8" x2="15" y2="8"></line>
-                <line x1="17" y1="16" x2="23" y2="16"></line>
-              </svg>
-            </span>
-            <span class="lp-powered-copy">
-              <span class="lp-powered-kicker">Powered by DAW MCP</span>
-              <span class="lp-powered-title">The human-in-the-loop vision rests on an observable contract.</span>
-              <p>
-                Core tools, domain profiles, workflow extensions, and fixture-verified conformance —
-                explore the spec-first homepage.
-              </p>
-            </span>
-            <span class="lp-powered-arrow" aria-hidden="true">→</span>
-          </a>
-
-          <section id="profiles">
-            <div class="lp-block-head">
-              <h2>DAW Profiles &amp; Conformance</h2>
-              <p>
-                One transport-neutral core. Bitwig Studio is the verified reference profile today; other DAW
-                profiles are candidate extensions of the same contract.
-              </p>
-            </div>
-
-            <div class="lp-profile-grid">
-              {
-                profiles.map((profile) => (
-                  <div class="lp-profile-card">
-                    <div class="lp-profile-head">
-                      <span class="lp-profile-icon" style={`background:${profile.color}`}>
-                        {profile.icon === 'bitwig' && (
-                          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                            <circle cx="4" cy="5" r="1.3" /><circle cx="8" cy="5" r="1.3" /><circle cx="12" cy="5" r="1.3" />
-                            <circle cx="4" cy="9" r="1.3" /><circle cx="8" cy="9" r="1.3" /><circle cx="12" cy="9" r="1.3" />
-                            <circle cx="6" cy="12.5" r="1.3" /><circle cx="10" cy="12.5" r="1.3" />
-                          </svg>
-                        )}
-                        {profile.icon === 'ableton' && (
-                          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                            <rect x="2" y="3" width="2" height="10" /><rect x="5" y="3" width="2" height="10" />
-                            <rect x="9" y="3" width="5" height="2" /><rect x="9" y="7" width="5" height="2" />
-                            <rect x="9" y="11" width="5" height="2" />
-                          </svg>
-                        )}
-                        {profile.icon === 'reaper' && (
-                          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <path d="M3 13L8 3l5 10" /><path d="M5.5 9.5h5" />
-                          </svg>
-                        )}
-                        {profile.icon === 'logic' && (
-                          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                            <circle cx="8" cy="8" r="5.5" /><circle cx="8" cy="8" r="1.5" fill="currentColor" />
-                          </svg>
-                        )}
-                        {profile.icon === 'cubase' && (
-                          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                            <polygon points="8,2 14,8 8,14 2,8" />
-                          </svg>
-                        )}
-                      </span>
-                      <span class="lp-profile-name">{profile.name}</span>
-                    </div>
-                    <span class:list={['lp-profile-tag', { active: profile.active }]}>{profile.tag}</span>
-                  </div>
-                ))
-              }
-            </div>
-
-            <div class="lp-cert-bar">
-              <span class="lp-cert-label">4 Certification Levels:</span>
-              <div class="lp-cert-steps">
-                <span class="lp-cert-step">1. Declared</span>
-                <span class="lp-cert-arrow">→</span>
-                <span class="lp-cert-step">2. Core Conformant</span>
-                <span class="lp-cert-arrow">→</span>
-                <span class="lp-cert-step">3. Profile Conformant</span>
-                <span class="lp-cert-arrow">→</span>
-                <span class="lp-cert-step active">4. Extension Conformant</span>
-              </div>
-            </div>
-          </section>
+        <div class="vp-topo-group">
+          <span class="vp-topo-label">Any DAW engine</span>
+          <div class="vp-topo-box">Bitwig Studio</div>
+          <div class="vp-topo-box">Ableton Live</div>
+          <div class="vp-topo-box">Reaper</div>
+          <div class="vp-topo-box">Logic &amp; Mobile DAWs</div>
         </div>
       </div>
+
+      <div class="vp-topology-foot">
+        <span class="vp-verified">[✓ verified]</span>
+        Protocol Conformance Suite
+      </div>
+    </div>
+  </section>
+
+  <section class="vp-possible lp-container" id="possible">
+    <h2 class="vp-possible-title">
+      What Becomes Possible
+      <span class="vp-heading-dot" aria-hidden="true"></span>
+    </h2>
+
+    <div class="vp-possible-grid">
+      <article class="vp-possible-card">
+        <div class="vp-possible-head"><span class="vp-possible-num">01</span> · Untethered On-the-Go Rig</div>
+        <div class="vp-possible-media">
+          <picture>
+            <source
+              type="image/webp"
+              srcset={`${href('/images/vision-card-cafe.webp')} 1200w`}
+              sizes="(max-width: 900px) calc(100vw - 64px), 580px"
+            />
+            <img
+              src={href('/images/vision-card-cafe.jpg')}
+              width="1200"
+              height="675"
+              loading="lazy"
+              decoding="async"
+              alt="A producer at a café table wearing AR audio glasses, working on a track beside a laptop."
+            />
+          </picture>
+        </div>
+        <p class="vp-possible-caption">
+          AR glasses, voice, and a pocket hex pad driving a mobile DAW.
+          <a class="vp-caption-link" href={href('/miso/')}>Play the MISO keyboard prototype →</a>
+        </p>
+      </article>
+
+      <article
+        class="vp-possible-card vp-carousel-card"
+        id="mode-carousel"
+        aria-roledescription="carousel"
+        aria-label="Ephemeral task-tailored UI examples"
+      >
+        <div class="vp-possible-head"><span class="vp-possible-num">02</span> · Ephemeral Task-Tailored UIs</div>
+        <div class="vp-carousel" data-carousel>
+          <div class="vp-carousel-stage">
+            <figure
+              class="vp-carousel-slide is-active"
+              id="mode-slide-sketch"
+              role="tabpanel"
+              aria-labelledby="mode-tab-sketch"
+              data-slide="sketch"
+            >
+              <picture>
+                <source
+                  type="image/webp"
+                  srcset={`${href('/images/vision-sketch.webp')} 1200w`}
+                  sizes="(max-width: 980px) calc(100vw - 64px), 640px"
+                />
+                <img
+                  src={href('/images/vision-sketch.jpg')}
+                  width="1200"
+                  height="675"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Ephemeral arrangement UI showing Cmaj9, Am11, Fmaj7, and G13 chord blocks with a voice prompt and a proposed octave-down harmony preview."
+                />
+              </picture>
+            </figure>
+
+            <figure
+              class="vp-carousel-slide"
+              id="mode-slide-sculpt"
+              role="tabpanel"
+              aria-labelledby="mode-tab-sculpt"
+              data-slide="sculpt"
+              hidden
+            >
+              <picture>
+                <source
+                  type="image/webp"
+                  srcset={`${href('/images/vision-sculpt.webp')} 1200w`}
+                  sizes="(max-width: 980px) calc(100vw - 64px), 640px"
+                />
+                <img
+                  src={href('/images/vision-sculpt.jpg')}
+                  width="1200"
+                  height="675"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Ephemeral tone plane with a Rhodes orb, a proposed cutoff, reverb and warm-drive change, and Lush, Dry, Dark and Bright axes."
+                />
+              </picture>
+            </figure>
+
+            <figure
+              class="vp-carousel-slide"
+              id="mode-slide-groove"
+              role="tabpanel"
+              aria-labelledby="mode-tab-groove"
+              data-slide="groove"
+              hidden
+            >
+              <picture>
+                <source
+                  type="image/webp"
+                  srcset={`${href('/images/vision-groove.webp')} 1200w`}
+                  sizes="(max-width: 980px) calc(100vw - 64px), 640px"
+                />
+                <img
+                  src={href('/images/vision-groove.jpg')}
+                  width="1200"
+                  height="675"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Ephemeral radial groove sequencer with kick, snare and hi-hat rings, plus a proposed snare 14 ms late with 58% swing."
+                />
+              </picture>
+            </figure>
+
+            <figure
+              class="vp-carousel-slide"
+              id="mode-slide-space"
+              role="tabpanel"
+              aria-labelledby="mode-tab-space"
+              data-slide="space"
+              hidden
+            >
+              <picture>
+                <source
+                  type="image/webp"
+                  srcset={`${href('/images/vision-space.webp')} 1200w`}
+                  sizes="(max-width: 980px) calc(100vw - 64px), 640px"
+                />
+                <img
+                  src={href('/images/vision-space.jpg')}
+                  width="1200"
+                  height="675"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Ephemeral spatial mix stage with labeled orbs for drums, warm pad, Rhodes and sub bass on left-right and near-far axes."
+                />
+              </picture>
+            </figure>
+          </div>
+
+          <div class="vp-carousel-bar">
+            <div class="vp-carousel-tabs" role="tablist" aria-label="Ephemeral UI modes">
+              <button
+                type="button"
+                role="tab"
+                id="mode-tab-sketch"
+                aria-controls="mode-slide-sketch"
+                aria-selected="true"
+                tabindex="0"
+                data-slide-target="sketch"
+                class="is-active">Sketch</button
+              >
+              <button
+                type="button"
+                role="tab"
+                id="mode-tab-sculpt"
+                aria-controls="mode-slide-sculpt"
+                aria-selected="false"
+                tabindex="-1"
+                data-slide-target="sculpt">Sculpt</button
+              >
+              <button
+                type="button"
+                role="tab"
+                id="mode-tab-groove"
+                aria-controls="mode-slide-groove"
+                aria-selected="false"
+                tabindex="-1"
+                data-slide-target="groove">Groove</button
+              >
+              <button
+                type="button"
+                role="tab"
+                id="mode-tab-space"
+                aria-controls="mode-slide-space"
+                aria-selected="false"
+                tabindex="-1"
+                data-slide-target="space">Space</button
+              >
+            </div>
+            <div class="vp-carousel-nav">
+              <button type="button" class="vp-carousel-arrow" data-carousel-prev aria-label="Previous UI mode">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M15 18l-6-6 6-6"></path>
+                </svg>
+              </button>
+              <span class="vp-carousel-count" data-carousel-count aria-hidden="true">1 / 4</span>
+              <button type="button" class="vp-carousel-arrow" data-carousel-next aria-label="Next UI mode">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 18l6-6-6-6"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="vp-carousel-captions">
+            <p class="vp-possible-caption vp-carousel-caption is-active" data-caption="sketch">
+              Lay out Cmaj9 → Am11 → Fmaj7 → G13, then ask to “double this an octave down, softer.” Ghost
+              notes preview the harmony before you commit.
+            </p>
+            <p class="vp-possible-caption vp-carousel-caption" data-caption="sculpt" aria-hidden="true">
+              “Make the Rhodes brighter and a little more lush...” Drags reshape cutoff, reverb, and warm
+              drive on a two-axis tone plane.
+            </p>
+            <p class="vp-possible-caption vp-carousel-caption" data-caption="groove" aria-hidden="true">
+              “Lay the snare back in the pocket, add a little swing...” A proposed snare +14 ms late at 58%
+              swing waits for commit or dismiss.
+            </p>
+            <p class="vp-possible-caption vp-carousel-caption" data-caption="space" aria-hidden="true">
+              “Pull the Rhodes wider and further back...” Orbs for drums, pad, Rhodes, and sub bass arrange a
+              mix by width and depth.
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <article class="vp-possible-card vp-miso-card">
+        <div class="vp-miso-copy">
+          <div class="vp-possible-head"><span class="vp-possible-num">03</span> · MISO Keyboard Prototype</div>
+          <h3 class="vp-miso-title">Tactile hardware, open protocol.</h3>
+          <p class="vp-miso-desc">
+            MISO is a class-compliant USB MIDI controller with MPE and an isomorphic hexagonal keybed.
+            Play the unofficial web interpretation — Wicki-Hayden, Bosanquet and Harmonic Table layouts,
+            microtonal tunings, and a Web Audio Rhodes — or visit the official site.
+          </p>
+          <div class="vp-miso-actions">
+            <a class="lp-btn lp-btn-dark vp-pill-btn" href={href('/miso/')}>
+              Open the MISO prototype
+              <span aria-hidden="true">→</span>
+            </a>
+            <a
+              class="vp-miso-official"
+              href="https://misoboard.io/"
+              target="_blank"
+              rel="noopener noreferrer">Official site <span aria-hidden="true">↗</span></a
+            >
+          </div>
+          <p class="vp-miso-note">
+            Unofficial fan-made prototype · not affiliated with or endorsed by MISO / misoboard.io.
+          </p>
+        </div>
+        <div class="vp-miso-visual" aria-hidden="true">
+          <div class="vp-miso-keybed">
+            <div class="vp-miso-row">
+              <span class="vp-miso-hex"><i>C</i></span>
+              <span class="vp-miso-hex"><i>D</i></span>
+              <span class="vp-miso-hex"><i>E</i></span>
+              <span class="vp-miso-hex"><i>F#</i></span>
+              <span class="vp-miso-hex"><i>G#</i></span>
+              <span class="vp-miso-hex"><i>A#</i></span>
+              <span class="vp-miso-hex"><i>C</i></span>
+            </div>
+            <div class="vp-miso-row">
+              <span class="vp-miso-hex"><i>C#</i></span>
+              <span class="vp-miso-hex"><i>D#</i></span>
+              <span class="vp-miso-hex"><i>F</i></span>
+              <span class="vp-miso-hex"><i>G</i></span>
+              <span class="vp-miso-hex"><i>A</i></span>
+              <span class="vp-miso-hex"><i>B</i></span>
+              <span class="vp-miso-hex"><i>C#</i></span>
+            </div>
+            <div class="vp-miso-row">
+              <span class="vp-miso-hex"><i>D</i></span>
+              <span class="vp-miso-hex"><i>E</i></span>
+              <span class="vp-miso-hex"><i>F#</i></span>
+              <span class="vp-miso-hex"><i>G#</i></span>
+              <span class="vp-miso-hex"><i>A#</i></span>
+              <span class="vp-miso-hex"><i>C</i></span>
+              <span class="vp-miso-hex"><i>D</i></span>
+            </div>
+            <div class="vp-miso-row">
+              <span class="vp-miso-hex"><i>D#</i></span>
+              <span class="vp-miso-hex"><i>F</i></span>
+              <span class="vp-miso-hex"><i>G</i></span>
+              <span class="vp-miso-hex"><i>A</i></span>
+              <span class="vp-miso-hex"><i>B</i></span>
+              <span class="vp-miso-hex"><i>C#</i></span>
+              <span class="vp-miso-hex"><i>D#</i></span>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <div class="vp-bottom-line">
+    <div class="lp-container">
+      Build on the open DAW MCP contract ·
+      <a href={href('/docs/bitwig-mcp-core/v0/')}>Read Core v0 Specification →</a>
     </div>
   </div>
 </BaseLayout>
+
+<script>
+  const carousel = document.querySelector<HTMLElement>('[data-carousel]');
+
+  if (carousel) {
+    const slides = [...carousel.querySelectorAll<HTMLElement>('[data-slide]')];
+    const tabs = [...carousel.querySelectorAll<HTMLButtonElement>('[data-slide-target]')];
+    const captions = [...carousel.querySelectorAll<HTMLElement>('[data-caption]')];
+    const prev = carousel.querySelector<HTMLButtonElement>('[data-carousel-prev]');
+    const next = carousel.querySelector<HTMLButtonElement>('[data-carousel-next]');
+    const count = carousel.querySelector<HTMLElement>('[data-carousel-count]');
+    let current = 0;
+
+    const show = (index: number) => {
+      current = (index + slides.length) % slides.length;
+      const key = slides[current]?.dataset.slide ?? '';
+
+      slides.forEach((slide) => {
+        const active = slide.dataset.slide === key;
+        slide.hidden = !active;
+        slide.classList.toggle('is-active', active);
+      });
+
+      tabs.forEach((tab) => {
+        const active = tab.dataset.slideTarget === key;
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+        tab.classList.toggle('is-active', active);
+      });
+
+      captions.forEach((caption) => {
+        const active = caption.dataset.caption === key;
+        caption.classList.toggle('is-active', active);
+        caption.setAttribute('aria-hidden', String(!active));
+      });
+
+      if (count) count.textContent = `${current + 1} / ${slides.length}`;
+    };
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => show(index));
+      tab.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+        event.preventDefault();
+        const direction = event.key === 'ArrowRight' ? 1 : -1;
+        const nextIndex = (index + direction + tabs.length) % tabs.length;
+        tabs[nextIndex]?.focus();
+        show(nextIndex);
+      });
+    });
+
+    prev?.addEventListener('click', () => show(current - 1));
+    next?.addEventListener('click', () => show(current + 1));
+
+    show(0);
+  }
+</script>

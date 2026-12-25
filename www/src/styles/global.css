@@ -371,17 +371,6 @@ kbd {
   transition: border-color 0.15s ease;
 }
 
-@media (max-width: 1520px) {
-  .github-pill {
-    width: 32px;
-    padding: 0;
-  }
-
-  .github-pill-label {
-    display: none;
-  }
-}
-
 .github-pill:hover {
   border-color: var(--border-strong);
 }
@@ -2447,4 +2436,16 @@ kbd {
   border-radius: 50%;
   background: var(--accent);
   flex-shrink: 0;
+}
+
+.top-nav-link.pill-active {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--cta-bg);
+  color: var(--cta-text) !important;
+  font-weight: 600;
+}
+
+.top-nav-link.pill-active .nav-dot {
+  display: none;
 }
