@@ -5,7 +5,8 @@
     "bitwig-mcp-core/v0.md",
     "profiles/drum-machine.md",
     "extensions.md",
-    "extensions/matching.md"
+    "extensions/matching.md",
+    "extensions/polymer-polygrid.md"
   ],
   "tierSemantics": {
     "required": "In the profile's required universe; always applicable to a claim.",
@@ -2412,6 +2413,94 @@
           "kind": "write"
         }
       ]
+    },
+    {
+      "id": "bitwig-mcp-ext-polymer-polygrid/v0",
+      "type": "extension",
+      "capabilities": [
+        "polymer",
+        "polygrid"
+      ],
+      "tools": [
+        {
+          "tool": "polymer_voicing_get",
+          "capability": "polymer",
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "polymer_voicing_set",
+          "capability": "polymer",
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "polymer_modulation_get",
+          "capability": "polymer",
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "polymer_modulation_set",
+          "capability": "polymer",
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "polygrid_inspect",
+          "capability": "polygrid",
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "polygrid_build_patch",
+          "capability": "polygrid",
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "polygrid_add_module",
+          "capability": "polygrid",
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "polygrid_move_module",
+          "capability": "polygrid",
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "polygrid_connect",
+          "capability": "polygrid",
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "polygrid_disconnect",
+          "capability": "polygrid",
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "polygrid_set_param",
+          "capability": "polygrid",
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "polygrid_set_curve",
+          "capability": "polygrid",
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "polygrid_set_setting",
+          "capability": "polygrid",
+          "tier": "optional",
+          "kind": "write"
+        }
+      ]
     }
   ],
   "mappings": {
@@ -2467,28 +2556,28 @@
       "note": "Dry-run-first overhang trim (audible/decoded_eof, optional snap_beats); never extends."
     },
     "get_device_voicing": {
-      "canonical": "devices_state_get",
-      "profile": "bitwig-mcp-ext-devices/v0",
+      "canonical": "polymer_voicing_get",
+      "profile": "bitwig-mcp-ext-polymer-polygrid/v0",
       "match": "partial",
-      "note": "5.2 reflection Inspector voices, voice mode, retrigger, note priority/source/trigger mode."
+      "note": "Generic device voicing wrapper; Polymer/Poly Grid Inspector voicing fields."
     },
     "set_device_voicing": {
-      "canonical": "devices_state_set",
-      "profile": "bitwig-mcp-ext-devices/v0",
+      "canonical": "polymer_voicing_set",
+      "profile": "bitwig-mcp-ext-polymer-polygrid/v0",
       "match": "partial",
-      "note": "5.2 reflection write of Inspector voices/voice mode/retrigger/note priority with readback."
+      "note": "Generic device voicing wrapper; UI-chain write of Inspector voices/voice mode/retrigger/note priority."
     },
     "inspect_device_modulation": {
-      "canonical": "modulators_get",
-      "profile": "bitwig-mcp-ext-modulators/v0",
+      "canonical": "polymer_modulation_get",
+      "profile": "bitwig-mcp-ext-polymer-polygrid/v0",
       "match": "partial",
-      "note": "5.2 reflection sources/mappings plus internal parameter table and raw/scaled amounts."
+      "note": "5.2 reflection modulation snapshot; sources/mappings plus internal parameter table."
     },
     "assign_device_modulation": {
-      "canonical": "modulators_map",
-      "profile": "bitwig-mcp-ext-modulators/v0",
+      "canonical": "polymer_modulation_set",
+      "profile": "bitwig-mcp-ext-polymer-polygrid/v0",
       "match": "partial",
-      "note": "Upsert mapping by source+target path in raw target units; amount=0 zeroes (no unmap/delete)."
+      "note": "5.2 reflection mapping upsert in raw target units; amount=0 zeroes."
     },
     "render_audio_to_wav": {
       "canonical": "capture_audio_range",
@@ -2505,9 +2594,24 @@
   },
   "bridgeEndpoints": {
     "/v1/track/device": {
-      "canonical": "devices_insert",
-      "match": "bridge-only",
-      "note": "Generic native track-device insertion exists in the bridge but has no MCP wrapper in the reference servers."
+     "canonical": "devices_insert",
+     "match": "bridge-only",
+     "note": "Generic native track-device insertion exists in the bridge but has no MCP wrapper in the reference servers."
+    },
+    "/v1/track/group": {
+     "canonical": "mixer_group_tracks",
+     "match": "exact",
+     "note": "Group tracks into a new Group track via 5.2/6.1 reflection; wrapped by bitwig-core-mcp mixer_group_tracks (bridge 1.23.0)."
+    },
+    "/v1/track/ungroup": {
+     "canonical": "mixer_ungroup_tracks",
+     "match": "exact",
+     "note": "Ungroup one Group track via 5.2/6.1 reflection; wrapped by bitwig-core-mcp mixer_ungroup_tracks (bridge 1.23.0)."
+    },
+    "/v1/track/move": {
+     "canonical": "mixer_move_track",
+     "match": "exact",
+     "note": "Move one track into an existing Group track via 5.2/6.1 reflection; wrapped by bitwig-core-mcp mixer_move_track (bridge 1.23.0)."
     },
     "/v1/arranger/clip/notes": {
       "canonical": "clips_set",
@@ -2515,9 +2619,9 @@
       "note": "Writes notes into the selected Arrangement clip; no MCP wrapper in the reference servers."
     },
     "/v1/5.2/pad/grid": {
-      "canonical": "grid_describe/grid_apply",
+      "canonical": "polygrid_inspect/polygrid_*",
       "match": "partial",
-      "note": "Experimental 5.2 Poly Grid module reflection; not a full canonical grid implementation."
+      "note": "Experimental 5.2 module-grid reflection; specified by bitwig-mcp-ext-polymer-polygrid/v0 (track-device or Drum Machine pad target; polygrid_build_patch composes repeated calls)."
     }
   }
 }

@@ -27,8 +27,9 @@ This project codifies the useful convergence:
 |---|---|
 | [`bitwig-mcp-core/v0.md`](bitwig-mcp-core/v0.md) | Normative core profile: generic Bitwig MCP tools, capabilities, error taxonomy, result/verification model, safety rules, fixtures |
 | [`profiles/drum-machine.md`](profiles/drum-machine.md) | Optional Drum Machine profile: kit resolution, step-grid grammar, `.bwmcp` import, clip snapshots, arrangement print |
-| [`extensions.md`](extensions.md) | Optional workflow extensions: DSP, async jobs, arrangement, matching, Grid, modulators, devices, mixing, measurement, MIDI, project files, settings, actions, composition, performance, session snapshots, scenes, library, discovery, escape hatches, UI, modding, protocol, governance |
+| [`extensions.md`](extensions.md) | Optional workflow extensions: DSP, async jobs, arrangement, matching, Grid, modulators, devices, mixing, measurement, MIDI, project files, settings, actions, composition, performance, session snapshots, scenes, library, discovery, escape hatches, UI, polymer/Poly Grid, modding, protocol, governance |
 | [`extensions/matching.md`](extensions/matching.md) | `bitwig-mcp-ext-matching/v0`: audio asset listing, Arrangement readback/audio offset correction, and slot bounce render contracts |
+| [`extensions/polymer-polygrid.md`](extensions/polymer-polygrid.md) | `bitwig-mcp-ext-polymer-polygrid/v0`: Polymer Inspector voicing/modulation reflection and Poly Grid module-graph inspect/edit and declarative patch-build contracts |
 | [`conformance/README.md`](conformance/README.md) | Conformance suite: certification levels, granular scoring, fixture execution, how a server claims conformance |
 | [`conformance/tool-matrix.md`](conformance/tool-matrix.md) | Granular canonical tool registry per profile/extension (`conformance/tool-matrix.json`), scoring formulas, and cross-profile tool ownership |
 | [`bench/README.md`](bench/README.md) | Benchmark/evaluation methodology and scoreboard for surveyed servers |

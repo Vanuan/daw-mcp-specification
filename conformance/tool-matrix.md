@@ -43,8 +43,9 @@ A server implements a subset of these tools. Percentages are computed from the c
 | `bitwig-mcp-ext-modding/v0` | extension | 5 | 0 | 5 |
 | `bitwig-mcp-ext-protocol/v0` | extension | 10 | 0 | 10 |
 | `bitwig-mcp-ext-governance/v0` | extension | 9 | 0 | 9 |
+| `bitwig-mcp-ext-polymer-polygrid/v0` | extension | 13 | 0 | 13 |
 
-Total canonical tool entries: **359** across **28** profiles/extensions, representing **358 unique tool names** (the extra entries are shared tools such as `capabilities` in core and discovery). Cross-profile references are recorded separately and are not double-counted.
+Total canonical tool entries: **372** across **29** profiles/extensions, representing **371** unique tool names (the extra entries are shared tools such as `capabilities` in core and discovery). Cross-profile references are recorded separately and are not double-counted.
 
 ## 2. Core profile (`bitwig-mcp-core/v0`)
 
@@ -551,6 +552,24 @@ Cross-cutting result/guard contract (verification, expected_value, expected_chai
 | `daw_targets_list` | — | optional | read |
 | `daw_transfer` | — | optional | write |
 
+### `bitwig-mcp-ext-polymer-polygrid/v0`
+
+| Tool | Capability tag | Tier | Kind |
+|---|---|---|---|
+| `polymer_voicing_get` | `polymer` | optional | read |
+| `polymer_voicing_set` | `polymer` | optional | write |
+| `polymer_modulation_get` | `polymer` | optional | read |
+| `polymer_modulation_set` | `polymer` | optional | write |
+| `polygrid_inspect` | `polygrid` | optional | read |
+| `polygrid_build_patch` | `polygrid` | optional | write |
+| `polygrid_add_module` | `polygrid` | optional | write |
+| `polygrid_move_module` | `polygrid` | optional | write |
+| `polygrid_connect` | `polygrid` | optional | write |
+| `polygrid_disconnect` | `polygrid` | optional | write |
+| `polygrid_set_param` | `polygrid` | optional | write |
+| `polygrid_set_curve` | `polygrid` | optional | write |
+| `polygrid_set_setting` | `polygrid` | optional | write |
+
 ## 5. Tools shared across profiles
 
 | Tool | Profiles | Note |
@@ -620,10 +639,10 @@ These mappings let the granular matrix recognize reference-implementation tool n
 | `set_audio_stretch_and_tempo` | `clips_stretch` | `bitwig-mcp-ext-arrangement/v0` | partial | Atomic mode+tempo plus warp/formant/transient flags and single Undo step. |
 | `analyze_clip_lengths` | `clips_analyze_lengths` | `bitwig-mcp-ext-arrangement/v0` | exact | PCM-EOF/audible-tail reconciliation, warp projection, safe-to-trim reasons, recommended trim, guard. |
 | `trim_arranger_clip_to_audio` | `clips_trim_to_audio` | `bitwig-mcp-ext-arrangement/v0` | exact | Dry-run-first overhang trim (audible/decoded_eof, optional snap_beats); never extends. |
-| `get_device_voicing` | `devices_state_get` | `bitwig-mcp-ext-devices/v0` | partial | 5.2 reflection Inspector voices, voice mode, retrigger, note priority/source/trigger mode. |
-| `set_device_voicing` | `devices_state_set` | `bitwig-mcp-ext-devices/v0` | partial | 5.2 reflection write of Inspector voices/voice mode/retrigger/note priority with readback. |
-| `inspect_device_modulation` | `modulators_get` | `bitwig-mcp-ext-modulators/v0` | partial | 5.2 reflection sources/mappings plus internal parameter table and raw/scaled amounts. |
-| `assign_device_modulation` | `modulators_map` | `bitwig-mcp-ext-modulators/v0` | partial | Upsert mapping by source+target path in raw target units; amount=0 zeroes (no unmap/delete). |
+| `get_device_voicing` | `polymer_voicing_get` | `bitwig-mcp-ext-polymer-polygrid/v0` | partial | Generic device voicing wrapper; Polymer/Poly Grid Inspector voicing fields. |
+| `set_device_voicing` | `polymer_voicing_set` | `bitwig-mcp-ext-polymer-polygrid/v0` | partial | Generic device voicing wrapper; UI-chain write of Inspector voices/voice mode/retrigger/note priority. |
+| `inspect_device_modulation` | `polymer_modulation_get` | `bitwig-mcp-ext-polymer-polygrid/v0` | partial | 5.2 reflection modulation snapshot; sources/mappings plus internal parameter table. |
+| `assign_device_modulation` | `polymer_modulation_set` | `bitwig-mcp-ext-polymer-polygrid/v0` | partial | 5.2 reflection mapping upsert in raw target units; amount=0 zeroes. |
 | `render_audio_to_wav` | `capture_audio_range` | `bitwig-mcp-ext-measurement/v0` | partial | Realtime PipeWire/Pulse monitor capture of an Arrangement beat range with solo/trim/restore; not offline render. |
 | `bridge_health` | `server_status` | `bitwig-mcp-core/v0` | server-specific | Server-specific raw bridge diagnostic (host/API/importer/transport); not part of the core universe. |
 
@@ -634,6 +653,9 @@ These bridge HTTP endpoints exist in the reference backend but have no canonical
 | Endpoint | Canonical target | Match | Notes |
 |---|---|---|---|
 | `/v1/track/device` | `devices_insert` | bridge-only | Generic native track-device insertion exists in the bridge but has no MCP wrapper in the reference servers. |
+| `/v1/track/group` | `mixer_group_tracks` | exact | Group tracks into a new Group track via 5.2/6.1 reflection; wrapped by `bitwig-core-mcp` `mixer_group_tracks` (bridge 1.23.0). |
+| `/v1/track/ungroup` | `mixer_ungroup_tracks` | exact | Ungroup one Group track via 5.2/6.1 reflection; wrapped by `bitwig-core-mcp` `mixer_ungroup_tracks` (bridge 1.23.0). |
+| `/v1/track/move` | `mixer_move_track` | exact | Move one track into an existing Group track via 5.2/6.1 reflection; wrapped by `bitwig-core-mcp` `mixer_move_track` (bridge 1.23.0). |
 | `/v1/arranger/clip/notes` | `clips_set` | bridge-only | Writes notes into the selected Arrangement clip; no MCP wrapper in the reference servers. |
-| `/v1/5.2/pad/grid` | `grid_describe/grid_apply` | partial | Experimental 5.2 Poly Grid module reflection; not a full canonical grid implementation. |
+| `/v1/5.2/pad/grid` | `polygrid_inspect/polygrid_*` | partial | Experimental 5.2 module-grid reflection; specified by bitwig-mcp-ext-polymer-polygrid/v0 (track-device or Drum Machine pad target; polygrid_build_patch composes repeated calls). |
 
