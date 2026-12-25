@@ -2434,3 +2434,17 @@ kbd {
     transition-duration: 0.01ms !important;
   }
 }
+
+.top-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.nav-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}

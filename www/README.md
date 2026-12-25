@@ -46,13 +46,14 @@ Source** to **GitHub Actions** once.
 ```text
 scripts/sync-docs.mjs      imports spec markdown, rewrites links, parses benchmark data
 src/content.config.ts      docs collection schema
-src/pages/index.astro      tailored landing page
+src/pages/index.astro      spec-first homepage: observable contract, layers, pillars, scoreboard
+src/pages/vision.astro     vision page: café hero, session simulator, playable hex keyboard
 src/pages/docs/[...slug].astro  specification document pages
 src/pages/search-index.json.ts  client-side search index
 src/layouts/BaseLayout.astro    global shell, announcement bar, theme bootstrap, header/footer
 src/layouts/DocsLayout.astro    sidebar, TOC, prev/next navigation
 src/components/            header, footer, search dialog, logo
-src/components/landing/    hero visual, session widget, spec + conformance modals
+src/components/landing/    hero visual, session widget, hex keyboard, spec + conformance modals
 src/styles/global.css      design tokens, light/dark themes, prose + responsive styles
 src/styles/landing.css     warm cream/chocolate/cold-blue landing page + modals
 design/                    hero source image (processed with ImageMagick)
@@ -70,5 +71,8 @@ public/favicon.svg         site icon
 | `profiles/drum-machine.md` | `/docs/profiles/drum-machine/` |
 | `conformance/README.md` | `/docs/conformance/` |
 | `bench/README.md` | `/docs/bench/` |
+
+Site pages: `/` is the spec-first homepage and `/vision/` is the human-in-the-loop vision
+(café hero, session simulator, playable MISO hex keyboard). Both share the top navigation.
 
 Edit `src/lib/docs.ts` to change sidebar labels, sections, or short document names.

@@ -9,15 +9,15 @@ const { current = '' } = Astro.props;
 
 const navItems = [
   { label: 'Core Specification', path: '/docs/bitwig-mcp-core/v0/', match: '/docs/bitwig-mcp-core/' },
-  { label: 'How It Works', path: '/#how-it-works', match: null },
-  { label: 'DAW Profiles', path: '/#profiles', match: null },
-  { label: 'Extensions', path: '/docs/extensions/', match: '/docs/extensions' },
-  { label: 'Conformance Suite', path: '/docs/conformance/', match: '/docs/conformance' },
-  { label: 'Benchmark Scoreboard', path: '/#benchmark', match: null },
-  { label: 'Docs', path: '/docs/overview/', match: '/docs/overview/' },
+  { label: 'Profiles', path: '/#layer-profiles', match: null },
+  { label: 'Extensions', path: '/#layer-extensions', match: null },
+  { label: 'Conformance Suite', path: '/#cli-terminal', match: null },
+  { label: 'Benchmark', path: '/#benchmark-section', match: null },
+  { label: 'Vision', path: '/vision/', match: '/vision/', dot: true },
 ];
 
-function isActive(item: { match: string | null }) {
+function isActive(item: { label: string; match: string | null }) {
+  if (item.label === 'Core Specification' && current === href('/')) return true;
   if (!item.match) return false;
   return current.startsWith(href(item.match));
 }
@@ -42,6 +42,7 @@ function isActive(item: { match: string | null }) {
             aria-current={isActive(item) ? 'page' : undefined}
           >
             {item.label}
+            {item.dot && <span class="nav-dot" aria-hidden="true"></span>}
           </a>
         ))
       }
@@ -50,7 +51,7 @@ function isActive(item: { match: string | null }) {
     <div class="header-actions">
       <span class="version-pill" title={`${SITE.status} · ${SITE.date}`}>
         <span class="version-dot"></span>
-        {SITE.profileVersion}
+        {SITE.profileVersion} · {SITE.date}
       </span>
 
       <a class="github-pill" href={SITE.repo} target="_blank" rel="noreferrer" aria-label="Source on GitHub">

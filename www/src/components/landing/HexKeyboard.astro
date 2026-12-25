@@ -1,0 +1,184 @@
+<section class="lp-hex" aria-label="Playable MISO isomorphic hex keyboard">
+  <div class="lp-hex-head">
+    <div class="lp-hex-title-wrap">
+      <span class="lp-hex-title">MISO ISOMORPHIC HEX KEYBOARD</span>
+      <span class="lp-hex-badge">PLAYABLE</span>
+    </div>
+    <span class="lp-hex-readout" id="hex-note-readout">Tap any hex pad → Rhodes</span>
+  </div>
+
+  <div class="lp-hex-chassis">
+    <div id="hex-grid" class="lp-hex-grid" aria-label="Hexagonal musical pads"></div>
+    <div class="lp-hex-fns">
+      <button type="button" data-chord="Cmaj9" title="Play Cmaj9 chord">C9</button>
+      <button type="button" data-chord="Dm9" title="Play Dm9 chord">D9</button>
+      <button type="button" data-chord="Em7" title="Play Em7 chord">E7</button>
+      <button type="button" data-chord="Fmaj7" title="Play Fmaj7 chord">F7</button>
+      <button type="button" id="hex-transport" title="Toggle transport" aria-label="Toggle transport">▶</button>
+      <button type="button" id="hex-fx" title="Map filter cutoff" aria-label="Map filter cutoff">FX</button>
+    </div>
+  </div>
+</section>
+
+<script>
+  const AudioContextClass =
+    window.AudioContext ??
+    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  let audioCtx: AudioContext | null = null;
+
+  function getAudioCtx(): AudioContext | null {
+    if (!AudioContextClass) return null;
+    if (!audioCtx) audioCtx = new AudioContextClass();
+    if (audioCtx.state === 'suspended') void audioCtx.resume();
+    return audioCtx;
+  }
+
+  function playRhodesNote(freq: number, duration = 0.85, gainPeak = 0.15) {
+    try {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+      const osc2Gain = ctx.createGain();
+
+      osc1.type = 'sine';
+      osc1.frequency.setValueAtTime(freq, now);
+      osc2.type = 'triangle';
+      osc2.frequency.setValueAtTime(freq * 2, now);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1600, now);
+      filter.frequency.exponentialRampToValueAtTime(420, now + duration);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(gainPeak, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+      osc2Gain.gain.setValueAtTime(0.22, now);
+
+      osc1.connect(filter);
+      osc2.connect(osc2Gain);
+      osc2Gain.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + duration + 0.05);
+      osc2.stop(now + duration + 0.05);
+    } catch {
+      // Ignore audio errors in restricted environments.
+    }
+  }
+
+  interface HexPad {
+    note: string;
+    freq: number;
+    color: string;
+  }
+
+  const hexRows: HexPad[][] = [
+    [
+      { note: 'C4', freq: 261.63, color: '#60A5FA' },
+      { note: 'D4', freq: 293.66, color: '#818CF8' },
+      { note: 'E4', freq: 329.63, color: '#A78BFA' },
+      { note: 'F#4', freq: 369.99, color: '#F472B6' },
+      { note: 'G#4', freq: 415.3, color: '#FB7185' },
+      { note: 'A#4', freq: 466.16, color: '#FBBF24' },
+      { note: 'C5', freq: 523.25, color: '#34D399' },
+    ],
+    [
+      { note: 'G3', freq: 196.0, color: '#38BDF8' },
+      { note: 'A3', freq: 220.0, color: '#60A5FA' },
+      { note: 'B3', freq: 246.94, color: '#C084FC' },
+      { note: 'C#4', freq: 277.18, color: '#F472B6' },
+      { note: 'D#4', freq: 311.13, color: '#FB923C' },
+      { note: 'F4', freq: 349.23, color: '#FACC15' },
+      { note: 'G4', freq: 392.0, color: '#4ADE80' },
+    ],
+    [
+      { note: 'D3', freq: 146.83, color: '#2DD4BF' },
+      { note: 'E3', freq: 164.81, color: '#38BDF8' },
+      { note: 'F#3', freq: 185.0, color: '#818CF8' },
+      { note: 'G#3', freq: 207.65, color: '#E879F9' },
+      { note: 'A#3', freq: 233.08, color: '#FB7185' },
+      { note: 'C4', freq: 261.63, color: '#FBBF24' },
+      { note: 'D4', freq: 293.66, color: '#34D399' },
+    ],
+  ];
+
+  function renderHexKeyboard() {
+    const container = document.getElementById('hex-grid');
+    if (!container) return;
+    container.innerHTML = '';
+    hexRows.forEach((row, rowIndex) => {
+      const rowEl = document.createElement('div');
+      rowEl.className = 'lp-hex-row';
+      if (rowIndex === 1) rowEl.style.marginLeft = '13px';
+      if (rowIndex === 2) rowEl.style.marginLeft = '4px';
+
+      row.forEach((pad) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'lp-hex-pad';
+        button.style.backgroundColor = pad.color;
+        button.title = `Play ${pad.note}`;
+        button.textContent = pad.note.replace(/\d/, '');
+        button.addEventListener('pointerdown', () => {
+          button.classList.add('is-active');
+          playRhodesNote(pad.freq);
+          const readout = document.getElementById('hex-note-readout');
+          if (readout) readout.textContent = `MIDI ${pad.note} (${Math.round(pad.freq)} Hz) · verified`;
+          window.setTimeout(() => button.classList.remove('is-active'), 160);
+        });
+        rowEl.appendChild(button);
+      });
+      container.appendChild(rowEl);
+    });
+  }
+
+  const chords: Record<string, number[]> = {
+    Cmaj9: [261.63, 329.63, 392.0, 493.88, 587.33],
+    Dm9: [293.66, 349.23, 440.0, 523.25, 659.25],
+    Em7: [329.63, 392.0, 493.88, 587.33],
+    Fmaj7: [349.23, 440.0, 523.25, 659.25],
+  };
+
+  function playChordPreset(name: string) {
+    const notes = chords[name] ?? chords.Cmaj9;
+    notes.forEach((freq, index) => {
+      window.setTimeout(() => playRhodesNote(freq, 1.1, 0.1), index * 35);
+    });
+    const readout = document.getElementById('hex-note-readout');
+    if (readout) readout.textContent = `Chord ${name} → Track 2`;
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-chord]').forEach((button) => {
+    button.addEventListener('click', () => playChordPreset(button.dataset.chord ?? 'Cmaj9'));
+  });
+
+  const transportButton = document.getElementById('hex-transport');
+  let playing = true;
+  transportButton?.addEventListener('click', () => {
+    playing = !playing;
+    transportButton.textContent = playing ? '▶' : '❚❚';
+    transportButton.title = playing ? 'Pause transport' : 'Start transport';
+    const readout = document.getElementById('hex-note-readout');
+    if (readout) readout.textContent = playing ? 'Transport running · 118 BPM' : 'Transport paused';
+  });
+
+  document.getElementById('hex-fx')?.addEventListener('click', () => {
+    playRhodesNote(261.63, 0.5, 0.08);
+    const readout = document.getElementById('hex-note-readout');
+    if (readout) readout.textContent = 'Filter Cutoff mapped to hex pads · verified';
+    window.dispatchEvent(
+      new CustomEvent('daw-mcp-command', {
+        detail: 'Map the hex pads to Filter Cutoff on Track 2',
+      }),
+    );
+  });
+
+  renderHexKeyboard();
+</script>

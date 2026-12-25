@@ -1,0 +1,181 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroVisual from '../components/landing/HeroVisual.astro';
+import SessionWidget from '../components/landing/SessionWidget.astro';
+import HexKeyboard from '../components/landing/HexKeyboard.astro';
+import { href } from '../lib/site';
+import statsJson from '../data/stats.json';
+import type { SiteStats } from '../lib/types';
+import '../styles/landing.css';
+
+const stats = statsJson as SiteStats;
+
+const profiles = [
+  {
+    name: 'Bitwig Studio',
+    tag: 'Active profile · Ref',
+    active: true,
+    color: '#ff5a00',
+    icon: 'bitwig',
+  },
+  { name: 'Ableton Live', tag: 'Candidate profile', active: false, color: '#3b82a6', icon: 'ableton' },
+  { name: 'Reaper', tag: 'Candidate profile', active: false, color: '#1f7a5c', icon: 'reaper' },
+  { name: 'Logic Pro', tag: 'Candidate profile', active: false, color: '#31251f', icon: 'logic' },
+  { name: 'Cubase', tag: 'Candidate profile', active: false, color: '#2a6787', icon: 'cubase' },
+];
+---
+
+<BaseLayout announcement="vision">
+  <div class="lp-main">
+    <div class="lp-container">
+      <div class="lp-hero-grid">
+        <div class="lp-left">
+          <span class="lp-eyebrow">
+            <span class="lp-dot"></span>
+            Independent Specification · Human-Computer Interface (HCI) · Mobile &amp; On-The-Go
+          </span>
+
+          <h1 class="lp-h1">
+            Musicians should be musicians.<br />
+            <span>Wherever inspiration strikes.</span>
+          </h1>
+
+          <p class="lp-lede">
+            The independent open specification bridging generative AI, tactile ultra-portable controllers,
+            and mobile DAWs directly into professional timelines — getting technology out of the way so
+            you can stay in pure creative flow on the go.
+          </p>
+
+          <div class="lp-audience">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            <span>
+              <strong>For Mobile Music Creators, DAW Authors, and MCP Implementers</strong> · From prompt to
+              timeline, untethered.
+            </span>
+          </div>
+
+          <SessionWidget />
+          <HexKeyboard />
+
+          <div class="lp-actions">
+            <a class="lp-btn lp-btn-dark" href={href('/docs/bitwig-mcp-core/v0/')}>
+              Read Core v0 Specification
+              <span aria-hidden="true">→</span>
+            </a>
+            <a class="lp-btn lp-btn-light" href={href('/#cli-terminal')}>
+              Run Conformance Suite
+            </a>
+          </div>
+
+          <div class="lp-pills">
+            <span class="lp-pill"><span>✓</span> {stats.core.required} Canonical Core Tools</span>
+            <span class="lp-pill"><span>✓</span> Observable Verification</span>
+            <span class="lp-pill"><span>✓</span> Automated Fixtures</span>
+            <span class="lp-pill"><span>✓</span> Transport-Neutral Architecture</span>
+          </div>
+        </div>
+
+        <div class="lp-right">
+          <HeroVisual />
+
+          <a class="lp-powered-card" href={href('/')}>
+            <span class="lp-powered-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="4" y1="21" x2="4" y2="14"></line>
+                <line x1="4" y1="10" x2="4" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12" y2="3"></line>
+                <line x1="20" y1="21" x2="20" y2="16"></line>
+                <line x1="20" y1="12" x2="20" y2="3"></line>
+                <line x1="1" y1="14" x2="7" y2="14"></line>
+                <line x1="9" y1="8" x2="15" y2="8"></line>
+                <line x1="17" y1="16" x2="23" y2="16"></line>
+              </svg>
+            </span>
+            <span class="lp-powered-copy">
+              <span class="lp-powered-kicker">Powered by DAW MCP</span>
+              <span class="lp-powered-title">The human-in-the-loop vision rests on an observable contract.</span>
+              <p>
+                Core tools, domain profiles, workflow extensions, and fixture-verified conformance —
+                explore the spec-first homepage.
+              </p>
+            </span>
+            <span class="lp-powered-arrow" aria-hidden="true">→</span>
+          </a>
+
+          <section id="profiles">
+            <div class="lp-block-head">
+              <h2>DAW Profiles &amp; Conformance</h2>
+              <p>
+                One transport-neutral core. Bitwig Studio is the verified reference profile today; other DAW
+                profiles are candidate extensions of the same contract.
+              </p>
+            </div>
+
+            <div class="lp-profile-grid">
+              {
+                profiles.map((profile) => (
+                  <div class="lp-profile-card">
+                    <div class="lp-profile-head">
+                      <span class="lp-profile-icon" style={`background:${profile.color}`}>
+                        {profile.icon === 'bitwig' && (
+                          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                            <circle cx="4" cy="5" r="1.3" /><circle cx="8" cy="5" r="1.3" /><circle cx="12" cy="5" r="1.3" />
+                            <circle cx="4" cy="9" r="1.3" /><circle cx="8" cy="9" r="1.3" /><circle cx="12" cy="9" r="1.3" />
+                            <circle cx="6" cy="12.5" r="1.3" /><circle cx="10" cy="12.5" r="1.3" />
+                          </svg>
+                        )}
+                        {profile.icon === 'ableton' && (
+                          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                            <rect x="2" y="3" width="2" height="10" /><rect x="5" y="3" width="2" height="10" />
+                            <rect x="9" y="3" width="5" height="2" /><rect x="9" y="7" width="5" height="2" />
+                            <rect x="9" y="11" width="5" height="2" />
+                          </svg>
+                        )}
+                        {profile.icon === 'reaper' && (
+                          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M3 13L8 3l5 10" /><path d="M5.5 9.5h5" />
+                          </svg>
+                        )}
+                        {profile.icon === 'logic' && (
+                          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <circle cx="8" cy="8" r="5.5" /><circle cx="8" cy="8" r="1.5" fill="currentColor" />
+                          </svg>
+                        )}
+                        {profile.icon === 'cubase' && (
+                          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                            <polygon points="8,2 14,8 8,14 2,8" />
+                          </svg>
+                        )}
+                      </span>
+                      <span class="lp-profile-name">{profile.name}</span>
+                    </div>
+                    <span class:list={['lp-profile-tag', { active: profile.active }]}>{profile.tag}</span>
+                  </div>
+                ))
+              }
+            </div>
+
+            <div class="lp-cert-bar">
+              <span class="lp-cert-label">4 Certification Levels:</span>
+              <div class="lp-cert-steps">
+                <span class="lp-cert-step">1. Declared</span>
+                <span class="lp-cert-arrow">→</span>
+                <span class="lp-cert-step">2. Core Conformant</span>
+                <span class="lp-cert-arrow">→</span>
+                <span class="lp-cert-step">3. Profile Conformant</span>
+                <span class="lp-cert-arrow">→</span>
+                <span class="lp-cert-step active">4. Extension Conformant</span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

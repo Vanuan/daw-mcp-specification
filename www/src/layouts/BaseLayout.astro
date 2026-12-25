@@ -10,7 +10,7 @@ interface Props {
   description?: string;
   ogType?: string;
   noindex?: boolean;
-  announcement?: boolean;
+  announcement?: 'home' | 'vision' | false;
 }
 
 const {
@@ -73,7 +73,20 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://example.com
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     {
-      announcement && (
+      announcement === 'home' && (
+        <div class="announce-bar">
+          <div class="announce-inner">
+            <span class="announce-accent">Open specification</span>
+            <span class="announce-sep">·</span>
+            <span>Independent &amp; transport-neutral</span>
+            <span class="announce-sep">·</span>
+            <span class="announce-version">bitwig-mcp-core/v0</span>
+          </div>
+        </div>
+      )
+    }
+    {
+      announcement === 'vision' && (
         <div class="announce-bar">
           <div class="announce-inner">
             <span class="announce-accent">Open specification</span>

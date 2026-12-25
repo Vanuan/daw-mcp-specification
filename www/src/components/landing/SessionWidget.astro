@@ -176,4 +176,9 @@
     appendTurn(prompt);
     if (input) input.value = '';
   });
+
+  window.addEventListener('daw-mcp-command', (event) => {
+    const detail = (event as CustomEvent<string>).detail;
+    if (detail) appendTurn(detail);
+  });
 </script>
