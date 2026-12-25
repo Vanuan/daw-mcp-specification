@@ -33,7 +33,7 @@ jobs:
 
       - name: Install dependencies
         working-directory: www
-        run: npm ci
+        run: npm install --no-audit --no-fund
 
       - name: Type-check Astro site
         working-directory: www
