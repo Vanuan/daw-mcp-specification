@@ -1,0 +1,288 @@
+---
+import { getEntry } from 'astro:content';
+import ToolsLayout from '../../../layouts/ToolsLayout.astro';
+import { href, SITE } from '../../../lib/site';
+import {
+  matrixHubHref,
+  profileAccent,
+  profileHref,
+  profileLabel,
+  profileTypeLabel,
+  tierClass,
+  kindClass,
+  toolHref,
+  type ToolProfile,
+  type ToolsData,
+} from '../../../lib/tools';
+import { renderSpecDocument } from '../../../lib/spec-cards';
+import toolsJson from '../../../data/tools.json';
+import statsJson from '../../../data/stats.json';
+import { TOOL_CARDS } from '../../../data/tool-cards';
+import type { SiteStats } from '../../../lib/types';
+
+const tools = toolsJson as ToolsData;
+const stats = statsJson as SiteStats;
+const coreId = 'bitwig-mcp-core/v0';
+
+const profile = tools.profiles.find((candidate) => candidate.id === coreId) as ToolProfile | undefined;
+if (!profile) throw new Error(`Missing core profile ${coreId} in tools.json`);
+
+const entry = await getEntry('docs', coreId);
+if (!entry) throw new Error(`Missing core specification markdown for ${coreId}`);
+
+const spec = await renderSpecDocument(entry.body ?? '');
+
+const label = profileLabel(profile.id);
+const typeLabel = profileTypeLabel(profile.type);
+const accent = profileAccent(profile.type);
+
+const counts = { required: 0, baseline: 0, optional: 0 };
+const kinds = { read: 0, 'read-write': 0, write: 0, 'write-async': 0 };
+for (const tool of profile.tools) {
+  if (tool.tier === 'required') counts.required += 1;
+  else if (tool.tier === 'baseline') counts.baseline += 1;
+  else if (tool.tier === 'optional') counts.optional += 1;
+  if (tool.kind in kinds) kinds[tool.kind as keyof typeof kinds] += 1;
+}
+
+const capabilityCounts = new Map<string, number>();
+for (const tool of profile.tools) {
+  if (!tool.capability) continue;
+  capabilityCounts.set(tool.capability, (capabilityCounts.get(tool.capability) ?? 0) + 1);
+}
+const capabilityTags = [...capabilityCounts.entries()].sort(
+  (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
+);
+
+const fixtureCounts = new Map<string, number>();
+for (const result of stats.results) {
+  for (const fixture of result.fixtures) {
+    fixtureCounts.set(fixture.tool, (fixtureCounts.get(fixture.tool) ?? 0) + 1);
+  }
+}
+
+const cards = profile.tools.map((tool) => {
+  const aliases = tools.aliasesByCanonical[tool.tool] ?? [];
+  const bridges = tools.bridgeEndpointsByCanonical[tool.tool] ?? [];
+  const sharedLabels = (tool.sharedWith ?? []).map((id) => profileLabel(id));
+  return {
+    tool,
+    aliases: aliases.length,
+    bridges: bridges.length,
+    fixtures: fixtureCounts.get(tool.tool) ?? 0,
+    preview: Boolean(TOOL_CARDS[tool.tool]),
+    sharedLabels,
+    search: [
+      tool.tool,
+      tool.capability ?? '',
+      tool.tier,
+      tool.kind,
+      ...sharedLabels,
+      ...(tool.sharedWith ?? []),
+    ]
+      .join(' ')
+      .toLowerCase(),
+  };
+});
+
+const previewCount = cards.filter((card) => card.preview).length;
+const capabilityCount = profile.capabilities?.length ?? 0;
+const toolNames = new Set(profile.tools.map((tool) => tool.tool));
+
+const toc = [
+  { id: 'tool-cards', label: 'Core tool cards', depth: 2 },
+  { id: 'specification', label: 'Normative specification', depth: 2 },
+  ...spec.toc,
+];
+
+const description =
+  'The generic, transport-neutral Bitwig MCP contract: 12 required core tools, 4 optional track-edit tools, shared conventions, and safety invariants.';
+---
+
+<ToolsLayout
+  title={coreId}
+  description={description}
+  chip={typeLabel}
+  accent={accent}
+  crumbs={[
+    { label: 'Docs', href: href('/docs/overview/') },
+    { label: 'Tool matrix', href: matrixHubHref() },
+    { label: label, href: profileHref(profile.id) },
+    { label: 'Specification' },
+  ]}
+  toc={toc}
+  profile={profile}
+  mode="spec"
+>
+  <Fragment slot="meta">
+    <span>{profile.id}</span>
+    <span aria-hidden="true">·</span>
+    <span>Draft normative profile</span>
+    <span aria-hidden="true">·</span>
+    <span>{profile.tools.length} canonical tools</span>
+    <span aria-hidden="true">·</span>
+    <a href={profileHref(profile.id)}>Tool cards ↗</a>
+    <span aria-hidden="true">·</span>
+    <a href={href('/spec/conformance/tool-matrix.json')}>Registry JSON ↗</a>
+    <span aria-hidden="true">·</span>
+    <a href={SITE.repoFile('bitwig-mcp-core/v0.md')} target="_blank" rel="noreferrer">
+      Source markdown ↗
+    </a>
+  </Fragment>
+
+  <div class="tm-tiles" aria-label={`${label} profile summary`}>
+    <div class="tm-tile">
+      <div class="tm-k">Canonical tools</div>
+      <div class="tm-v">{profile.tools.length}</div>
+      <div class="tm-n">
+        {counts.required} required · {counts.optional} optional track-edit
+      </div>
+    </div>
+    <div class="tm-tile">
+      <div class="tm-k">Capabilities</div>
+      <div class="tm-v">{capabilityCount}</div>
+      <div class="tm-n">declared capability tags</div>
+    </div>
+    <div class="tm-tile">
+      <div class="tm-k">Read / write</div>
+      <div class="tm-v">{kinds.read} read</div>
+      <div class="tm-n">
+        {kinds.write} write · {kinds['read-write']} read-write
+      </div>
+    </div>
+    <div class="tm-tile">
+      <div class="tm-k">Interactive previews</div>
+      <div class="tm-v">{previewCount}</div>
+      <div class="tm-n">paired widget + JSON model cards</div>
+    </div>
+  </div>
+
+  {
+    capabilityTags.length > 0 && (
+      <div class="tm-cap-list" aria-label="Capability tags">
+        {capabilityTags.map(([capability, count]) => (
+          <span class="tm-cap">
+            {capability} <b>{count}</b>
+          </span>
+        ))}
+      </div>
+    )
+  }
+
+  <section aria-labelledby="tool-cards">
+    <h2 id="tool-cards" class="tm-section-title">
+      Core tool cards <span class="tm-count">({profile.tools.length})</span>
+    </h2>
+    <p class="tm-note">
+      Each canonical core tool has a dedicated card page with its observable widget, JSON output model,
+      inputs, reference mappings, and fixture evidence. Filter the cards below or open a tool for details.
+    </p>
+    <div class="tm-filter">
+      <input
+        type="search"
+        data-tool-filter
+        placeholder="Filter by tool name, capability, tier, or kind"
+        aria-label={`Filter ${label} tools`}
+      />
+      <span class="tm-filter-count" data-tool-count>
+        {profile.tools.length} tools
+      </span>
+    </div>
+    <div class="tm-tool-grid">
+      {cards.map((card) => (
+        <a
+          class="tm-tool-card"
+          href={toolHref(profile.id, card.tool.tool)}
+          data-tool-card
+          data-search={card.search}
+        >
+          <div class="tm-card-top">
+            <code>{card.tool.tool}</code>
+            <span class="tm-tool-arrow" aria-hidden="true">→</span>
+          </div>
+          <div class="tm-tool-badges">
+            {card.tool.capability && <span class="tm-badge">{card.tool.capability}</span>}
+            <span class={`tm-badge ${tierClass(card.tool.tier)}`}>{card.tool.tier}</span>
+            <span class={`tm-badge ${kindClass(card.tool.kind)}`}>{card.tool.kind}</span>
+            {card.preview && <span class="tm-badge is-preview">Preview</span>}
+            {card.sharedLabels.length > 0 && (
+              <span
+                class="tm-badge is-shared"
+                title={`Also defined in: ${card.sharedLabels.join(', ')}`}
+              >
+                shared
+              </span>
+            )}
+          </div>
+          <div class="tm-tool-hint">
+            <span>
+              {card.aliases > 0
+                ? `${card.aliases} alias${card.aliases === 1 ? '' : 'es'}`
+                : 'No aliases'}
+            </span>
+            <span>
+              {card.fixtures > 0
+                ? `${card.fixtures} fixture check${card.fixtures === 1 ? '' : 's'}`
+                : 'No fixture yet'}
+            </span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section aria-labelledby="specification">
+    <h2 id="specification" class="tm-section-title">Normative specification</h2>
+    <p class="tm-note">
+      The specification sections below are presented as cards. Each tool semantics card links back to
+      its dedicated tool card page.
+    </p>
+
+    {spec.introHtml && <article class="spec-card spec-card-intro" set:html={spec.introHtml} />}
+
+    {
+      spec.sections.map((section) => (
+        <section class="spec-group">
+          <div class="spec-group-head" set:html={section.headingHtml} />
+          {section.introHtml && <div class="spec-card" set:html={section.introHtml} />}
+          <div class="spec-card-list">
+            {section.cards.map((card) => (
+              <article class="spec-card">
+                {(card.headingHtml || card.tool) && (
+                  <div class="spec-card-head">
+                    {card.headingHtml && (
+                      <div class="spec-card-title" set:html={card.headingHtml} />
+                    )}
+                    {card.tool && toolNames.has(card.tool) && (
+                      <a class="spec-card-link" href={toolHref(profile.id, card.tool)}>
+                        Tool card <span aria-hidden="true">→</span>
+                      </a>
+                    )}
+                  </div>
+                )}
+                {card.bodyHtml && <div class="spec-card-body" set:html={card.bodyHtml} />}
+              </article>
+            ))}
+          </div>
+        </section>
+      ))
+    }
+  </section>
+</ToolsLayout>
+
+<script>
+  const filter = document.querySelector<HTMLInputElement>('[data-tool-filter]');
+  const countEl = document.querySelector<HTMLElement>('[data-tool-count]');
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-tool-card]')];
+
+  filter?.addEventListener('input', () => {
+    const query = filter.value.trim().toLowerCase();
+    let shown = 0;
+    for (const card of cards) {
+      const matches = !query || (card.dataset.search ?? '').includes(query);
+      card.hidden = !matches;
+      if (matches) shown += 1;
+    }
+    if (countEl) countEl.textContent = `${shown} of ${cards.length} tools`;
+  });
+</script>

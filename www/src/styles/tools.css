@@ -28,7 +28,7 @@
 /* Overview tiles */
 .tm-tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(138px, 1fr));
   gap: 10px;
   margin: 16px 0 22px;
 }
@@ -86,6 +86,11 @@
     border-color 0.15s ease,
     background 0.15s ease,
     transform 0.15s ease;
+}
+
+.tools-prose a.tm-profile-card[hidden],
+.tools-prose a.tm-tool-card[hidden] {
+  display: none;
 }
 
 .tools-prose a.tm-profile-card:hover,
@@ -512,6 +517,99 @@
   background: var(--accent-soft);
 }
 
+/* Card-based specification pages */
+.spec-card-intro {
+  margin: 14px 0 24px;
+  border-color: var(--accent-border);
+  background:
+    linear-gradient(135deg, var(--accent-soft), transparent 65%),
+    var(--bg-elevated);
+}
+
+.spec-group {
+  margin: 30px 0;
+}
+
+.spec-group-head h2 {
+  margin: 0 0 12px;
+  padding-bottom: 0.35em;
+  border-bottom: 1px solid var(--border);
+  font-size: 1.3rem;
+  letter-spacing: -0.02em;
+}
+
+.spec-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.spec-card {
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg-elevated);
+  box-shadow: 0 1px 2px rgba(35, 26, 22, 0.03);
+}
+
+.spec-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin-bottom: 8px;
+}
+
+.spec-card-title h3 {
+  margin: 0;
+  font-size: 1.02rem;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.spec-card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.spec-card-link:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  text-decoration: none;
+}
+
+.tools-prose .spec-card-body > :first-child {
+  margin-top: 0;
+}
+
+.tools-prose .spec-card-body > :last-child {
+  margin-bottom: 0;
+}
+
+.tools-prose .spec-card-body p,
+.tools-prose .spec-card-body li {
+  font-size: 13.5px;
+  line-height: 1.62;
+}
+
+.tools-prose .spec-card-body h4 {
+  margin: 16px 0 6px;
+  font-size: 0.95rem;
+}
+
+
 /* Responsive */
 @media (max-width: 1024px) {
   .tm-profile-grid {
@@ -562,5 +660,14 @@
 
   .tm-tile .tm-v {
     font-size: 21px;
+  }
+
+  .spec-card {
+    padding: 13px 14px;
+    border-radius: 12px;
+  }
+
+  .spec-card-head {
+    gap: 6px 10px;
   }
 }

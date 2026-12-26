@@ -3,6 +3,7 @@ import BaseLayout from './BaseLayout.astro';
 import { href } from '../lib/site';
 import {
   matrixHubHref,
+  profileDocHref,
   profileHref,
   profileLabel,
   toolHref,
@@ -31,7 +32,7 @@ interface Props {
   toc?: TocItem[];
   profile?: ToolProfile;
   activeTool?: string;
-  mode?: 'hub' | 'profile' | 'tool';
+  mode?: 'hub' | 'profile' | 'tool' | 'spec';
   wide?: boolean;
 }
 
@@ -86,6 +87,15 @@ const {
                       Profile overview
                     </a>
                   </li>
+                  <li>
+                    <a
+                      class:list={['sidebar-link', { active: mode === 'spec' }]}
+                      href={profileDocHref(profile.id)}
+                      aria-current={mode === 'spec' ? 'page' : undefined}
+                    >
+                      Specification
+                    </a>
+                  </li>
                   {profile.tools.map((tool) => (
                     <li>
                       <a
@@ -138,6 +148,15 @@ const {
                     href={profileHref(profile.id)}
                   >
                     Profile overview
+                  </a>
+                </li>
+                <li>
+                  <a
+                    class:list={['sidebar-link', { active: mode === 'spec' }]}
+                    href={profileDocHref(profile.id)}
+                    aria-current={mode === 'spec' ? 'page' : undefined}
+                  >
+                    Specification
                   </a>
                 </li>
                 {profile.tools.map((tool) => (
