@@ -460,9 +460,9 @@ Reference wrapper payload: `{returncode, stdout, stderr, json_path}`. The JSON a
 }
 ```
 
-- The JSON artifact is a list of note objects: `key` (MIDI number), `startBeats`, `durationBeats`, `velocity` (`0.18..0.95`), `note` (name), and `lvl` (mean level dB). Clients consume the artifact for `bass_transcribe_qa`.
+- The JSON artifact is a list of note objects: `key` (MIDI number), `startBeats`, `durationBeats`, `velocity` (`0.18..0.98`, P98-anchored `rms50` mapping), `note` (name), `lvl` (mean level dB), plus audit fields `rms50Db`, `trigger`, and `onset` (`corroborated`, `flux`, `fluxLow`, `fluxMid`, `os`, `hbProm`, `bassDb`, `restFloorDb`, `bassMarginDb`, `attackDb`). Clients consume the artifact for `bass_transcribe_qa`.
 - Reference wrapper returns `returncode`, `stdout`, `stderr`, `out`, `note_count`, and may omit parsed `notes` (present in the JSON file). Servers SHOULD also return the parsed list.
-- Notes are quantized to the 16th grid from `beat_offset`; same-pitch weak swells stay legato (merged) while strong attacks or pitch changes start new notes; pitch-class snapping targets the reference scale degrees (`C D E F G A`) and an octave check prefers the lower octave when its third harmonic is present; ultra-quiet octave-up tail artifacts are dropped.
+- Notes are quantized to the 16th grid from `beat_offset`. Note existence is onset-driven: emit on a verified pitch change, a legacy Hilbert amplitude attack (`>= 2.0 dB` intro / `>= 3.0 dB` riff), or a corroborated legato re-pluck (normalized band flux `>= 0.40` on `30-130` + `250-4000 Hz`, librosa onset strength `>= 1.0` on `40-1200 Hz`, `2-8 kHz` pluck prominence `>= 0.004`), gated by active bass (`lvl > -33 dB` and `30-350 Hz` margin `>= 4 dB` above the clamped local rest floor). A riff-only ghost guard rejects non-corroborated pitch-change/post-dip candidates with weak attack and quiet `rms50`. Pitch-class snapping targets `C D E F G A`; an odd-harmonic check and a `D2->D1` low-octave comb check (`>= 1.08x`) prefer the lower octave, and H2 readings fold only downward onto a held note. Durations use a 25 ms Hann-smoothed Hilbert peak -20 dB decay with a 0.45-beat sustained run, a 4.0-beat cap, and `next_onset - 0.03` when still ringing; velocities are `clip(0.96*sqrt(10^((rms50Db - p98)/20)), 0.18, 0.98)`.
 
 ### Behavior and safety
 
@@ -480,7 +480,7 @@ Reference wrapper payload: `{returncode, stdout, stderr, json_path}`. The JSON a
 
 ## 7. `bass_transcribe_qa` — capability `transcription`
 
-**Purpose:** Run quality-assurance gates against a bass transcription and source audio: grid phase/timing (`G1`), pitch-class/octave confidence (`G2`), phrasing/segmentation (`G3`), and activity/envelope/dynamics (`G4`).
+**Purpose:** Run quality-assurance gates against a bass transcription and source audio: grid phase/timing (`G1`), pitch-class/octave confidence (`G2`), phrasing/segmentation (`G3`), activity/envelope/dynamics (`G4`), and onset recall/precision (`G5`).
 
 ### Input
 
@@ -496,9 +496,9 @@ Reference wrapper payload: `{returncode, stdout, stderr, json_path}`. The JSON a
 ```json
 {
   "returncode": 0,
-  "stdout": "Notes: 204  range 0.25..208.00 beats\n\n[G1] Grid phase & timing\n  ...\n  -> PASS\n\n[G2] Pitch / octave confidence\n  ...\n  -> PASS\n\n[G3] Phrasing / segmentation\n  ...\n  -> PASS\n\n[G4] Activity / envelope / dynamics\n  ...\n  -> PASS\n\nRESULT: ALL GATES PASS\n",
+  "stdout": "Notes: 204  range 0.25..208.00 beats\n\n[G1] Grid phase & timing\n  ...\n  -> PASS\n\n[G2] Pitch / octave confidence\n  ...\n  -> PASS\n\n[G3] Phrasing / segmentation\n  ...\n  -> PASS\n\n[G4] Activity / envelope / dynamics\n  ...\n  -> PASS\n\n[G5] Onset recall / precision\n  ...\n  -> PASS\n\nRESULT: ALL GATES PASS\n",
   "stderr": "",
-  "gates": { "G1": "PASS", "G2": "PASS", "G3": "PASS", "G4": "PASS" },
+  "gates": { "G1": "PASS", "G2": "PASS", "G3": "PASS", "G4": "PASS", "G5": "PASS" },
   "result": "ALL GATES PASS"
 }
 ```
@@ -507,8 +507,9 @@ Reference wrapper payload: `{returncode, stdout, stderr, json_path}`. The JSON a
 - Gate summaries:
   - `G1`: note-start vs nearest detected onset median offset (`|median| <= 0.02` beat) and percentage within `±0.125` beat (`>= 80%`, precision `>= 85%`).
   - `G2`: pitch-class agreement `>= 93%` against per-note comb scoring, with octave disambiguation by odd-harmonic ratio (`H3/max >= 0.04` when octave-up candidates occur).
-  - `G3`: no weak same-pitch re-triggers in the main section, held notes (`>= 1` beat) active for `>= 90%` of frames for `>= 85%` of held notes; diagnostic per-bar counts, bar2 note list, and pre-attack legato pairs.
-  - `G4`: active-audio uncovered `<= 5%`, gate-on-silence `<= 5%`, velocity-vs-level correlation `>= 0.9`; reports grid fraction, correlation, and velocity range.
+  - `G3`: no weak unsupported same-pitch re-triggers in the main section (same-pitch riff starts must be onset-corroborated or have `att >= 3 dB`); held notes (`>= 1` beat) active for `>= 90%` of frames above `-45 dB` for `>= 85%` of held notes; diagnostic per-bar counts, bar2 note list, and pre-attack legato pairs.
+  - `G4`: coverage uses `-45 dB` (notes ring to `peak - 20 dB`); active-audio uncovered `<= 5%`, gate-on-silence `<= 5%`, velocity-vs-`rms50` correlation `>= 0.9`, flat-at-ceiling `<= 2%`, `max(velocity) < 1.0`; reports grid fraction, correlation, and velocity range.
+  - `G5`: onset recall/precision: independently detected strong corroborated onsets (active bass + flux + `os` + 2-8 kHz prominence) must each have a note start within `±1/32 beat` (`0` missed) and every note must be explained by a corroborated onset, attack threshold, or pitch change (`0` unsupported).
 - Gate failures are reported in stdout/structured `gates`; the reference script exits `0` even when gates fail. A `ToolError`/non-zero return code indicates a request/analysis error (for example missing notes file or decode failure), not a gate failure.
 
 ### Behavior and safety
@@ -556,7 +557,7 @@ Naming/normalization:
 
 1. **Discover/validate inputs.** Use `list_audio_files`/`list_project_audio_references` (matching `media`) or project paths to locate the reference bass stem and note anchors; confirm tempo (for example 72 BPM) and note beats. `dsp_status` confirms work/sample roots and bridge health.
 2. **Reference forensics.** `bass_harmonic_forensics(wav, notes=[...], bpm=72)` -> per-note f0, H1..H20 table, attack/sustain balance, HNR, band energy. Optionally `bass_stereo_forensics` -> stereo width/decay/vibrato, and `bass_pitchtrack` -> attack scoop/pluck probe.
-3. **Reference transcription (optional).** `bass_transcribe(source, ...)` -> notes JSON; `bass_transcribe_qa(source, notes, ...)` -> G1–G4 gates; adjust `bpm`/`beat_offset`/grid range and rerun until gates and bar counts look right.
+3. **Reference transcription (optional).** `bass_transcribe(source, ...)` -> notes JSON; `bass_transcribe_qa(source, notes, ...)` -> G1–G5 gates; adjust `bpm`/`beat_offset`/grid range and rerun until gates and bar counts look right (bar 6 of `3 Bass` at 72 BPM must have 9 notes; see `bass-mcp/PLAYBOOK.md`).
 4. **Patch authoring (outside this extension).** Use `bitwig-core-mcp` / `bitwig-mcp-ext-polymer-polygrid/v0`: `polygrid_inspect` -> `polygrid_build_patch`/`polygrid_set_param`/`polygrid_connect`, `get_device_voicing`/`set_device_voicing`, `inspect_device_modulation`/`assign_device_modulation`, `set_device_param` to shape harmonic content, envelope, and stereo behavior.
 5. **Candidate A/B.** `bass_ab_compare(track_index=..., ...)` renders the two-note C2→G1 test clip (or pass `wav=` to compare an existing render) and returns the score, per-note summary, and reference comparison. For longer musical ranges use `bass_ab_measure(cand_track=..., ref_track=..., bar2=..., riff=..., ...)`; use `reuse_ref=true` to keep reference renders cached and `no_render=true` for strictly offline re-analysis.
 6. **Iterate and verify.** Adjust patch parameters from the delta table (H2/H3/H4, decay, HNR, bands) and rerun `bass_ab_*`; persist only the winning candidate. If a heavy job is wrapped via `bitwig-mcp-ext-async/v0`, poll `get_job_status` and treat incomplete jobs as `unknown`.
