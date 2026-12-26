@@ -207,7 +207,7 @@ The Grid patch authoring and inspection.
 
 - `grid_describe`, `grid_export`, `grid_apply`, `grid_render`, `grid_probe` (from `bitwig-agent`).
 - Support: `bitwig-agent` (exact); `openwig` (Grid add/move/connect/rename/delete via bridge methods); `LogicCuteGuy/bitwig-mcp` (`bitwig_grid`); `bitwig-claude-connector` (`grid_templates`, `grid_inspect`, `grid_add_module`, `grid_add_modulator`).
-- DrumsMCP: experimental 5.2-only Poly Grid reflection endpoint `/v1/5.2/pad/grid` (`inspect`, `add_module`, `move_module`, `connect`, `disconnect`, `set_param`, `set_setting`, `set_curve`) and its declarative `build_patch` composition (`polygrid_build_patch` in `bitwig-core-mcp`) is now specified by [`bitwig-mcp-ext-polymer-polygrid/v0`](extensions/polymer-polygrid.md); it is **not** a full `grid_describe`/`grid_apply` implementation. Method flow modelled on `bitwig-agent` Grid insertion/connection bindings; see `docs/spikes/grid-module-reflection-5.2.md`.
+- DrumsMCP: experimental 5.2-only Poly Grid reflection endpoint `/v1/5.2/pad/grid` (`inspect`, `add_module`, `move_module`, `connect`, `disconnect`, `set_param`, `set_setting`, `set_curve`) and its declarative `build_patch` composition (`polygrid_build_patch` in `bitwig-core-mcp`) is now specified by [`bitwig-mcp-ext-polymer-polygrid/v0`](extensions/polymer-polygrid.md); it is **not** a full `grid_describe`/`grid_apply` implementation. Method flow modelled on `bitwig-agent` Grid insertion/connection bindings; see `../docs/explanation/spikes/grid-module-reflection-5.2.md`.
 
 
 ### `bitwig-mcp-ext-polymer-polygrid/v0`
