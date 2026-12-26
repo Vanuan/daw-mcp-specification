@@ -143,10 +143,12 @@
         "snapshots",
         "arrangement-print",
         "pad-devices",
+        "kit-presets",
         "pad-params",
         "pattern-edit",
         "clip-properties",
-        "pad-bank"
+        "pad-bank",
+        "pad-triggers"
       ],
       "tools": [
         {
@@ -209,6 +211,18 @@
         {
           "tool": "assign_drum_machine",
           "capability": "pad-devices",
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "list_drum_kits",
+          "capability": "kit-presets",
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "load_drum_kit_preset",
+          "capability": "kit-presets",
           "tier": "optional",
           "kind": "write"
         },
@@ -291,6 +305,12 @@
           "kind": "write"
         },
         {
+          "tool": "focus_drum_kit",
+          "capability": "pad-bank",
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
           "tool": "clear_pad_mutes",
           "capability": "pad-bank",
           "tier": "optional",
@@ -301,6 +321,12 @@
           "capability": "pad-bank",
           "tier": "optional",
           "kind": "write"
+        },
+        {
+          "tool": "get_pad_triggers",
+          "capability": "pad-triggers",
+          "tier": "optional",
+          "kind": "read"
         }
       ]
     },
@@ -1818,6 +1844,30 @@
           "kind": "write"
         },
         {
+          "tool": "get_panels",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "set_panels",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "get_view_context",
+          "capability": null,
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "set_view_context",
+          "capability": null,
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
           "tool": "device_window_open",
           "capability": null,
           "tier": "optional",
@@ -2697,6 +2747,12 @@
       "profile": "bitwig-mcp-ext-mixing/v0",
       "match": "server-specific",
       "note": "Helper for the bridge's fixed initialized group-child bank; mixer_track_tree lists all nested tracks and parent groups."
+    },
+    "scroll_drum_pad_bank": {
+      "canonical": "select_pad_bank",
+      "profile": "bitwig-drum-mcp-profile/v0",
+      "match": "partial",
+      "note": "Reference tool targets an absolute bank via pad_key (0..127) or bank_start (0..112), waits for DrumPadBank + UI pad-grid scroll to settle, ensures Device panel visibility, and reports UI focus fields."
     }
   },
   "bridgeEndpoints": {
@@ -2729,6 +2785,36 @@
       "canonical": "polygrid_inspect/polygrid_*",
       "match": "partial",
       "note": "Experimental 5.2 module-grid reflection; specified by bitwig-mcp-ext-polymer-polygrid/v0 (track-device or Drum Machine pad target; polygrid_build_patch composes repeated calls)."
+    },
+    "/v1/track/drum-machine": {
+      "canonical": "assign_drum_machine/load_drum_kit_preset",
+      "match": "exact",
+      "note": "Inserts a Drum Machine; with presetPath loads a factory .bwpreset, waits for pads, scrolls/focuses the populated bank, and returns pads/padMap (bridge 1.34.0)."
+    },
+    "/v1/kit/focus": {
+      "canonical": "focus_drum_kit",
+      "match": "exact",
+      "note": "Selects track/device, ensures Device panel, scrolls/focuses the visible 16-pad bank and UI pad-grid widget, selects the pad in the editor (bridge 1.32.0)."
+    },
+    "/v1/track/drum-pad/scroll": {
+      "canonical": "select_pad_bank",
+      "match": "partial",
+      "note": "Absolute bank scroll via padKey or bankStart; wrapped by drum-mcp scroll_drum_pad_bank (bridge 1.32.0)."
+    },
+    "/v1/track/drum-pad/triggers": {
+      "canonical": "get_pad_triggers",
+      "match": "exact",
+      "note": "Note-on trigger latch per absolute pad key; optional clear, wrapped by drum-mcp get_pad_triggers (bridge 1.31.0)."
+    },
+    "/v1/panels": {
+      "canonical": "get_panels/set_panels",
+      "match": "exact",
+      "note": "Panel layout preset and document-panel visibility toggles with readback verification; wrapped by drum-mcp and bitwig-core-mcp (bridge 1.33.0)."
+    },
+    "/v1/view/context": {
+      "canonical": "get_view_context/set_view_context",
+      "match": "exact",
+      "note": "Clip Launcher vs Arranger visibility, panel layout, and optional track/slot focus; wrapped by drum-mcp and bitwig-core-mcp (bridge 1.35.0)."
     }
   }
 }

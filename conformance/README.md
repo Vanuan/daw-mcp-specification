@@ -1,7 +1,7 @@
 # Conformance suite
 
 **Status:** Draft suite specification  
-**Date:** 2026-12-25
+**Date:** 2026-12-27
 
 The conformance suite evaluates an MCP server against [`bitwig-mcp-core/v0`](../bitwig-mcp-core/v0.md), optional profiles such as [`bitwig-drum-mcp-profile/v0`](../profiles/drum-machine.md), and optional extensions from [`extensions.md`](../extensions.md).
 

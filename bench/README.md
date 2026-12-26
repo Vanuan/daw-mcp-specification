@@ -26,34 +26,34 @@ Core coverage is the count of required core tools with at least documented seman
 
 ### Profile coverage
 
-Drum Machine profile (`bitwig-drum-mcp-profile/v0`): 25 canonical tools across 12 capabilities (`kit-inspect`, `kit-params`, `drum-grid`, `import`, `delete`, `snapshots`, `arrangement-print`, `pad-devices`, `pad-params`, `pad-bank`, `pattern-edit`, `clip-properties`). Profile coverage is the count of those tools with documented support divided by 25.
+Drum Machine profile (`bitwig-drum-mcp-profile/v0`): 29 canonical tools across 14 capabilities (`kit-inspect`, `kit-params`, `drum-grid`, `import`, `delete`, `snapshots`, `arrangement-print`, `pad-devices`, `kit-presets`, `pad-params`, `pad-bank`, `pad-triggers`, `pattern-edit`, `clip-properties`). Profile coverage is the count of those tools with documented support divided by 29.
 
 ### Extension coverage
 
 Extension areas are tracked in [`../extensions.md`](../extensions.md) and summarized in [`support-matrix.md`](support-matrix.md). Extension tool counts (canonical, not per-project coverage) are in [`../conformance/tool-matrix.md`](../conformance/tool-matrix.md#1-profile-summary).
 
-## 2. Scoreboard (documented support, 2026-12-25)
+## 2. Scoreboard (documented support, 2026-12-27)
 
-| Project | Core tools (of 12) | Core % | Drum tools (of 25) | Drum % | Fixture-verified | Notes |
+| Project | Core tools (of 12) | Core % | Drum tools (of 29) | Drum % | Fixture-verified | Notes |
 |---|---:|---:|---:|---:|---|---|
-| **DrumsMCP** (profile reference) | 12 | 100.0% | 25 | 100.0% | Partial: 16/16 profile fixtures, core eval 11/11 | Reference for Drum Machine profile; all 12 canonical core tools exposed and 8/8 core capabilities advertised via bridge 1.2.0; non-drum MIDI live proof still pending |
-| `bitwig-agent` | 12 | 100.0% | 12 | 48.0% | No | Broadest documented coverage; Grid/modulators/arrangement; no clip snapshots |
-| `bitwig-api-mcp` | 12 | 100.0% | 11 | 44.0% | No | 192 tools; drum-pad bank, mix/note surface; snapshot semantics are session-level, not clip snapshots |
-| `bitwig-claude-connector` | 11 | 91.7% | 12 | 48.0% | No | Very broad workflow/measurement surface; snapshot-like tools have different scope |
-| `openwig` | 12 | 100.0% | 11 | 44.0% | No | Deep project/mod access; most core/profile semantics via dispatcher methods; no dedicated clip snapshot list/restore contract |
-| `beat-twin` | 11 | 91.7% | 10 | 40.0% | No | Policy-gated writes, original 57 + additional groups; no clip snapshot tools |
-| `bitwig-mcp-rs` | 12 | 100.0% | 8 | 32.0% | No | Strong full-DAW/export/hardware surface; no kit-specific inspection or snapshots; generic device params only |
-| `agent-bridge-for-bitwig` | 11 | 91.7% | 8 | 32.0% | No | Best read-back verification; no kit-specific semantics; no snapshots |
-| `bitwig-control-deck` | 10 | 83.3% | 9 | 36.0% | No | Broad device/preset/sample surface; no clip snapshot/delete documented; platform-limited |
-| `maestro-bridge` | 12 | 100.0% | 10 | 40.0% | No | 166 atomic tools; drum pads and clip delete; no import/snapshots |
-| `LogicCuteGuy/bitwig-mcp` | 5 | 41.7% | 4 | 16.0% | No | Deep internal model/reflection; many core/profile tools possible via `bitwig_eval` but not dedicated contracts |
-| `MixBridge` | 6 | 50.0% | 7 | 28.0% | No | Measurement-first; drum pad/device params; no clip/note/snapshot tooling |
-| `WigAI` | 9 | 75.0% | 5 | 20.0% | No | Embedded MCP; status/transport/tracks/scenes/clip launch/device params; no notes/snapshots |
-| `March7-code/Bitwig-mcp` | 10 | 83.3% | 8 | 32.0% | No | Embedded MCP; tracks/notes/scenes/device params; no capability tool/import/snapshots |
-| `CurePortal/bitwig-bridge` | 9 | 75.0% | 7 | 28.0% | No | SysEx bridge; transport/tracks/scenes/device cursor/drum pads; clip write only; no snapshots |
-| `daw-mcp` | 4 | 33.3% | 3 | 12.0% | No | Clip Launcher MIDI only; batch note/clip tools; no transport/devices |
-| `WeModulate/bitwig-mcp-server` | 5 | 41.7% | 5 | 20.0% | No | Minimal OSC transport/tracks/device params |
-| `sebbekarlsson/bitwig-claude` | 4 | 33.3% | 3 | 12.0% | No | 3 tools; arranger workaround; no devices/transport controls |
+| **DrumsMCP** (profile reference) | 12 | 100.0% | 29 | 100.0% | Partial: 16/16 profile fixtures, core eval 11/11 | Reference for Drum Machine profile; all 12 canonical core tools exposed and 8/8 core capabilities advertised via bridge 1.2.0; non-drum MIDI live proof still pending |
+| `bitwig-agent` | 12 | 100.0% | 12 | 41.4% | No | Broadest documented coverage; Grid/modulators/arrangement; no clip snapshots |
+| `bitwig-api-mcp` | 12 | 100.0% | 11 | 37.9% | No | 192 tools; drum-pad bank, mix/note surface; snapshot semantics are session-level, not clip snapshots |
+| `bitwig-claude-connector` | 11 | 91.7% | 12 | 41.4% | No | Very broad workflow/measurement surface; snapshot-like tools have different scope |
+| `openwig` | 12 | 100.0% | 11 | 37.9% | No | Deep project/mod access; most core/profile semantics via dispatcher methods; no dedicated clip snapshot list/restore contract |
+| `beat-twin` | 11 | 91.7% | 10 | 34.5% | No | Policy-gated writes, original 57 + additional groups; no clip snapshot tools |
+| `bitwig-mcp-rs` | 12 | 100.0% | 8 | 27.6% | No | Strong full-DAW/export/hardware surface; no kit-specific inspection or snapshots; generic device params only |
+| `agent-bridge-for-bitwig` | 11 | 91.7% | 8 | 27.6% | No | Best read-back verification; no kit-specific semantics; no snapshots |
+| `bitwig-control-deck` | 10 | 83.3% | 9 | 31.0% | No | Broad device/preset/sample surface; no clip snapshot/delete documented; platform-limited |
+| `maestro-bridge` | 12 | 100.0% | 10 | 34.5% | No | 166 atomic tools; drum pads and clip delete; no import/snapshots |
+| `LogicCuteGuy/bitwig-mcp` | 5 | 41.7% | 4 | 13.8% | No | Deep internal model/reflection; many core/profile tools possible via `bitwig_eval` but not dedicated contracts |
+| `MixBridge` | 6 | 50.0% | 7 | 24.1% | No | Measurement-first; drum pad/device params; no clip/note/snapshot tooling |
+| `WigAI` | 9 | 75.0% | 5 | 17.2% | No | Embedded MCP; status/transport/tracks/scenes/clip launch/device params; no notes/snapshots |
+| `March7-code/Bitwig-mcp` | 10 | 83.3% | 8 | 27.6% | No | Embedded MCP; tracks/notes/scenes/device params; no capability tool/import/snapshots |
+| `CurePortal/bitwig-bridge` | 9 | 75.0% | 7 | 24.1% | No | SysEx bridge; transport/tracks/scenes/device cursor/drum pads; clip write only; no snapshots |
+| `daw-mcp` | 4 | 33.3% | 3 | 10.3% | No | Clip Launcher MIDI only; batch note/clip tools; no transport/devices |
+| `WeModulate/bitwig-mcp-server` | 5 | 41.7% | 5 | 17.2% | No | Minimal OSC transport/tracks/device params |
+| `sebbekarlsson/bitwig-claude` | 4 | 33.3% | 3 | 10.3% | No | 3 tools; arranger workaround; no devices/transport controls |
 | `bedri/bitwig-gemini-mcp` | 3 | 25.0% | 0 | 0.0% | No | Minimal transport/track/scene controller |
 | `dadavibe/dada-vibe-connector` | 0 | 0.0% | 0 | 0.0% | No | Single dispatcher; underlying feature names not enumerated |
 

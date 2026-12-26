@@ -95,6 +95,176 @@ function groupTreeWidget(rows: GroupTreeRow[], header: string, status: string, d
       </div>`;
 }
 
+const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+
+function noteName(key: number): string {
+  return `${NOTE_NAMES[((key % 12) + 12) % 12]}${Math.floor(key / 12) - 1}`;
+}
+
+function esc(value: string): string {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+interface PadBankPad {
+  key: number;
+  name: string;
+  state?: 'occupied' | 'selected' | 'triggered';
+  count?: number;
+}
+
+interface PadBankOptions {
+  bankStart: number;
+  pads: PadBankPad[];
+  header?: string;
+  status?: string;
+  dot?: string;
+  footer?: string;
+}
+
+function padBankWidget(o: PadBankOptions): string {
+  const byKey = new Map(o.pads.map((pad) => [pad.key, pad]));
+  const cells = Array.from({ length: 16 }, (_, index) => {
+    const key = o.bankStart + index;
+    const pad = byKey.get(key);
+    const state = pad ? pad.state ?? 'occupied' : 'empty';
+    const count = pad?.count ? `<span class="w-pad-count">×${pad.count}</span>` : '';
+    return `<div class="w-pad ${state}"><span class="w-pad-top"><span class="w-pad-key">${key}</span><span class="w-pad-note">${noteName(key)}</span></span><span class="w-pad-name">${pad ? esc(pad.name) : '—'}</span>${count}</div>`;
+  }).join('\n        ');
+  return `
+      <div class="w-top"><span><span class="w-dot${o.dot ? ` ${o.dot}` : ''}"></span>${o.header ?? 'Drum Machine pads'}</span><span>${o.status ?? `bank ${o.bankStart}..${o.bankStart + 15}`}</span></div>
+      <div class="w-pad-grid" aria-hidden="true">
+        ${cells}
+      </div>${o.footer ? `\n      ${o.footer}` : ''}`;
+}
+
+interface KitListRow {
+  name: string;
+  pack: string;
+  validated?: boolean;
+  selected?: boolean;
+}
+
+function kitListWidget(
+  rows: KitListRow[],
+  header = 'Drum Machine kit presets',
+  status = '',
+  dot = '',
+): string {
+  const body = rows
+    .map((row) => {
+      const badge = row.validated
+        ? '<span class="w-flag on">VALIDATED</span>'
+        : '<span class="w-flag">PACK</span>';
+      return `<div class="w-track-row${row.selected ? ' selected' : ''}"><span><strong>${esc(row.name)}</strong> <span class="w-muted">${esc(row.pack)}</span></span><span class="w-flags">${badge}</span></div>`;
+    })
+    .join('\n        ');
+  return `
+      <div class="w-top"><span><span class="w-dot${dot ? ` ${dot}` : ''}"></span>${header}</span><span>${status}</span></div>
+      <div class="w-track-list">
+        ${body}
+      </div>`;
+}
+
+interface PanelToggleOption {
+  label: string;
+  on: boolean;
+}
+
+interface PanelToggleOptions {
+  layout: string;
+  displayProfile?: string;
+  toggles: PanelToggleOption[];
+  header?: string;
+  status?: string;
+  dot?: string;
+  footer?: string;
+}
+
+function panelToggleWidget(o: PanelToggleOptions): string {
+  const toggles = o.toggles
+    .map(
+      (toggle) =>
+        `<div class="w-toggle${toggle.on ? ' on' : ''}"><span>${esc(toggle.label)}</span><span class="w-toggle-dot" aria-hidden="true"></span></div>`,
+    )
+    .join('\n        ');
+  const profile = o.displayProfile
+    ? `<span class="w-pill">${esc(o.displayProfile)}</span>`
+    : '';
+  return `
+      <div class="w-top"><span><span class="w-dot${o.dot ? ` ${o.dot}` : ''}"></span>${o.header ?? 'Bitwig window panels'}</span><span>${o.status ?? ''}</span></div>
+      <div class="w-pill-row">
+        <span class="w-pill">layout: ${esc(o.layout)}</span>
+        ${profile}
+      </div>
+      <div class="w-toggle-grid">
+        ${toggles}
+      </div>${o.footer ? `\n      ${o.footer}` : ''}`;
+}
+
+interface ViewContextOptions {
+  context: string;
+  clipLauncherVisible: boolean;
+  timelineVisible: boolean;
+  layout: string;
+  displayProfile?: string;
+  track?: string;
+  slot?: number;
+  header?: string;
+  status?: string;
+}
+
+function viewContextWidget(o: ViewContextOptions): string {
+  const footer = o.track
+    ? `<div class="w-track-row selected"><span><strong>${esc(o.track)}</strong> <span class="w-muted">slot ${o.slot ?? 0}</span></span><span class="w-flag on">IN DETAIL EDITOR</span></div>`
+    : '';
+  return panelToggleWidget({
+    layout: o.layout,
+    displayProfile: o.displayProfile,
+    header: o.header ?? 'view context',
+    status: o.status ?? `context: ${o.context}`,
+    dot: 'blue',
+    toggles: [
+      { label: 'Clip Launcher', on: o.clipLauncherVisible },
+      { label: 'Arranger timeline', on: o.timelineVisible },
+      { label: 'Detail editor', on: Boolean(o.track) },
+    ],
+    footer,
+  });
+}
+
+interface DrumStepRow {
+  label: string;
+  steps: string;
+}
+
+function drumPatternWidget(
+  rows: DrumStepRow[],
+  opts: { header?: string; status?: string; dot?: string; footer?: string } = {},
+): string {
+  const body = rows
+    .map((row) => {
+      const cells = row.steps
+        .split('')
+        .map((char) => {
+          const on = !['.', '-', ' '].includes(char);
+          const accent = char === 'X' || /[7-9]/.test(char);
+          return `<span class="w-step-cell${on ? ' on' : ''}${accent ? ' accent' : ''}"></span>`;
+        })
+        .join('');
+      return `<div class="w-step-row"><span class="w-step-label">${esc(row.label)}</span><div class="w-step-lane">${cells}</div></div>`;
+    })
+    .join('\n        ');
+  return `
+      <div class="w-top"><span><span class="w-dot${opts.dot ? ` ${opts.dot}` : ''}"></span>${opts.header ?? 'drum pattern'}</span><span>${opts.status ?? ''}</span></div>
+      <div class="w-step-grid">
+        ${body}
+      </div>${opts.footer ? `\n      ${opts.footer}` : ''}`;
+}
+
 export const TOOL_CARDS: Record<string, ToolCardContent> = {
   capabilities: {
     summary:
@@ -207,7 +377,7 @@ export const TOOL_CARDS: Record<string, ToolCardContent> = {
 
   transport: {
     summary:
-      'Controls playback and global transport state. Canonical actions: play, stop, continue, toggle_play, restart, record, set_tempo, set_position, toggle_loop, undo, redo.',
+      'Controls playback and global transport state. Canonical actions: play, stop, continue, toggle_play, restart, record, set_tempo, set_position, toggle_loop, undo, redo. Optional launch_clip may accept focus_launcher.',
     inputs: [
       {
         name: 'action',
@@ -218,6 +388,11 @@ export const TOOL_CARDS: Record<string, ToolCardContent> = {
         name: 'bpm / beats',
         req: false,
         desc: 'Required for set_tempo (20..999 BPM) or set_position (quarter-note beats).',
+      },
+      {
+        name: 'focus_launcher',
+        req: false,
+        desc: 'Optional for the launch_clip alias; aligns Clip Launcher view, track/slot selection, and detail editor.',
       },
     ],
     output: `{
@@ -321,7 +496,7 @@ export const TOOL_CARDS: Record<string, ToolCardContent> = {
 
   launch_clip: {
     summary:
-      'Launch the clip in (track, slot). Resolves exactly one track and slot. Empty slot returns no_clip by default.',
+      'Launch the clip in (track, slot). Resolves exactly one track and slot. Empty slot returns no_clip by default. focus_launcher=true (default in reference) shows Clip Launcher, selects track/slot, and opens the detail editor.',
     inputs: [
       {
         name: 'track selector',
@@ -329,40 +504,70 @@ export const TOOL_CARDS: Record<string, ToolCardContent> = {
         desc: 'track_id, track_index, or track_name resolving exactly one track.',
       },
       { name: 'slot', req: true, desc: 'Zero-based Clip Launcher slot index.' },
+      {
+        name: 'focus_launcher',
+        req: false,
+        desc: 'Boolean default true in reference; false leaves view/selection unchanged.',
+      },
     ],
     output: `{
   "ok": true,
   "data": {
-    "track": { "index": 0, "name": "Drums" },
+    "track": { "index": 2, "name": "Drums" },
     "slot": 0,
     "launched": true,
+    "isPlaying": true,
+    "playbackRoute": "clip_launcher",
+    "clipLauncherVisible": true,
+    "timelineVisible": false,
+    "trackSelectedInEditor": true,
+    "slotSelected": true,
+    "slotShownInEditor": true,
+    "detailEditorVisible": true,
+    "focusLauncher": true,
+    "focusWarnings": [],
     "transport": { "playing": true, "positionBeats": 0.0 }
   },
   "verification": "verified"
 }`,
-    widget: `
-      <div class="w-top"><span><span class="w-dot blue"></span>clip launch</span><span>slot 0 · occupied</span></div>
+    widget: panelToggleWidget({
+      layout: 'ARRANGE',
+      header: 'clip launch · Clip Launcher aligned',
+      status: 'slot 0 · playing · detail editor open',
+      dot: 'blue',
+      toggles: [
+        { label: 'Clip Launcher', on: true },
+        { label: 'Arranger timeline', on: false },
+        { label: 'Track selected', on: true },
+        { label: 'Slot in editor', on: true },
+      ],
+      footer: `
       <div class="w-kv-grid">
-        <div class="w-kv"><div class="w-kv-label">Track</div><div class="w-kv-val">0 · Drums</div></div>
-        <div class="w-kv"><div class="w-kv-label">Slot</div><div class="w-kv-val">0 · Kick Loop</div></div>
-        <div class="w-kv"><div class="w-kv-label">Launched</div><div class="w-kv-val" style="color:#1f7a54;">● TRUE</div></div>
-        <div class="w-kv"><div class="w-kv-label">Transport</div><div class="w-kv-val">Playing · 0.0b</div></div>
+        <div class="w-kv"><div class="w-kv-label">Track / Slot</div><div class="w-kv-val">2 · Drums / 0</div></div>
+        <div class="w-kv"><div class="w-kv-label">Playing</div><div class="w-kv-val" style="color:#1f7a54;">● TRUE</div></div>
+        <div class="w-kv"><div class="w-kv-label">Route</div><div class="w-kv-val">clip_launcher</div></div>
+        <div class="w-kv"><div class="w-kv-label">Detail editor</div><div class="w-kv-val">visible</div></div>
       </div>
       <div class="w-scene-grid">
         <div class="w-grid-head">SLOT</div><div>TRK 0</div><div>TRK 1</div><div>TRK 2</div><div>TRK 3</div>
-        <div>0</div><div class="w-slot-cell active">▶ PLAY</div><div class="w-slot-cell occupied">CLIP</div><div class="w-slot-cell"></div><div class="w-slot-cell"></div>
-      </div>
-    `,
+        <div>0</div><div class="w-slot-cell occupied">CLIP</div><div class="w-slot-cell"></div><div class="w-slot-cell active">▶ PLAY</div><div class="w-slot-cell"></div>
+      </div>`,
+    }),
   },
 
   launch_scene: {
     summary:
-      'Launch a scene by index or name. Affects every track in the scene; empty scenes are valid and must not fail.',
+      'Launch a scene by index or name. Affects every track in the scene; empty scenes are valid and must not fail. focus_launcher=true (default in reference) focuses a representative playing/populated slot in the scene.',
     inputs: [
       {
         name: 'scene_index / scene_name',
         req: true,
         desc: 'At least one selector is required; if both supplied must resolve to same scene.',
+      },
+      {
+        name: 'focus_launcher',
+        req: false,
+        desc: 'Boolean default true in reference; false leaves view/selection unchanged.',
       },
     ],
     output: `{
@@ -370,23 +575,30 @@ export const TOOL_CARDS: Record<string, ToolCardContent> = {
   "data": {
     "scene": { "index": 4, "name": "Chorus" },
     "launched": true,
+    "clipLauncherVisible": true,
+    "timelineVisible": false,
+    "focusedTrack": { "index": 2, "name": "Drums" },
+    "focusedSlot": 4,
+    "slotSelected": true,
+    "slotShownInEditor": true,
     "transport": { "playing": true, "positionBeats": 16.0 }
   },
   "verification": "verified"
 }`,
-    widget: `
-      <div class="w-top"><span><span class="w-dot blue"></span>scene launch</span><span>resolved: #4 Chorus</span></div>
-      <div class="w-kv-grid">
-        <div class="w-kv"><div class="w-kv-label">Scene</div><div class="w-kv-val">4 · Chorus</div></div>
-        <div class="w-kv"><div class="w-kv-label">Launched</div><div class="w-kv-val" style="color:#1f7a54;">● TRUE</div></div>
-        <div class="w-kv"><div class="w-kv-label">Transport</div><div class="w-kv-val">Playing · 16.0b</div></div>
-      </div>
+    widget: viewContextWidget({
+      context: 'clip_launcher',
+      clipLauncherVisible: true,
+      timelineVisible: false,
+      layout: 'ARRANGE',
+      track: 'Drums',
+      slot: 4,
+      header: 'scene launch · #4 Chorus',
+      status: 'focused track/slot in editor',
+    }) + `
       <div class="w-scene-grid">
         <div class="w-grid-head">SCENE</div><div>TRK 0</div><div>TRK 1</div><div>TRK 2</div><div>TRK 3</div>
-        <div>3 Verse</div><div class="w-slot-cell occupied">CLIP</div><div class="w-slot-cell occupied">CLIP</div><div class="w-slot-cell"></div><div class="w-slot-cell"></div>
         <div>4 Chorus</div><div class="w-slot-cell active">▶ PLAY</div><div class="w-slot-cell active">▶ PLAY</div><div class="w-slot-cell active">▶ PLAY</div><div class="w-slot-cell active">▶ PLAY</div>
-      </div>
-    `,
+      </div>`,
   },
 
   read_clip: {
@@ -443,7 +655,7 @@ export const TOOL_CARDS: Record<string, ToolCardContent> = {
 
   write_clip: {
     summary:
-      'Write MIDI notes into a clip slot, creating the clip if empty. Validates full batch before mutation. overwrite=false → slot_occupied on occupied slot.',
+      'Write MIDI notes into a clip slot, creating the clip if empty. Validates full batch before mutation. overwrite=false → slot_occupied on occupied slot. focus_launcher=true aligns Clip Launcher + detail editor.',
     inputs: [
       { name: 'track selector', req: true, desc: 'Resolves exactly one track.' },
       { name: 'slot', req: true, desc: 'Target clip slot index.' },
@@ -457,6 +669,11 @@ export const TOOL_CARDS: Record<string, ToolCardContent> = {
         req: false,
         desc: 'overwrite default false; mode replace (default) or merge.',
       },
+      {
+        name: 'focus_launcher',
+        req: false,
+        desc: 'Boolean default true in reference; false leaves view/selection unchanged.',
+      },
     ],
     output: `{
   "ok": true,
@@ -465,7 +682,11 @@ export const TOOL_CARDS: Record<string, ToolCardContent> = {
     "slot": 0,
     "mode": "replace",
     "noteCount": 14,
-    "clip": { "name": "Kick Loop", "loopLengthBeats": 4.0, "loopStartBeats": 0.0 }
+    "clip": { "name": "Kick Loop", "loopLengthBeats": 4.0, "loopStartBeats": 0.0 },
+    "clipLauncherVisible": true,
+    "timelineVisible": false,
+    "slotSelected": true,
+    "slotShownInEditor": true
   },
   "verification": "verified"
 }`,
@@ -874,5 +1095,550 @@ export const TOOL_CARDS: Record<string, ToolCardContent> = {
       'track moved into group',
       'verified read-back',
     ),
+  },
+
+  inspect_drum_kit: {
+    summary:
+      'Read the Drum Machine kit: populated pads with true absolute MIDI keys 0..127 independent of pad-bank scroll, visible 16-pad bank, live UI pad-grid focus, and remote-control page.',
+    inputs: [
+      { name: 'track_name / track_index', req: false, desc: 'Resolve the Drum Machine track; omit to use the default drum track.' },
+    ],
+    output: `{
+  "ok": true,
+  "data": {
+    "track": { "index": 2, "name": "Drums" },
+    "presetName": "Legend 606 Multi Kit",
+    "pads": [
+      { "key": 36, "name": "606 Kick", "mute": false, "solo": false },
+      { "key": 37, "name": "606 Snare", "mute": false, "solo": false },
+      { "key": 38, "name": "606 HH Closed", "mute": false, "solo": false }
+    ],
+    "padBankStart": 36,
+    "padBankEnd": 51,
+    "padScrollPosition": 36,
+    "uiPadWidgetFound": true,
+    "uiPadBankFocused": true
+  },
+  "verification": "verified"
+}`,
+    widget: padBankWidget({
+      bankStart: 36,
+      header: 'Drum Machine · Legend 606 Multi Kit',
+      status: 'C1 bank 36..51 · absolute MIDI keys',
+      dot: 'blue',
+      pads: [
+        { key: 36, name: '606 Kick', state: 'selected' },
+        { key: 37, name: '606 Snare' },
+        { key: 38, name: '606 HH Closed' },
+        { key: 39, name: '606 HH Open' },
+        { key: 43, name: '606 Ride' },
+        { key: 44, name: '606 Tom1' },
+        { key: 45, name: '606 Tom2' },
+      ],
+    }),
+  },
+
+  focus_drum_kit: {
+    summary:
+      'Bring the played/selected Drum Machine pad bank into the Bitwig window: select track/device, ensure Device panel is visible, scroll both DrumPadBank and the UI pad-grid widget, and select the pad in the editor.',
+    inputs: [
+      { name: 'track_name / track_index', req: false, desc: 'Resolve the Drum Machine track.' },
+      {
+        name: 'pad_key',
+        req: false,
+        desc: 'Absolute MIDI note 0..127. Omitted: first populated pad, else C1 (36).',
+      },
+    ],
+    output: `{
+  "ok": true,
+  "data": {
+    "track": { "index": 2, "name": "Drums" },
+    "padKey": 36,
+    "bankStart": 36,
+    "bankEnd": 51,
+    "padScrollPosition": 36,
+    "trackSelectedInEditor": true,
+    "deviceSelectedInEditor": true,
+    "padSelectedInEditor": true,
+    "uiPadWidgetFound": true,
+    "uiPadBankFocused": true,
+    "uiPadScrollBefore": 68,
+    "uiPadScrollAfter": 36,
+    "devicePanelVisible": true
+  },
+  "verification": "verified"
+}`,
+    widget: padBankWidget({
+      bankStart: 36,
+      header: 'Drum Machine pad bank focused',
+      status: 'scrolled 68 → 36 · verified',
+      dot: 'blue',
+      pads: [
+        { key: 36, name: '606 Kick', state: 'selected' },
+        { key: 37, name: '606 Snare' },
+        { key: 38, name: '606 HH Closed' },
+        { key: 39, name: '606 HH Open' },
+      ],
+      footer: `
+      <div class="w-pill-row">
+        <span class="w-pill">track selected</span>
+        <span class="w-pill">device selected</span>
+        <span class="w-pill">pad selected</span>
+        <span class="w-pill">device panel visible</span>
+      </div>`,
+    }),
+  },
+
+  load_sample_to_pad: {
+    summary:
+      'Load an audio file onto an absolute Drum Machine pad. Defaults to the C1 bank (36..51), scrolls and focuses the containing bank + UI pad grid, creates pad+Sampler, and polls until the sample name settles.',
+    inputs: [
+      { name: 'sample_path', req: true, desc: 'Audio file inside configured read roots or a rec:/smp:/proj:/asset: handle.' },
+      { name: 'pad_key / pad_name', req: false, desc: 'Absolute MIDI note 0..127 or kit pad name; omitted picks first free key in C1 and above.' },
+      { name: 'overwrite', req: false, desc: 'Boolean default false; occupied pad without overwrite → pad_occupied.' },
+    ],
+    output: `{
+  "ok": true,
+  "data": {
+    "track": { "index": 2, "name": "Drums" },
+    "padKey": 36,
+    "bankStart": 36,
+    "bankEnd": 51,
+    "padScrollPosition": 36,
+    "padCreated": true,
+    "newPadName": "Kick",
+    "sampleNameAfter": "Kick.wav",
+    "uiPadBankFocused": true,
+    "devicePanelVisible": true,
+    "warnings": []
+  },
+  "verification": "verified"
+}`,
+    widget: padBankWidget({
+      bankStart: 36,
+      header: 'sample loaded · C1 bank focused',
+      status: 'pad 36 · verified · no warnings',
+      dot: 'blue',
+      pads: [{ key: 36, name: 'Kick.wav', state: 'selected' }],
+      footer: `
+      <div class="w-pill-row">
+        <span class="w-pill">padCreated: true</span>
+        <span class="w-pill">sampleName settled</span>
+        <span class="w-pill">bank 36..51</span>
+        <span class="w-pill">device panel visible</span>
+      </div>`,
+    }),
+  },
+
+  write_drum_pattern: {
+    summary:
+      'Write a grid or hits pattern into a Clip Launcher slot. Musical swing_percent 50..75 plus swing_grid_beats, per-pad ms timing offsets, and focus_launcher are supported; micro-timing writes via .bwmcp import.',
+    inputs: [
+      { name: 'slot', req: true, desc: 'Clip Launcher slot index.' },
+      { name: 'grid / hits', req: true, desc: 'Pad-name step grid or explicit hit objects (key/pad, step/startBeats, velocity 0..1, durationBeats).' },
+      { name: 'step_beats', req: false, desc: 'Grid step in beats; default 0.25 (16ths), 0.5 for 8ths.' },
+      { name: 'swing_percent / swing_grid_beats', req: false, desc: '50..75; 56 = offbeat at 56% of the pair. 0.5 for 8th pairs, 0.25 for 16th pairs.' },
+      { name: 'per_pad', req: false, desc: 'Per-pad timing offsets in ms, e.g. {"606 Snare": 14}.' },
+      { name: 'focus_launcher', req: false, desc: 'Boolean default true in reference; aligns Clip Launcher and detail editor.' },
+    ],
+    output: `{
+  "ok": true,
+  "data": {
+    "sync": "import",
+    "track": { "index": 2, "name": "Drums" },
+    "slot": 0,
+    "clipName": "94 BPM Swing Loop",
+    "loopBeats": 4.0,
+    "notesWritten": 24,
+    "microTiming": [
+      "swing 56.0% of 1-beat pair (grid 0.5 beats)",
+      "per-pad timing: 606 Snare +14.0 ms"
+    ],
+    "clipLauncherVisible": true,
+    "timelineVisible": false,
+    "slotShownInEditor": true,
+    "snapshotId": "snap-20261227-001"
+  },
+  "verification": "verified"
+}`,
+    widget: drumPatternWidget(
+      [
+        { label: '606 HH Closed', steps: 'x.x.x.x.x.x.x.x.' },
+        { label: '606 Snare', steps: '....x.......x...' },
+        { label: '606 Kick', steps: 'x.........x.....' },
+      ],
+      {
+        header: 'swing 56% · 8th hats · snare +14 ms',
+        status: '0.0, 0.56, 1.0, 1.56 · import',
+        dot: 'blue',
+        footer: `
+      <div class="w-pill-row">
+        <span class="w-pill">swing_percent 56</span>
+        <span class="w-pill">swing_grid_beats 0.5</span>
+        <span class="w-pill">per_pad: 606 Snare +14 ms</span>
+        <span class="w-pill">focus_launcher true</span>
+      </div>`,
+      },
+    ),
+  },
+
+  list_drum_kits: {
+    summary:
+      'List installed factory Drum Machine kit presets (.bwpreset) discovered from Bitwig installed-package roots. Optional query filters by name/path. Returns name, path, pack, and header validation.',
+    inputs: [
+      { name: 'query', req: false, desc: 'Case-insensitive substring filter over kit name and path.' },
+    ],
+    output: `{
+  "ok": true,
+  "data": {
+    "query": null,
+    "count": 3,
+    "kits": [
+      { "name": "Legend 606 Multi Kit", "pack": "Classic Drum Machines", "validated": true },
+      { "name": "Legend 808 Normal Kit", "pack": "Classic Drum Machines", "validated": true },
+      { "name": "Legend 909 Normal Kit", "pack": "Classic Drum Machines", "validated": true }
+    ]
+  },
+  "verification": "verified"
+}`,
+    widget: kitListWidget(
+      [
+        { name: 'Legend 606 Multi Kit', pack: 'Classic Drum Machines', validated: true, selected: true },
+        { name: 'Legend 808 Normal Kit', pack: 'Classic Drum Machines', validated: true },
+        { name: 'Legend 909 Normal Kit', pack: 'Classic Drum Machines', validated: true },
+        { name: 'Berlin 512 Kit', pack: 'Classic Drum Machines', validated: false },
+      ],
+      'factory Drum Machine kit presets',
+      '4 kits · read-only',
+      'blue',
+    ),
+  },
+
+  load_drum_kit_preset: {
+    summary:
+      'Load a complete factory Drum Machine kit preset, replacing an existing Drum Machine in place by default. Waits for pads, scrolls/focuses the populated bank, and returns pads + padMap directly.',
+    inputs: [
+      { name: 'preset_name / kit_name', req: true, desc: 'Kit name from list_drum_kits or a .bwpreset path.' },
+      { name: 'track_name / track_index', req: false, desc: 'Target Drum Machine track.' },
+      { name: 'position', req: false, desc: 'Optional start/end/before/after/replace; default replaces existing Drum Machine or appends.' },
+    ],
+    output: `{
+  "ok": true,
+  "data": {
+    "track": { "index": 2, "name": "Drums" },
+    "preset": { "name": "Legend 808 Normal Kit", "pack": "Classic Drum Machines" },
+    "pads": [
+      { "key": 36, "name": "808 Kick" },
+      { "key": 37, "name": "808 Snare" },
+      { "key": 38, "name": "808 HH Closed" }
+    ],
+    "padMap": { "36": "808 Kick", "37": "808 Snare", "38": "808 HH Closed" },
+    "padCount": 3,
+    "bankStart": 36,
+    "bankEnd": 51,
+    "padScrollPosition": 36,
+    "settled": true,
+    "uiPadBankFocused": true,
+    "devicePanelVisible": true
+  },
+  "verification": "verified"
+}`,
+    widget: padBankWidget({
+      bankStart: 36,
+      header: 'Legend 808 Normal Kit loaded',
+      status: 'pads settled · bank 36..51 · focused',
+      dot: 'blue',
+      pads: [
+        { key: 36, name: '808 Kick', state: 'selected' },
+        { key: 37, name: '808 Snare' },
+        { key: 38, name: '808 HH Closed' },
+        { key: 39, name: '808 HH Open' },
+      ],
+      footer: `
+      <div class="w-pill-row">
+        <span class="w-pill">preset settled</span>
+        <span class="w-pill">padCount 3</span>
+        <span class="w-pill">uiPadBankFocused</span>
+        <span class="w-pill">No extra inspect needed</span>
+      </div>`,
+    }),
+  },
+
+  assign_drum_machine: {
+    summary:
+      'Insert a Drum Machine on an Instrument track at start/end/before/after/replace. Passing preset or kit_name loads a factory .bwpreset with populated pads and focused bank instead of an empty init rack.',
+    inputs: [
+      { name: 'track_name / track_index', req: false, desc: 'Target Instrument track.' },
+      { name: 'position', req: false, desc: 'end (default), start, before, after, or replace.' },
+      { name: 'preset / kit_name', req: false, desc: 'Optional factory kit name; prefer over empty init rack.' },
+    ],
+    output: `{
+  "ok": true,
+  "data": {
+    "track": { "index": 2, "name": "Drums" },
+    "device": { "index": 0, "name": "Drum Machine", "preset": "Legend 606 Multi Kit", "hasDrumPads": true },
+    "preset": { "name": "Legend 606 Multi Kit", "pack": "Classic Drum Machines" },
+    "pads": [{ "key": 36, "name": "606 Kick" }, { "key": 37, "name": "606 Snare" }],
+    "padMap": { "36": "606 Kick", "37": "606 Snare" },
+    "padCount": 2,
+    "bankStart": 36,
+    "bankEnd": 51,
+    "padScrollPosition": 36,
+    "settled": true
+  },
+  "verification": "verified"
+}`,
+    widget: padBankWidget({
+      bankStart: 36,
+      header: 'Drum Machine inserted · Legend 606 Multi Kit',
+      status: 'preset loaded · C1 bank focused',
+      dot: 'blue',
+      pads: [
+        { key: 36, name: '606 Kick', state: 'selected' },
+        { key: 37, name: '606 Snare' },
+        { key: 38, name: '606 HH Closed' },
+        { key: 39, name: '606 HH Open' },
+      ],
+      footer: `
+      <div class="w-pill-row">
+        <span class="w-pill">position: replace</span>
+        <span class="w-pill">kit preset preferred</span>
+        <span class="w-pill">pads returned inline</span>
+      </div>`,
+    }),
+  },
+
+  get_pad_triggers: {
+    summary:
+      'Read the Drum Machine note-on trigger latch fed by pad note observers. Optional pad_key filters one absolute note; clear=true resets the latch after reading.',
+    inputs: [
+      { name: 'pad_key', req: false, desc: 'Absolute MIDI note 0..127 filter.' },
+      { name: 'clear', req: false, desc: 'Boolean default false; true resets the latch after read.' },
+    ],
+    output: `{
+  "ok": true,
+  "data": {
+    "triggered": true,
+    "padKey": 36,
+    "count": 4,
+    "lastVelocity": 102,
+    "lastAgeMs": 120,
+    "clear": false,
+    "triggers": [
+      { "padKey": 36, "count": 4, "velocity": 102, "ageMs": 120 },
+      { "padKey": 38, "count": 3, "velocity": 96, "ageMs": 145 }
+    ]
+  },
+  "verification": "verified"
+}`,
+    widget: padBankWidget({
+      bankStart: 36,
+      header: 'pad note-on trigger latch',
+      status: '2 pads fired · triggering verified',
+      dot: 'amber',
+      pads: [
+        { key: 36, name: '606 Kick', state: 'triggered', count: 4 },
+        { key: 37, name: '606 Snare' },
+        { key: 38, name: '606 HH Closed', state: 'triggered', count: 3 },
+      ],
+      footer: `
+      <div class="w-pill-row">
+        <span class="w-pill">triggered: true</span>
+        <span class="w-pill">padKey 36 ×4</span>
+        <span class="w-pill">lastVelocity 102</span>
+        <span class="w-pill">clear: false</span>
+      </div>`,
+    }),
+  },
+
+  get_view_context: {
+    summary:
+      'Read current Bitwig view context: Clip Launcher visibility, Arranger timeline visibility, derived context, panel layout preset, and display profile.',
+    inputs: [{ name: 'no arguments', req: true, desc: 'Read-only view context snapshot.' }],
+    output: `{
+  "ok": true,
+  "data": {
+    "context": "clip_launcher",
+    "clipLauncherVisible": true,
+    "timelineVisible": false,
+    "panelLayout": "ARRANGE",
+    "displayProfile": "Single Display (Large)"
+  },
+  "verification": "verified"
+}`,
+    widget: viewContextWidget({
+      context: 'clip_launcher',
+      clipLauncherVisible: true,
+      timelineVisible: false,
+      layout: 'ARRANGE',
+      displayProfile: 'Single Display (Large)',
+      header: 'view context read',
+      status: 'Clip Launcher visible · timeline hidden',
+    }),
+  },
+
+  set_view_context: {
+    summary:
+      'Switch cleanly between Clip Launcher and Arranger views. Optional clip_launcher/timeline overrides, panel layout, and track/slot focus in the detail editor. Returns verified before/after state.',
+    inputs: [
+      { name: 'context', req: false, desc: 'clip_launcher, arranger, or both.' },
+      { name: 'clip_launcher / timeline', req: false, desc: 'Optional individual boolean overrides.' },
+      { name: 'layout', req: false, desc: 'arrange, mix, or edit.' },
+      { name: 'track + slot', req: false, desc: 'Optional track selector and Clip Launcher slot to show in the detail editor.' },
+    ],
+    output: `{
+  "ok": true,
+  "data": {
+    "context": "clip_launcher",
+    "requestedContext": "clip_launcher",
+    "clipLauncherVisibleBefore": false,
+    "timelineVisibleBefore": true,
+    "clipLauncherVisible": true,
+    "timelineVisible": false,
+    "panelLayoutAfter": "ARRANGE",
+    "trackSelectedInEditor": true,
+    "trackSelectedInMixer": true,
+    "slotSelected": true,
+    "slotShownInEditor": true,
+    "track": { "index": 2, "name": "Drums" },
+    "slot": 0
+  },
+  "verification": "verified"
+}`,
+    widget: viewContextWidget({
+      context: 'clip_launcher',
+      clipLauncherVisible: true,
+      timelineVisible: false,
+      layout: 'ARRANGE',
+      displayProfile: 'Single Display (Large)',
+      track: 'Drums',
+      slot: 0,
+      header: 'view context switched',
+      status: 'visible: true · track + slot focused',
+    }),
+  },
+
+  get_panels: {
+    summary:
+      'Read the panel layout preset (ARRANGE / MIX / EDIT) and every document-panel toggle: devices, detail/mixer/automation editor, inspector, browser, mappings, keyboard, project, output monitoring, Clip Launcher, and Arranger.',
+    inputs: [{ name: 'no arguments', req: true, desc: 'Read-only panel visibility and layout readback.' }],
+    output: `{
+  "ok": true,
+  "data": {
+    "panelLayout": "ARRANGE",
+    "displayProfile": "Single Display (Large)",
+    "panels": {
+      "devices": false,
+      "inspector": true,
+      "mixer": false,
+      "detailEditor": true,
+      "automationEditor": false,
+      "browser": false,
+      "mappings": false,
+      "onscreenKeyboard": false,
+      "project": false,
+      "outputMonitoring": false,
+      "clipLauncher": true,
+      "arranger": false
+    }
+  },
+  "verification": "verified"
+}`,
+    widget: panelToggleWidget({
+      layout: 'ARRANGE',
+      displayProfile: 'Single Display (Large)',
+      header: 'Bitwig panel layout and toggles',
+      status: '12 panels read back',
+      toggles: [
+        { label: 'Device panel', on: false },
+        { label: 'Detail editor', on: true },
+        { label: 'Mixer', on: false },
+        { label: 'Automation', on: false },
+        { label: 'Inspector', on: true },
+        { label: 'Browser', on: false },
+        { label: 'Mappings', on: false },
+        { label: 'Clip Launcher', on: true },
+        { label: 'Arranger', on: false },
+        { label: 'On-screen keys', on: false },
+        { label: 'Project', on: false },
+        { label: 'Output monitoring', on: false },
+      ],
+    }),
+  },
+
+  set_panels: {
+    summary:
+      'Set the panel layout preset and/or explicit panel boolean toggles. Only supplied fields change; the active editor type is mutually exclusive and each change is verified by document-widget readback.',
+    inputs: [
+      { name: 'layout', req: false, desc: 'arrange, mix, or edit panel preset.' },
+      { name: 'panel booleans', req: false, desc: 'devices, inspector, mixer, detail_editor, automation_editor, browser, mappings, onscreen_keyboard, project, output_monitoring, clip_launcher, arranger.' },
+    ],
+    output: `{
+  "ok": true,
+  "data": {
+    "requestedLayout": null,
+    "panelLayoutBefore": "ARRANGE",
+    "panelLayoutAfter": "ARRANGE",
+    "requestedPanels": { "devices": true },
+    "panelsBefore": { "devices": false, "detailEditor": true, "clipLauncher": true },
+    "panels": { "devices": true, "detailEditor": false, "clipLauncher": true },
+    "warnings": []
+  },
+  "verification": "verified"
+}`,
+    widget: panelToggleWidget({
+      layout: 'ARRANGE',
+      displayProfile: 'Single Display (Large)',
+      header: 'panel toggle applied · verified',
+      status: 'devices ON · detail editor OFF',
+      dot: 'blue',
+      toggles: [
+        { label: 'Device panel', on: true },
+        { label: 'Detail editor', on: false },
+        { label: 'Mixer', on: false },
+        { label: 'Automation', on: false },
+        { label: 'Inspector', on: true },
+        { label: 'Clip Launcher', on: true },
+        { label: 'Arranger', on: false },
+      ],
+      footer: '<div class="w-pill-row"><span class="w-pill">requested devices: true</span><span class="w-pill">warnings: []</span></div>',
+    }),
+  },
+
+  list_audio_files: {
+    summary:
+      'Enumerate audio assets under project/recordings/samples/assets roots. subdir resolves across every configured root; duplicates across installed-package versions are deduplicated preferring the newest package. Returns fileId handles and header-only metadata.',
+    inputs: [
+      { name: 'scope', req: false, desc: 'project, recordings, samples, or assets.' },
+      { name: 'subdir', req: false, desc: 'Relative directory; resolved across all roots, not_found only when absent from every root.' },
+      { name: 'pattern / recursive / limit', req: false, desc: 'Glob filter, recursion, page limit.' },
+    ],
+    output: `{
+  "ok": true,
+  "data": {
+    "scope": "assets",
+    "subdir": "Bitwig/Drums",
+    "count": 3,
+    "truncated": false,
+    "files": [
+      { "fileId": "asset:Bitwig/Drums/Kick.wav", "name": "Kick.wav", "root": "installed-packages/5.0" },
+      { "fileId": "asset:Bitwig/Drums/Snare.wav", "name": "Snare.wav", "root": "installed-packages/5.0" },
+      { "fileId": "asset:samples/Bitwig/Drums/Legacy.wav", "name": "Legacy.wav", "root": "installed-packages/1.0" }
+    ]
+  },
+  "verification": "verified"
+}`,
+    widget: `
+      <div class="w-top"><span><span class="w-dot blue"></span>audio asset listing</span><span>3 files · multi-root + dedupe</span></div>
+      <div class="w-pill-row">
+        <span class="w-pill">scope: assets</span>
+        <span class="w-pill">subdir: Bitwig/Drums</span>
+        <span class="w-pill">newest package wins</span>
+      </div>
+      <div class="w-track-list">
+        <div class="w-track-row"><span><strong>Kick.wav</strong> <span class="w-muted">installed-packages/5.0</span></span><span class="w-flag on">ASSET</span></div>
+        <div class="w-track-row"><span><strong>Snare.wav</strong> <span class="w-muted">installed-packages/5.0</span></span><span class="w-flag on">ASSET</span></div>
+        <div class="w-track-row"><span><strong>Legacy.wav</strong> <span class="w-muted">installed-packages/1.0</span></span><span class="w-flag">UNIQUE</span></div>
+      </div>`,
   },
 };

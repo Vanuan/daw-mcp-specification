@@ -2,7 +2,7 @@
 
 **Registry:** [`tool-matrix.json`](tool-matrix.json)  
 **Status:** Draft  
-**Date:** 2026-12-25  
+**Date:** 2026-12-27
 **Core:** `bitwig-mcp-core/v0`
 
 This is the granular, machine-readable denominator for conformance scoring. Every canonical tool from the core profile, optional profiles, and extensions is listed under its owning profile/extension with its capability, tier, and kind. A tool defined by more than one profile (currently `capabilities`, shared by core and discovery) is listed in each defining profile and deduplicated in [Section 5](#5-tools-shared-across-profiles). The JSON registry is the source of truth for the tables below and for result-record scoring.
@@ -16,7 +16,7 @@ A server implements a subset of these tools. Percentages are computed from the c
 | Profile / extension | Type | Canonical tools | Required / baseline | Capability- or extension-scoped |
 |---|---|---:|---:|---:|
 | `bitwig-mcp-core/v0` | core | 16 | 12 | 4 |
-| `bitwig-drum-mcp-profile/v0` | profile | 25 | 2 | 23 |
+| `bitwig-drum-mcp-profile/v0` | profile | 29 | 2 | 27 |
 | `bitwig-mcp-ext-dsp/v0` | extension | 11 | 0 | 11 |
 | `bitwig-mcp-ext-async/v0` | extension | 2 | 0 | 2 |
 | `bitwig-mcp-ext-audio-warp/v0` | extension | 0 | 0 | 0 |
@@ -32,7 +32,7 @@ A server implements a subset of these tools. Percentages are computed from the c
 | `bitwig-mcp-ext-project/v0` | extension | 11 | 0 | 11 |
 | `bitwig-mcp-ext-discovery/v0` | extension | 4 | 0 | 4 |
 | `bitwig-mcp-ext-escape/v0` | extension | 11 | 0 | 11 |
-| `bitwig-mcp-ext-ui/v0` | extension | 15 | 0 | 15 |
+| `bitwig-mcp-ext-ui/v0` | extension | 19 | 0 | 19 |
 | `bitwig-mcp-ext-verification/v0` | extension | 0 | 0 | 0 |
 | `bitwig-mcp-ext-settings/v0` | extension | 12 | 0 | 12 |
 | `bitwig-mcp-ext-actions/v0` | extension | 4 | 0 | 4 |
@@ -46,7 +46,7 @@ A server implements a subset of these tools. Percentages are computed from the c
 | `bitwig-mcp-ext-governance/v0` | extension | 9 | 0 | 9 |
 | `bitwig-mcp-ext-polymer-polygrid/v0` | extension | 13 | 0 | 13 |
 
-Total canonical tool entries: **379** across **30** profiles/extensions, representing **378** unique tool names (the extra entries are shared tools such as `capabilities` in core and discovery). Cross-profile references are recorded separately and are not double-counted.
+Total canonical tool entries: **392** across **30** profiles/extensions, representing **391** unique tool names (the extra entries are shared tools such as `capabilities` in core and discovery). Cross-profile references are recorded separately and are not double-counted.
 
 ## 2. Core profile (`bitwig-mcp-core/v0`)
 
@@ -83,6 +83,8 @@ Total canonical tool entries: **379** across **30** profiles/extensions, represe
 | `list_snapshots` | `snapshots` | optional | read | applicable when the capability is advertised |
 | `print_slot_to_arrangement` | `arrangement-print` | optional | write-async | applicable when the capability is advertised |
 | `assign_drum_machine` | `pad-devices` | optional | write | applicable when the capability is advertised |
+| `list_drum_kits` | `kit-presets` | optional | read | applicable when the capability is advertised |
+| `load_drum_kit_preset` | `kit-presets` | optional | write | applicable when the capability is advertised |
 | `list_native_devices` | `pad-devices` | optional | read | applicable when the capability is advertised |
 | `insert_pad_device` | `pad-devices` | optional | write | applicable when the capability is advertised |
 | `delete_pad_device` | `pad-devices` | optional | write | applicable when the capability is advertised |
@@ -96,8 +98,10 @@ Total canonical tool entries: **379** across **30** profiles/extensions, represe
 | `inspect_pad_bank` | `pad-bank` | optional | read | applicable when the capability is advertised |
 | `select_pad_bank` | `pad-bank` | optional | write | applicable when the capability is advertised |
 | `scroll_pad_bank` | `pad-bank` | optional | write | applicable when the capability is advertised |
+| `focus_drum_kit` | `pad-bank` | optional | write | applicable when the capability is advertised |
 | `clear_pad_mutes` | `pad-bank` | optional | write | applicable when the capability is advertised |
 | `clear_pad_solos` | `pad-bank` | optional | write | applicable when the capability is advertised |
+| `get_pad_triggers` | `pad-triggers` | optional | read | applicable when the capability is advertised |
 
 ## 4. Extensions
 
@@ -413,6 +417,10 @@ References: `dsp_status` (owner `bitwig-mcp-ext-dsp/v0`), `capture_audio_range` 
 | `editor_show_clip` | — | optional | write |
 | `editor_zoom` | — | optional | write |
 | `panel_set_visibility` | — | optional | write |
+| `get_panels` | — | optional | read |
+| `set_panels` | — | optional | write |
+| `get_view_context` | — | optional | read |
+| `set_view_context` | — | optional | write |
 | `device_window_open` | — | optional | write |
 | `device_view_set` | — | optional | write |
 | `cursor_select` | — | optional | write |
@@ -669,6 +677,7 @@ These mappings let the granular matrix recognize reference-implementation tool n
 | `render_audio_to_wav` | `capture_audio_range` | `bitwig-mcp-ext-measurement/v0` | partial | Realtime PipeWire/Pulse monitor capture of an Arrangement beat range with solo/trim/restore; not offline render. |
 | `bridge_health` | `server_status` | `bitwig-mcp-core/v0` | server-specific | Server-specific raw bridge diagnostic (host/API/importer/transport); not part of the core universe. |
 | `set_track_state` | `mixer_set_track` | `bitwig-mcp-ext-mixing/v0` | partial | Core track-edit state write also covers `mixer_set_track`: mute/solo/armed, normalized volume 0..1 with dB display, pan -1..1 with percent display, expected_name guard, readback verification. |
+| `scroll_drum_pad_bank` | `select_pad_bank` | `bitwig-drum-mcp-profile/v0` | partial | Absolute bank targeting via pad_key (0..127) or bank_start (0..112); waits for DrumPadBank + UI pad-grid scroll to settle, ensures Device panel visibility, returns UI focus fields. |
 
 ## 8. Bridge-only endpoints
 
@@ -682,4 +691,10 @@ These bridge HTTP endpoints exist in the reference backend but have no canonical
 | `/v1/track/move` | `mixer_move_track` | exact | Move one track into an existing Group track via 5.2/6.1 reflection; wrapped by `bitwig-core-mcp` `mixer_move_track` (bridge 1.23.0). |
 | `/v1/arranger/clip/notes` | `clips_set` | bridge-only | Writes notes into the selected Arrangement clip; no MCP wrapper in the reference servers. |
 | `/v1/5.2/pad/grid` | `polygrid_inspect/polygrid_*` | partial | Experimental 5.2 module-grid reflection; specified by bitwig-mcp-ext-polymer-polygrid/v0 (track-device or Drum Machine pad target; polygrid_build_patch composes repeated calls). |
+| `/v1/track/drum-machine` | `assign_drum_machine/load_drum_kit_preset` | exact | Inserts a Drum Machine; with `presetPath` loads a factory `.bwpreset`, waits for pads, scrolls/focuses the populated bank, and returns pads/padMap (bridge 1.34.0). |
+| `/v1/kit/focus` | `focus_drum_kit` | exact | Selects track/device, ensures Device panel, scrolls/focuses the visible 16-pad bank and UI pad-grid widget, selects the pad in the editor (bridge 1.32.0). |
+| `/v1/track/drum-pad/scroll` | `select_pad_bank` | partial | Absolute bank scroll via padKey or bankStart; wrapped by drum-mcp `scroll_drum_pad_bank` (bridge 1.32.0). |
+| `/v1/track/drum-pad/triggers` | `get_pad_triggers` | exact | Note-on trigger latch per absolute pad key; optional clear, wrapped by drum-mcp `get_pad_triggers` (bridge 1.31.0). |
+| `/v1/panels` | `get_panels/set_panels` | exact | Panel layout preset and document-panel visibility toggles with readback verification; wrapped by drum-mcp and bitwig-core-mcp (bridge 1.33.0). |
+| `/v1/view/context` | `get_view_context/set_view_context` | exact | Clip Launcher vs Arranger visibility, panel layout, and optional track/slot focus; wrapped by drum-mcp and bitwig-core-mcp (bridge 1.35.0). |
 

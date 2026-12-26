@@ -452,11 +452,17 @@ async function buildSiteData() {
   const lines = benchMd.split(/\r?\n/);
   const scoreboardHeading = lines.findIndex((line) => line.startsWith('## 2. Scoreboard'));
   const table = scoreboardHeading === -1 ? [] : parseMarkdownTable(lines, scoreboardHeading + 1);
+  const coreToolsHeader = Object.keys(table[0] ?? {}).find((key) =>
+    /^Core tools \(of \d+\)$/.test(key),
+  );
+  const drumToolsHeader = Object.keys(table[0] ?? {}).find((key) =>
+    /^Drum tools \(of \d+\)$/.test(key),
+  );
   const scoreboard = table.map((row) => ({
     project: cleanCell(row.Project ?? ''),
-    coreTools: toNumber(row['Core tools (of 12)']),
+    coreTools: coreToolsHeader ? toNumber(row[coreToolsHeader]) : toNumber(row['Core tools (of 12)']),
     corePct: toNumber(row['Core %']),
-    drumTools: toNumber(row['Drum tools (of 20)']),
+    drumTools: drumToolsHeader ? toNumber(row[drumToolsHeader]) : 0,
     drumPct: toNumber(row['Drum %']),
     fixtureVerified: cleanCell(row['Fixture-verified'] ?? ''),
     notes: cleanCell(row.Notes ?? ''),

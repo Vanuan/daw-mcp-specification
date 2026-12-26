@@ -1,7 +1,7 @@
 # bitwig-drum-mcp-profile/v0
 
 **Status:** Draft optional profile  
-**Date:** 2026-12-22  
+**Date:** 2026-12-27
 **Parent:** [`bitwig-mcp-core/v0`](../bitwig-mcp-core/v0.md)  
 **Reference implementation:** DrumsMCP (`drum-mcp/server.py`, `drum-mcp/bitwig.py`, `bitwig-mcp-backend/`)
 
@@ -29,8 +29,10 @@ Profile capability tags:
 | `snapshots` | `restore_snapshot`, `list_snapshots` |
 | `arrangement-print` | `print_slot_to_arrangement` (optional) |
 | `pad-devices` | `assign_drum_machine`, `list_native_devices`, `insert_pad_device`, `delete_pad_device`, `load_sample_to_pad` |
+| `kit-presets` | `list_drum_kits`, `load_drum_kit_preset` |
 | `pad-params` | `inspect_pad_params`, `set_pad_param` |
-| `pad-bank` | `inspect_pad_bank`, `select_pad_bank`, `scroll_pad_bank`, `clear_pad_mutes`, `clear_pad_solos` |
+| `pad-bank` | `inspect_pad_bank`, `select_pad_bank`, `scroll_pad_bank`, `focus_drum_kit`, `clear_pad_mutes`, `clear_pad_solos` |
+| `pad-triggers` | `get_pad_triggers` |
 | `pattern-edit` | `read_clip_notes`, `adjust_drum_pattern`, `edit_clip_notes` |
 | `clip-properties` | `clip_properties` |
 
@@ -41,13 +43,15 @@ Profile capability tags:
 | `inspect_drum_kit` | `kit-inspect` | read | `inspect_drum_kit(track_name?, track_index?) -> Kit` |
 | `set_drum_params` | `kit-params` | write | `set_drum_params(track_name?, track_index?, pad_key?, pad_name?, mute?, solo?, volume?, pan?, param_index?, param_name?, value?, page_index?) -> Result` |
 | `read_drum_pattern` | `drum-grid` | read | `read_drum_pattern(slot, track_name?, track_index?, step_size=0.25, steps?, key_min?, key_max?, include_notes=false) -> Pattern` |
-| `write_drum_pattern` | `drum-grid` | write | `write_drum_pattern(slot, track_name?, track_index?, overwrite=false, mode="replace", step_beats=0.25, length_beats?, grid?, hits?, name?, swing=0.0, humanize=0.0, timing_jitter_ms?, velocity_jitter?, seed?, sync="auto") -> Result` |
+| `write_drum_pattern` | `drum-grid` | write | `write_drum_pattern(slot, track_name?, track_index?, overwrite=false, mode="replace", step_beats=0.25, length_beats?, grid?, hits?, name?, swing=0.0, swing_grid_beats?, swing_percent?, per_pad?, humanize=0.0, timing_jitter_ms?, velocity_jitter?, seed?, sync="auto", focus_launcher=true) -> Result` |
 | `import_clip` | `import` | write | `import_clip(slot, path, track_name?, track_index?, overwrite=false) -> Result` |
 | `delete_clip` | `delete` | write | `delete_clip(slot, track_name?, track_index?) -> Result` |
 | `restore_snapshot` | `snapshots` | write | `restore_snapshot(snapshot_id) -> Result` |
 | `list_snapshots` | `snapshots` | read | `list_snapshots(track_name?, slot?, limit=10) -> SnapshotList` |
 | `print_slot_to_arrangement` | `arrangement-print` | write/async | `print_slot_to_arrangement(slot, track_name?, track_index?, start_beats=0.0, end_beats?, timeout_sec?, poll_interval_sec=0.1, mode="auto", replace_overlapping=false, name?) -> Result` |
-| `assign_drum_machine` | `pad-devices` | write | `assign_drum_machine(track_name?, track_index?, position="end", device_index?, device_name?) -> Result` |
+| `assign_drum_machine` | `pad-devices` | write | `assign_drum_machine(track_name?, track_index?, position="end", device_index?, device_name?, preset?, kit_name?) -> Result` |
+| `list_drum_kits` | `kit-presets` | read | `list_drum_kits(query?) -> KitList` |
+| `load_drum_kit_preset` | `kit-presets` | write | `load_drum_kit_preset(track_name?, track_index?, preset_name?, kit_name?, position?, device_index?, device_name?) -> Result` |
 | `list_native_devices` | `pad-devices` | read | `list_native_devices(query?, limit=500) -> DeviceList` |
 | `insert_pad_device` | `pad-devices` | write | `insert_pad_device(device, track_name?, track_index?, pad_key?, pad_name?, clear_pad=false, expected_name?) -> Result` |
 | `delete_pad_device` | `pad-devices` | write | `delete_pad_device(track_name?, track_index?, pad_key?, pad_name?, device_index=0) -> Result` |
@@ -61,13 +65,18 @@ Profile capability tags:
 | `inspect_pad_bank` | `pad-bank` | read | `inspect_pad_bank(track_name?, track_index?, start_key?, limit?) -> PadBank` |
 | `select_pad_bank` | `pad-bank` | write | `select_pad_bank(start_key, track_name?, track_index?) -> Result` |
 | `scroll_pad_bank` | `pad-bank` | write | `scroll_pad_bank(delta, track_name?, track_index?) -> PadBank` |
+| `focus_drum_kit` | `pad-bank` | write | `focus_drum_kit(track_name?, track_index?, pad_key?) -> Result` |
 | `clear_pad_mutes` | `pad-bank` | write | `clear_pad_mutes(track_name?, track_index?) -> Result` |
 | `clear_pad_solos` | `pad-bank` | write | `clear_pad_solos(track_name?, track_index?) -> Result` |
+| `get_pad_triggers` | `pad-triggers` | read | `get_pad_triggers(pad_key?, clear=false) -> TriggerLatch` |
 
 ### 2.1 `inspect_drum_kit`
 
-Read the Drum Machine on a resolved track: populated pads (MIDI key, name, mute, solo, volume, pan) and the active remote-control page.
+Read the Drum Machine on a resolved track: populated pads (MIDI key, name, mute, solo, volume, pan), the visible 16-pad bank, live UI pad-grid focus fields, and the active remote-control page.
 
+- Pad keys MUST be reported as **true absolute MIDI note numbers `0..127`**, independent of the current Drum Machine pad-grid scroll/bank offset. Do not report bank-local indices.
+- The response SHOULD include the visible bank (`padBankStart`/`padBankEnd` or `bankStart`/`bankEnd`, `padScrollPosition`) and live UI state (`uiPadWidgetFound`, `uiPadBankFocused`, `uiPadScrollBefore`/`uiPadScrollAfter`, visible columns/rows) when the backend can read it.
+- **Never assume bank index 0 is key 36 (C1)** unless the backend explicitly sets and verifies the scroll position at 36. The Drum Machine controller's `DrumPadBank.scrollPosition()` and the live UI pad-grid widget can diverge; both must be aligned and verified when focusing a bank.
 - Pad names are **kit-specific**. Always resolve names with this tool before calling `set_drum_params` by `pad_name` or interpreting a step-grid row name.
 - Never assume General MIDI.
 - Optional `track_name` / `track_index` select the track.
@@ -94,11 +103,16 @@ Read a Clip Launcher slot's step grid and return an ASCII pattern with kit pad n
 
 Write a pattern into a Clip Launcher slot from `grid` (pad name -> step string) or explicit `hits`.
 
-- Default path: step grid (`/v1/clip/grid` equivalent). When `name`, `swing`, `humanize`, `timing_jitter_ms`, `velocity_jitter`, or `sync="import"` is set, the reference implementation writes a `.bwmcp` file and imports it so micro-timing survives and Bitwig Undo applies.
+- `hits` objects accept: `key` (MIDI `0..127`) or `pad`/`pad_name` (kit pad name); `step` (float `>= 0`, in `step_beats` units) or `startBeats`/`start_beats`/`beat` (absolute beats `>= 0`); `velocity` (float `0..1`, or integer `1..127`, default `0.8`); `durationBeats`/`duration_beats`/`duration` (beats `> 0`, default `step_beats`); optional `chance` (`0..1`) and `muted` (bool). Example hit: `{"pad":"606 Kick","step":0,"velocity":0.9,"durationBeats":0.25}`.
+- **Musical swing:** `swing_percent` is in `50..75` where `50` = straight, `56` places the offbeat at `0.56` of the pair, and `66.7` = triplet. `swing_grid_beats` is the swing subdivision grid: `0.5` for 8th-note pairs (pair length `1.0` beat) and `0.25` for 16th-note pairs (pair length `0.5` beat); it defaults to `0.5` when `swing_percent` is used. For a hit on an odd grid subdivision, the resulting position is `pair_start + (swing_percent / 100) * pair_length`. Thus 8ths with 56% swing MUST place hits at `0.0, 0.56, 1.0, 1.56, ...` (never `0.0, 0.06, 1.0, 1.06`). `swing_percent` MUST NOT be combined with legacy `swing`.
+- **Legacy swing:** `swing` is a fraction of `swing_grid_beats` added to odd subdivisions (`offset = swing * swing_grid_beats`); it defaults to `0` and is kept for compatibility.
+- **Per-pad timing:** `per_pad` maps a pad key or kit pad name to milliseconds or `{"timing_offset_ms": ms}` (for example `{"606 Snare": 14}`). Offsets are applied after swing and before humanize jitter. Unknown/ambiguous pad references fail with `pad_not_found`/`ambiguous_pad`; conflicting offsets for the same key fail with `bad_request`.
+- Default path: step grid (`/v1/clip/grid` equivalent). When `name`, `swing_percent`, nonzero legacy `swing`, `per_pad`, `humanize`, `timing_jitter_ms`, `velocity_jitter`, or `sync="import"` is set, the reference implementation writes a `.bwmcp` file and imports it so micro-timing survives and Bitwig Undo applies. `sync="grid"` MUST reject micro-timing (`bad_request`/`fractional_step`) instead of silently quantizing.
 - `overwrite` defaults to `false`. Occupied slot + `overwrite=false` -> `slot_occupied` (HTTP 409 in the reference bridge).
 - Save a snapshot before replacing an occupied Drum Machine clip; return `snapshot_id` when created.
-- `mode` is `replace` (default) or `merge`; `step_beats` defaults to `0.25`; `length_beats` defaults to grid length or `>= 4` beats per reference.
+- `mode` is `replace` (default) or `merge`; `step_beats` defaults to `0.25`; `length_beats` defaults to grid length or `>= 4` beats per reference. `merge` is grid-sync only.
 - Validate grid/hit input before any mutation (`bad_grid`, `bad_grid_char`, `bad_hit`, `empty_pattern`, `fractional_step`).
+- `focus_launcher` (optional boolean, default `true` in the reference implementation) aligns the Bitwig UI with the written clip: show the Clip Launcher pane, select the track/slot, and show the clip in the detail editor. Servers MUST document the default and side effects; `focus_launcher=false` MUST NOT change view/focus.
 - Grid step writes are **not** in Bitwig's Undo stack; `.bwmcp` imports are. Snapshot restore is the safety net.
 
 ### 2.5 `import_clip`
@@ -144,7 +158,12 @@ Print a Clip Launcher slot onto its track's Arrangement. `mode="auto"` (default)
 
 ### 2.10 `assign_drum_machine`
 
-Insert Bitwig's Drum Machine device on an Instrument track. `position` is `end` (default), `start`, `before`, `after`, or `replace`; `before`/`after`/`replace` require `device_index` or `device_name` to identify the existing device. Inserted devices start from the `init` preset and have no populated pads until a kit is loaded; duplicate a populated kit track if pads are needed immediately. Returns the resolved track and inserted/replaced device info with `index`/`name`/`preset`/`hasDrumPads`.
+Insert Bitwig's Drum Machine device on an Instrument track. `position` is `end` (default), `start`, `before`, `after`, or `replace`; `before`/`after`/`replace` require `device_index` or `device_name` to identify the existing device. Without a preset, inserted devices start from the `init` preset and have no populated pads. With `preset`/`kit_name`, the server resolves a factory Drum Machine kit `.bwpreset` (or direct `.bwpreset` path) and loads it via the insertion point; wait for pads to settle, scroll and focus the Drum Machine UI to the populated bank (C1 `36..51` for factory kits), and return `pads` and `padMap` directly in the response. **Prefer loading a complete factory kit over manually populating an empty init rack with individual WAVs unless the user asks for a custom sample kit.** Unknown kit -> `preset_not_found` (404); ambiguous selector -> `ambiguous_preset` (409). Returns the resolved track and inserted/replaced device info with `index`/`name`/`preset`/`hasDrumPads`; preset loads also return `pads` (absolute MIDI keys), `padMap`, `padCount`, bank/scroll fields, UI focus fields, `settled`, `warnings`, and verification.
+
+### 2.10.1 `list_drum_kits` and `load_drum_kit_preset`
+
+- `list_drum_kits(query?)` discovers installed factory Drum Machine kit presets (`.bwpreset` from Bitwig installed-package roots, header-validated as Drum Machine or inside the Classic Drum Machines pack). Optional case-insensitive substring `query` filters name/path. Returns `query`, `count`, and `kits` (`name`, `path`, `pack`, `validated`). Read-only.
+- `load_drum_kit_preset(track_name?, track_index?, preset_name?, kit_name?, position?, device_index?, device_name?)` loads one resolved kit. By default it replaces the track's existing Drum Machine in place, or appends one when the track has none. It waits for pads to settle, scrolls and focuses the populated bank (C1 `36..51` for factory kits), and returns the populated `pads` + `padMap`, `bankStart`/`bankEnd`, `padScrollPosition`, `settled`, UI focus fields, `warnings`, and verification so a separate `inspect_drum_kit` call is not required. Unknown -> `preset_not_found`; ambiguous -> `ambiguous_preset`; no existing Drum Machine to replace when `position="replace"` -> `precondition_failed`.
 
 ### 2.11 `list_native_devices`
 
@@ -156,7 +175,7 @@ Insert a native Bitwig device by name or UUID onto a Drum Machine pad, or delete
 
 ### 2.13 `load_sample_to_pad`
 
-Load an audio file onto a Drum Machine pad. On an empty pad this creates the pad and a Sampler device and names the pad after the sample; on an occupied pad it replaces the sampler sample only with `overwrite=true` (`pad_occupied` otherwise). The sample path MUST be inside configured read roots (project samples/recordings, managed samples, or discovered Bitwig asset roots). Returns `padKey`, before/after pad and sample names, created/replaced state, and verified readback.
+Load an audio file onto a Drum Machine pad. Pad keys are **absolute MIDI notes `0..127`**, independent of the current pad-grid scroll. When no `pad_key`/`pad_name` is given, prefer the C1 bank (`36..51`) before higher banks and keys below C1; with an explicit `pad_key`, compute the containing 16-pad bank. The backend MUST scroll `DrumPadBank` to that bank, wait for the scroll to settle, move/focus the live UI pad-grid widget to the same bank, and select the pad in the editor (`selectInEditor` or equivalent) so the Bitwig UI visibly shows the loaded pad bank. On an empty pad this creates the pad and a Sampler device and names the pad after the sample; on an occupied pad it replaces the sampler sample only with `overwrite=true` (`pad_occupied` otherwise). The server MUST poll until the newly created pad, Sampler device, and `sampleName` settle and MUST NOT return `sample_name_not_confirmed` on an empty init rack once the pad exists and the sample name has settled. The sample path MUST be inside configured read roots (project samples/recordings, managed samples, or discovered Bitwig asset roots). Returns `padKey`, `bankStart`/`bankEnd`, `padScrollPosition`, UI focus fields, before/after pad and sample names, `padCreated`/created/replaced state, `warnings`, and verified readback.
 
 ### 2.14 `inspect_pad_params` / `set_pad_param`
 
@@ -168,7 +187,7 @@ Read every note in a Clip Launcher slot across the full loop at fine resolution 
 
 ### 2.16 `adjust_drum_pattern`
 
-Pattern-wide and per-pad transform of timing, velocity, and duration. Per-pad overrides accept a pad key or kit pad name. Order per note: quantize -> timing offset -> swing -> humanize -> velocity -> duration. `dry_run=true` returns the plan without writing. Writes go through `.bwmcp` import so micro-timing survives and Bitwig Undo applies; a snapshot is saved first and the clip is read back to verify (`verify=true`).
+Pattern-wide and per-pad transform of timing, velocity, and duration. Per-pad overrides accept a pad key or kit pad name and the same transform fields. Order per note: quantize -> timing offset -> swing -> humanize -> velocity -> duration. Swing math: `swing` is a fraction of `swing_grid_beats` added to notes on odd subdivisions (`offset = swing * swing_grid_beats` beats; default grid `0.25` = 16ths). For 56% 8th-note swing use `swing=0.12, swing_grid_beats=0.5` so offbeat 8ths move from `0.5` to `0.56`; `swing=0.2, swing_grid_beats=0.25` moves odd 16ths `+0.05` beats. `dry_run=true` returns the plan without writing. Writes go through `.bwmcp` import so micro-timing survives and Bitwig Undo applies; a snapshot is saved first and the clip is read back to verify (`verify=true`).
 
 ### 2.17 `edit_clip_notes`
 
@@ -177,6 +196,17 @@ Fine-grained note edits: match notes by `key` or `pad_name` plus `startBeats` wi
 ### 2.18 `clip_properties`
 
 Read or update a Launcher clip's container fields: loop/play bounds, `name`, `shuffle` (boolean), and `accent` (`0..1`). With no update fields it is a read. Loop state is applied first and never temporarily toggled; a `playStop` ignored while `loopEnabled=true` is reported as `verified=false` plus a warning. Uses the public API (not reflection-gated) and returns verified readback.
+
+### 2.19 Pad-bank focus, scroll, and trigger verification
+
+Drum Machine pad banks are 16 absolute MIDI keys wide (`bankStart..bankStart+15`, `bankStart` in `0..112`); the visible UI bank can differ from the pad grid's controller scroll position, and the user may scroll it arbitrarily. Absolute pad keys MUST be resolved against the full kit, never against the currently visible bank.
+
+- `inspect_pad_bank(track_name?, track_index?, start_key?, limit?) -> PadBank` reads pad bank summary data for a bank/range; the reference implementation exposes the visible bank through `inspect_drum_kit` (`padBankStart`/`padBankEnd`/`padScrollPosition` + UI focus fields).
+- `select_pad_bank(start_key, track_name?, track_index?) -> Result` selects the visible 16-pad bank containing `start_key` (`0..112`, typically a multiple of 16) and returns the settled bank plus UI focus state. The reference tool `scroll_drum_pad_bank(track_name?, track_index?, pad_key?, bank_start?)` maps to this canonical tool: provide `pad_key` (`0..127` absolute MIDI note) or an explicit `bank_start` (`0..112`); if both are supplied they must agree. It moves both `DrumPadBank.scrollPosition()` and the live UI pad-grid widget (`drum_pads_scroller_widget scroll_position`), waits for the scroll to settle, ensures the Device panel is visible, and returns `bankStart`/`bankEnd`, `padScrollPosition`, `settled`, populated `pads` in that bank, UI focus fields, and verification (verified when settled).
+- `scroll_pad_bank(delta, track_name?, track_index?) -> PadBank` scrolls the visible bank by a relative delta (implementation-defined step, usually one 16-pad bank) and returns the resulting bank.
+- `focus_drum_kit(track_name?, track_index?, pad_key?) -> Result` selects the resolved track and Drum Machine device, ensures the Device panel is visible, scrolls and focuses the visible 16-pad bank containing the first populated pad (or `pad_key` `0..127`, else C1 `36`), selects that pad in the editor, and re-asserts the UI pad-grid bank. Returns resolved `padKey`, `bankStart`/`bankEnd`, `padScrollPosition`, track/device/pad selection flags, UI focus fields, `devicePanelVisible`, and verification. Focus tools change track/device/pad selection and may show the Device panel.
+- `clear_pad_mutes(track_name?, track_index?)` / `clear_pad_solos(track_name?, track_index?)` clear all pad mute/solo flags (also available via `set_drum_params`).
+- `get_pad_triggers(pad_key?, clear=false) -> TriggerLatch` reads the bridge's note-on trigger latch fed by pad note observers: returns `triggered`, `padKey`, `count`, `lastVelocity`, `lastAgeMs`, `clear`, and `triggers` rows (`padKey`, `count`, `velocity`, `ageMs`). Optional `pad_key` (`0..127`) filters one pad; `clear=true` resets the latch after reading. Use it to verify that a written clip note on a given key actually fires the expected Drum Machine pad on the matching absolute key.
 
 ## 3. Profile-specific errors
 
@@ -187,6 +217,9 @@ In addition to the core error taxonomy:
 | `no_drum_track` | Resolved track is not a Drum Machine track |
 | `no_drum_device` | Track has no Drum Machine device |
 | `pad_not_found` | Pad key/name does not exist on the resolved kit |
+| `preset_not_found` | Drum Machine kit preset name/path does not resolve |
+| `ambiguous_preset` | Drum Machine kit preset selector matches multiple installed kits |
+| `scroll_timeout` | Pad-bank scroll did not settle on the requested bank before the deadline |
 | `ambiguous_pad` | Pad name matches multiple pads |
 | `bad_grid` | Step-grid structure/row invalid |
 | `bad_grid_char` | Step-grid character invalid |

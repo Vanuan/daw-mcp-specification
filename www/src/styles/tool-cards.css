@@ -666,6 +666,176 @@
   font-size: 0.62rem;
 }
 
+/* Drum Machine pad grid widget */
+.tool-preview .w-pad-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.tool-preview .w-pad {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0.38rem 0.42rem;
+  border: 1px solid var(--tp-line-soft);
+  border-radius: 8px;
+  background: var(--tp-card);
+  color: var(--tp-ink);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  line-height: 1.25;
+}
+
+.tool-preview .w-pad.empty {
+  border-style: dashed;
+  opacity: 0.55;
+}
+
+.tool-preview .w-pad.occupied {
+  border-color: rgba(20, 20, 19, 0.22);
+}
+
+.tool-preview .w-pad.selected {
+  border-color: var(--tp-ink);
+  box-shadow: inset 0 0 0 1px var(--tp-ink);
+}
+
+.tool-preview .w-pad.triggered {
+  border-color: #d9822b;
+  background: #fff8ed;
+  box-shadow: inset 0 0 0 1px #d9822b;
+}
+
+.tool-preview .w-pad-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem;
+  color: var(--tp-faint);
+  font-size: 0.52rem;
+}
+
+.tool-preview .w-pad-key {
+  color: var(--tp-ink);
+  font-weight: 700;
+}
+
+.tool-preview .w-pad-note {
+  color: var(--tp-faint);
+}
+
+.tool-preview .w-pad-name {
+  overflow: hidden;
+  color: var(--tp-muted);
+  font-size: 0.55rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tool-preview .w-pad-count {
+  position: absolute;
+  right: 0.32rem;
+  bottom: 0.28rem;
+  padding: 0.04rem 0.26rem;
+  border-radius: 999px;
+  background: #d9822b;
+  color: #ffffff;
+  font-size: 0.5rem;
+  font-weight: 700;
+}
+
+/* Panel / view context toggle widget */
+.tool-preview .w-toggle-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 0.35rem;
+}
+
+.tool-preview .w-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.42rem 0.52rem;
+  border: 1px solid var(--tp-line-soft);
+  border-radius: 8px;
+  background: var(--tp-card);
+  color: var(--tp-muted);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.57rem;
+  line-height: 1.25;
+}
+
+.tool-preview .w-toggle.on {
+  border-color: var(--tp-ink);
+  color: var(--tp-ink);
+  font-weight: 600;
+}
+
+.tool-preview .w-toggle-dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--tp-line);
+  border-radius: 50%;
+  background: transparent;
+}
+
+.tool-preview .w-toggle.on .w-toggle-dot {
+  border-color: #1f9d6c;
+  background: #1f9d6c;
+}
+
+/* Drum pattern step-grid widget */
+.tool-preview .w-step-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.34rem;
+  padding: 0.55rem;
+  border: 1px solid var(--tp-line-soft);
+  border-radius: 10px;
+  background: var(--tp-card);
+}
+
+.tool-preview .w-step-row {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr);
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.tool-preview .w-step-label {
+  overflow: hidden;
+  color: var(--tp-muted);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.54rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tool-preview .w-step-lane {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.tool-preview .w-step-cell {
+  height: 13px;
+  border-radius: 3px;
+  background: rgba(20, 20, 19, 0.08);
+}
+
+.tool-preview .w-step-cell.on {
+  background: #2b5876;
+}
+
+.tool-preview .w-step-cell.on.accent {
+  background: #d9822b;
+}
+
 @media (max-width: 900px) {
   .tool-preview .tool-preview-grid {
     grid-template-columns: 1fr;

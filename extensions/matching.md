@@ -1,7 +1,7 @@
 # bitwig-mcp-ext-matching/v0
 
 **Status:** Draft extension contract  
-**Date:** 2026-12-22
+**Date:** 2026-12-27
 **Parent:** [`bitwig-mcp-core/v0`](../bitwig-mcp-core/v0.md)  
 **Related:** [`bitwig-mcp-ext-arrangement/v0`](../extensions.md#bitwig-mcp-ext-arrangementv0), [`bitwig-mcp-ext-dsp/v0`](../extensions.md#bitwig-mcp-ext-dspv0), [`bitwig-mcp-ext-verification/v0`](../extensions.md#bitwig-mcp-ext-verificationv0-cross-cutting)
 
@@ -9,7 +9,7 @@ This extension closes the workflow gap between locating an existing audio asset,
 
 It is an **extension**, not part of `bitwig-mcp-core/v0`: the core 8-capability count is unchanged. A server advertises the extension as `bitwig-mcp-ext-matching/v0` in `capabilities().data.extensions`. Extension capability tags are extension-scoped and do not count toward the core capability universe.
 
-> **Implementation status (2026-12-25):** The reference `DrumsMCP`, `bitwig-core-mcp`, and `voice-mcp` `list_audio_files` implementation uses scoped audio roots (`project`, `recordings`, `samples`, `assets`) and short `fileId` handles (`rec:`/`smp:`/`proj:`/`asset:`), plus header-only `soundfile.info` metadata; `bitwig-core-mcp` exposes the canonical `media` tool `list_project_audio_references` (contract below in §1.1). Normalizing the `list_audio_files` contract below to that scoped-root/`fileId` shape is a pending spec decision. `get_arrangement`, `bounce_clip_to_wav`, and `set_audio_clip_offset` are not yet implemented by the reference servers.
+> **Implementation status (2026-12-27):** The reference `DrumsMCP`, `bitwig-core-mcp`, and `voice-mcp` `list_audio_files` implementation uses scoped audio roots (`project`, `recordings`, `samples`, `assets`) and short `fileId` handles (`rec:`/`smp:`/`proj:`/`asset:`), plus header-only `soundfile.info` metadata. Multi-root `subdir` resolution and duplicate suppression across `installed-packages` versions are specified in §1 (`Behavior and safety`). `bitwig-core-mcp` exposes the canonical `media` tool `list_project_audio_references` (contract below in §1.1). Normalizing the `list_audio_files` contract below to that scoped-root/`fileId` shape is still a pending spec decision for the remaining input/output fields. `get_arrangement`, `bounce_clip_to_wav`, and `set_audio_clip_offset` are not yet implemented by the reference servers.
 
 | Extension capability tag | Tools |
 |---|---|
@@ -41,7 +41,7 @@ Servers MUST NOT advertise an extension capability tag unless the corresponding 
 
 | Field | Type / default | Rules |
 |---|---|---|
-| `subdir` | string, `""` | Relative path under `audioRoot`; MUST NOT be absolute or contain `..`. Missing directory -> `not_found`. Escaping root -> `path_outside_root`. |
+| `subdir` | string, `""` | Relative path under the configured root(s); MUST NOT be absolute or contain `..`. When multiple configured roots exist, resolve `subdir` against every root and return `not_found` only if it exists in none of them. Escaping any root -> `path_outside_root`. |
 | `recursive` | boolean, `false` | Traverse subdirectories when true. |
 | `extensions` | string[], default `[".wav", ".flac", ".aiff", ".aif", ".ogg", ".mp3", ".m4a"]` | Matched case-insensitively; normalize a missing leading dot. |
 | `name_contains` | string, optional | Case-insensitive substring match on file name. |
@@ -84,8 +84,10 @@ Servers MUST NOT advertise an extension capability tag unless the corresponding 
 ### Behavior and safety
 
 - Strictly read-only; no session or clip side effects.
-- Canonicalize paths; symlinks or resolved paths escaping `audioRoot` -> `path_outside_root`.
-- Deterministic ordering per `sort`, ties broken by `relativePath`.
+- Canonicalize paths; symlinks or resolved paths escaping a configured root -> `path_outside_root`.
+- **Multi-root resolution:** asset discovery may span multiple configured roots (for example `Library` and versioned `installed-packages/5.0`, `installed-packages/1.0`). `subdir` MUST be resolved across all roots, not failed on the first non-matching root; the returned `root` identifies which configured root supplied each file. Support both direct package layouts (`<root>/<subdir>`) and legacy installed-package layouts (`<root>/samples/<subdir>`).
+- **Duplicate suppression:** identical factory sample paths discovered across multiple installed-package versions (for example `5.0` and `1.0`, including the direct vs legacy `samples/` layout) MUST be deduplicated by normalized relative sample path/name, preferring the newest package version (for example `5.0` over `1.0`). Deduplication applies both to filtered `subdir` listings and whole-scope listings. Legacy-unique files not present in the newest package MUST still be returned.
+- Deterministic ordering per `sort`, ties broken by `relativePath`; deduplicated entries are ordered after selecting the preferred root.
 - No full audio decode; metadata probe is header-only.
 
 ### Errors
