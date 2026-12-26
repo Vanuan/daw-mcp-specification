@@ -60,6 +60,7 @@ const NAV_LABELS: Record<string, string> = {
   'profiles/drum-machine': 'Drum Machine profile',
   extensions: 'Extension catalog',
   'extensions/matching': 'Matching extension',
+  'extensions/bass': 'Bass extension',
   'conformance/README': 'Conformance suite',
   'conformance/tool-matrix': 'Tool conformance matrix',
   'bench/README': 'Benchmark & scoreboard',

@@ -21,6 +21,7 @@ A server implements a subset of these tools. Percentages are computed from the c
 | `bitwig-mcp-ext-async/v0` | extension | 2 | 0 | 2 |
 | `bitwig-mcp-ext-audio-warp/v0` | extension | 0 | 0 | 0 |
 | `bitwig-mcp-ext-matching/v0` | extension | 5 | 0 | 5 |
+| `bitwig-mcp-ext-bass/v0` | extension | 7 | 0 | 7 |
 | `bitwig-mcp-ext-arrangement/v0` | extension | 34 | 0 | 34 |
 | `bitwig-mcp-ext-grid/v0` | extension | 5 | 0 | 5 |
 | `bitwig-mcp-ext-modulators/v0` | extension | 8 | 0 | 8 |
@@ -45,7 +46,7 @@ A server implements a subset of these tools. Percentages are computed from the c
 | `bitwig-mcp-ext-governance/v0` | extension | 9 | 0 | 9 |
 | `bitwig-mcp-ext-polymer-polygrid/v0` | extension | 13 | 0 | 13 |
 
-Total canonical tool entries: **372** across **29** profiles/extensions, representing **371** unique tool names (the extra entries are shared tools such as `capabilities` in core and discovery). Cross-profile references are recorded separately and are not double-counted.
+Total canonical tool entries: **379** across **30** profiles/extensions, representing **378** unique tool names (the extra entries are shared tools such as `capabilities` in core and discovery). Cross-profile references are recorded separately and are not double-counted.
 
 ## 2. Core profile (`bitwig-mcp-core/v0`)
 
@@ -140,6 +141,20 @@ Cross-cutting contract for the .bwmcp audio-warp output and core import_clip; no
 | `get_arrangement` | `arrangement` | optional | read |
 | `bounce_clip_to_wav` | `render` | optional | write |
 | `set_audio_clip_offset` | `arrangement` | optional | write |
+
+### `bitwig-mcp-ext-bass/v0`
+
+| Tool | Capability tag | Tier | Kind |
+|---|---|---|---|
+| `bass_harmonic_forensics` | `forensics` | optional | read |
+| `bass_stereo_forensics` | `forensics` | optional | read |
+| `bass_pitchtrack` | `forensics` | optional | read |
+| `bass_transcribe` | `transcription` | optional | read |
+| `bass_transcribe_qa` | `transcription` | optional | read |
+| `bass_ab_measure` | `ab` | optional | write |
+| `bass_ab_compare` | `ab` | optional | write |
+
+References: `dsp_status` (owner `bitwig-mcp-ext-dsp/v0`), `capture_audio_range` (owner `bitwig-mcp-ext-measurement/v0`, realtime capture dependency for the `ab` tools). Normative contract: [`../extensions/bass.md`](../extensions/bass.md).
 
 ### `bitwig-mcp-ext-arrangement/v0`
 
@@ -577,6 +592,8 @@ Cross-cutting result/guard contract (verification, expected_value, expected_chai
 | `capabilities` | `bitwig-mcp-core/v0`, `bitwig-mcp-ext-discovery/v0` | Counted in every profile that defines it |
 | `align_vocal_track` | `bitwig-mcp-ext-dsp/v0` (referenced by `bitwig-mcp-ext-audio-warp/v0`) | Reference only; not double-counted in the referencing profile |
 | `import_clip` | `bitwig-drum-mcp-profile/v0` (referenced by `bitwig-mcp-ext-audio-warp/v0`) | Reference only; not double-counted in the referencing profile |
+| `dsp_status` | `bitwig-mcp-ext-dsp/v0` (referenced by `bitwig-mcp-ext-bass/v0`) | Reference only; not double-counted in the referencing profile |
+| `capture_audio_range` | `bitwig-mcp-ext-measurement/v0` (referenced by `bitwig-mcp-ext-bass/v0`) | Reference only; `ab` render/capture dependency; not double-counted |
 
 ## 6. Scoring
 
@@ -610,7 +627,7 @@ toolProfilePercent(S,T)= 100 * (count of P ∈ applicableProfiles(T) with status
                           / |applicableProfiles(T)|
 ```
 
-A tool shared by multiple profiles (for example `capabilities` in core and the discovery extension) contributes to each defining profile when applicable. Tools referenced by a contract extension (`align_vocal_track` in audio-warp, `import_clip` in audio-warp) keep their canonical owner and are not double-counted.
+A tool shared by multiple profiles (for example `capabilities` in core and the discovery extension) contributes to each defining profile when applicable. Tools referenced by a contract extension (`align_vocal_track` and `import_clip` in audio-warp, `dsp_status` and `capture_audio_range` in bass) keep their canonical owner and are not double-counted.
 
 ### 6.3 Status vocabulary
 

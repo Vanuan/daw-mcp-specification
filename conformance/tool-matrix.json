@@ -6,6 +6,7 @@
     "profiles/drum-machine.md",
     "extensions.md",
     "extensions/matching.md",
+    "extensions/bass.md",
     "extensions/polymer-polygrid.md"
   ],
   "tierSemantics": {
@@ -455,6 +456,70 @@
           "kind": "write"
         }
       ]
+    },
+    {
+      "id": "bitwig-mcp-ext-bass/v0",
+      "type": "extension",
+      "capabilities": [
+        "forensics",
+        "transcription",
+        "ab"
+      ],
+      "tools": [
+        {
+          "tool": "bass_harmonic_forensics",
+          "capability": "forensics",
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "bass_stereo_forensics",
+          "capability": "forensics",
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "bass_pitchtrack",
+          "capability": "forensics",
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "bass_transcribe",
+          "capability": "transcription",
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "bass_transcribe_qa",
+          "capability": "transcription",
+          "tier": "optional",
+          "kind": "read"
+        },
+        {
+          "tool": "bass_ab_measure",
+          "capability": "ab",
+          "tier": "optional",
+          "kind": "write"
+        },
+        {
+          "tool": "bass_ab_compare",
+          "capability": "ab",
+          "tier": "optional",
+          "kind": "write"
+        }
+      ],
+      "referencedTools": [
+        {
+          "tool": "dsp_status",
+          "owner": "bitwig-mcp-ext-dsp/v0"
+        },
+        {
+          "tool": "capture_audio_range",
+          "owner": "bitwig-mcp-ext-measurement/v0"
+        }
+      ],
+      "note": "Bass forensics, transcription QA, and render-backed A/B tuning. Reuses canonical dsp_status (ext-dsp) and range-capture semantics (ext-measurement); referenced tools are not double-counted."
     },
     {
       "id": "bitwig-mcp-ext-arrangement/v0",

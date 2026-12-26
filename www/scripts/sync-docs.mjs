@@ -44,6 +44,7 @@ const ORDER_BY_PATH = {
   'profiles/drum-machine.md': 1,
   'extensions.md': 1,
   'extensions/matching.md': 2,
+  'extensions/bass.md': 3,
   'conformance/README.md': 1,
   'conformance/tool-matrix.md': 2,
   'bench/README.md': 1,
