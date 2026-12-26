@@ -645,6 +645,7 @@ These mappings let the granular matrix recognize reference-implementation tool n
 | `assign_device_modulation` | `polymer_modulation_set` | `bitwig-mcp-ext-polymer-polygrid/v0` | partial | 5.2 reflection mapping upsert in raw target units; amount=0 zeroes. |
 | `render_audio_to_wav` | `capture_audio_range` | `bitwig-mcp-ext-measurement/v0` | partial | Realtime PipeWire/Pulse monitor capture of an Arrangement beat range with solo/trim/restore; not offline render. |
 | `bridge_health` | `server_status` | `bitwig-mcp-core/v0` | server-specific | Server-specific raw bridge diagnostic (host/API/importer/transport); not part of the core universe. |
+| `set_track_state` | `mixer_set_track` | `bitwig-mcp-ext-mixing/v0` | partial | Core track-edit state write also covers `mixer_set_track`: mute/solo/armed, normalized volume 0..1 with dB display, pan -1..1 with percent display, expected_name guard, readback verification. |
 
 ## 8. Bridge-only endpoints
 

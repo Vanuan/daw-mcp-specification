@@ -11,6 +11,90 @@ export interface ToolCardContent {
   widget: string;
 }
 
+interface MixerStripOptions {
+  index: number;
+  name: string;
+  type?: string;
+  volume: number;
+  volumeDisplayed: string;
+  pan: number;
+  panDisplayed: string;
+  mute?: boolean;
+  solo?: boolean;
+  armed?: boolean;
+  group?: string | null;
+  header?: string;
+  status?: string;
+  dot?: string;
+}
+
+function mixerStripWidget(o: MixerStripOptions): string {
+  const panPct = Math.max(0, Math.min(100, (o.pan + 1) * 50));
+  const volPct = Math.max(0, Math.min(100, o.volume * 100));
+  const panRaw = `${o.pan > 0 ? '+' : ''}${o.pan}`;
+  const volRaw = o.volume.toFixed(2);
+  const flags = [
+    `<span class="w-flag${o.mute ? ' on' : ''}">M</span>`,
+    `<span class="w-flag${o.solo ? ' on' : ''}">S</span>`,
+    `<span class="w-flag${o.armed ? ' on' : ''}">ARM</span>`,
+  ].join('');
+  const group = o.group
+    ? `<div class="mixer-group">Group · ${o.group}</div>`
+    : '<div class="mixer-group mixer-group-none">Top-level track</div>';
+  return `
+      <div class="w-top"><span><span class="w-dot${o.dot ? ` ${o.dot}` : ''}"></span>${o.header ?? 'mixer strip'}</span><span>${o.status ?? ''}</span></div>
+      <div class="mixer-strip">
+        <div class="mixer-main">
+          <div class="mixer-identity">
+            <div class="mixer-name"><strong>${o.index} · ${o.name}</strong> <span class="w-muted">${o.type ?? 'Audio'}</span></div>
+            <div class="w-flags">${flags}</div>
+          </div>
+          ${group}
+          <div class="mixer-control">
+            <div class="mixer-row-head"><span>Pan</span><span>${o.panDisplayed} <span class="mixer-raw">${panRaw}</span></span></div>
+            <div class="mixer-pan-track"><span class="mixer-pan-detent"></span><span class="mixer-pan-knob" style="left:${panPct}%;"></span></div>
+          </div>
+          <div class="mixer-control">
+            <div class="mixer-row-head"><span>Volume</span><span>${o.volumeDisplayed} <span class="mixer-raw">${volRaw}</span></span></div>
+            <div class="mixer-fader-track"><span class="mixer-fader-fill" style="width:${volPct}%;"></span><span class="mixer-fader-thumb" style="left:${volPct}%;"></span></div>
+          </div>
+        </div>
+        <div class="mixer-meter" aria-hidden="true"><span style="height:${volPct}%;"></span></div>
+      </div>`;
+}
+
+interface GroupTreeRow {
+  index: number;
+  name: string;
+  type: string;
+  child?: boolean;
+  groupHead?: boolean;
+  muted?: boolean;
+  badge?: string;
+}
+
+function groupTreeWidget(rows: GroupTreeRow[], header: string, status: string, dot = 'blue'): string {
+  const body = rows
+    .map((row) => {
+      const cls = [
+        'w-track-row',
+        row.child ? 'group-child' : '',
+        row.groupHead ? 'selected' : '',
+        row.muted ? 'group-ghost' : '',
+      ]
+        .filter(Boolean)
+        .join(' ');
+      const badge = row.badge ? `<span class="w-flag on">${row.badge}</span>` : '';
+      return `<div class="${cls}"><span><strong>${row.index} · ${row.name}</strong> <span class="w-muted">${row.type}</span></span><span class="w-flags">${badge}</span></div>`;
+    })
+    .join('\n        ');
+  return `
+      <div class="w-top"><span><span class="w-dot ${dot}"></span>${header}</span><span>${status}</span></div>
+      <div class="w-track-list group-tree">
+        ${body}
+      </div>`;
+}
+
 export const TOOL_CARDS: Record<string, ToolCardContent> = {
   capabilities: {
     summary:
@@ -585,29 +669,210 @@ export const TOOL_CARDS: Record<string, ToolCardContent> = {
 
   set_track_state: {
     summary:
-      'Set track-level mixer state: mute/solo/armed flags and/or normalized volume. Validates all values before write.',
+      'Set track-level mixer state: mute/solo/armed flags, normalized volume (0..1), and pan (-1..1, 0 = center). Validates all values before write and verifies readback.',
     inputs: [
       { name: 'track selector', req: true, desc: 'Resolves exactly one track.' },
       { name: 'mute / solo / armed', req: false, desc: 'Boolean flags.' },
-      { name: 'volume', req: false, desc: 'Normalized 0.0..1.0.' },
+      { name: 'volume', req: false, desc: 'Normalized 0.0..1.0; readback includes volumeDisplayed (dB).' },
+      { name: 'pan', req: false, desc: '-1.0 left .. 0.0 center .. +1.0 right; readback includes panDisplayed.' },
     ],
     output: `{
   "ok": true,
   "data": {
-    "track": { "index": 0, "name": "Drums", "mute": false, "solo": true, "armed": true, "volume": 0.85 },
-    "requested": { "solo": true, "armed": true, "volume": 0.85 },
+    "track": { "index": 0, "name": "Drums", "mute": false, "solo": true, "armed": true, "volume": 0.85, "volumeDisplayed": "+0.0 dB", "pan": -0.25, "panDisplayed": "-25.0 %" },
+    "requested": { "solo": true, "armed": true, "volume": 0.85, "pan": -0.25 },
     "warnings": [],
     "undoLabel": "Set Track State"
   },
   "verification": "verified"
 }`,
-    widget: `
-      <div class="w-top"><span><span class="w-dot blue"></span>mixer state updated</span><span>verified read-back</span></div>
-      <div class="w-track-row selected">
-        <span><strong>0 · Drums</strong></span>
-        <span class="w-flags"><span class="w-flag">M</span><span class="w-flag on">SOLO</span><span class="w-flag on">ARM</span></span>
-      </div>
-      <div class="param-row"><span style="width:46px;">Vol</span><div class="param-bar"><div class="param-fill" style="width:85%;"></div></div><span>0.85</span></div>
-    `,
+    widget: mixerStripWidget({
+      index: 0,
+      name: 'Drums',
+      type: 'Instrument',
+      volume: 0.85,
+      volumeDisplayed: '+0.0 dB',
+      pan: -0.25,
+      panDisplayed: '-25.0 %',
+      solo: true,
+      armed: true,
+      header: 'mixer state updated',
+      status: 'verified read-back',
+      dot: 'blue',
+    }),
+  },
+
+  mixer_get_track: {
+    summary:
+      'Read one track\u2019s mixer state: mute/solo/armed, normalized volume with dB display, pan (-1..1) with percent display, and group membership. Canonical mixing read.',
+    inputs: [
+      {
+        name: 'track selector',
+        req: true,
+        desc: 'track_name or track_index resolving exactly one track.',
+      },
+    ],
+    output: `{
+  "ok": true,
+  "data": {
+    "trackIndex": 6,
+    "trackName": "3 Bass",
+    "track": {
+      "index": 6,
+      "name": "3 Bass",
+      "type": "Audio",
+      "mute": false,
+      "solo": false,
+      "armed": false,
+      "volume": 0.5719918735600994,
+      "volumeDisplayed": "-8.5 dB",
+      "pan": -0.25,
+      "panDisplayed": "-25.0 %",
+      "parentGroupIndex": null,
+      "parentGroupName": null
+    }
+  },
+  "verification": "verified"
+}`,
+    widget: mixerStripWidget({
+      index: 6,
+      name: '3 Bass',
+      type: 'Audio',
+      volume: 0.5719918735600994,
+      volumeDisplayed: '-8.5 dB',
+      pan: -0.25,
+      panDisplayed: '-25.0 %',
+      header: 'track mixer read',
+      status: 'read-only · single track',
+      dot: 'blue',
+    }),
+  },
+
+  mixer_set_track: {
+    summary:
+      'Set track mixer state: mute/solo/armed, normalized volume (0..1), and pan (-1..1, 0 = center). Validate all values before write and verify readback.',
+    inputs: [
+      { name: 'track selector', req: true, desc: 'track_name or track_index resolving exactly one track.' },
+      { name: 'mute / solo / armed', req: false, desc: 'Boolean flags.' },
+      { name: 'volume', req: false, desc: 'Normalized 0.0..1.0.' },
+      { name: 'pan', req: false, desc: '-1.0 left .. 0.0 center .. +1.0 right.' },
+    ],
+    output: `{
+  "ok": true,
+  "data": {
+    "track": { "index": 6, "name": "3 Bass", "mute": false, "solo": false, "armed": false, "volume": 0.65, "volumeDisplayed": "-4.2 dB", "pan": -0.25, "panDisplayed": "-25.0 %" },
+    "requested": { "volume": 0.65, "pan": -0.25 },
+    "warnings": [],
+    "undoLabel": "Set Track State"
+  },
+  "verification": "verified"
+}`,
+    widget: mixerStripWidget({
+      index: 6,
+      name: '3 Bass',
+      type: 'Audio',
+      volume: 0.65,
+      volumeDisplayed: '-4.2 dB',
+      pan: -0.25,
+      panDisplayed: '-25.0 %',
+      header: 'track mixer updated',
+      status: 'verified read-back',
+      dot: 'blue',
+    }),
+  },
+
+  mixer_group_tracks: {
+    summary:
+      'Group one or more tracks sharing the same parent into a new Group track. Optional name renames the new group. Grouping inserts a group track and shifts subsequent indices.',
+    inputs: [
+      { name: 'track selector(s)', req: true, desc: 'track_name/track_index or track_names/track_indexes list.' },
+      { name: 'name', req: false, desc: 'Optional name for the new Group track.' },
+    ],
+    output: `{
+  "ok": true,
+  "data": {
+    "group": { "index": 20, "name": "Bass Group", "type": "Group" },
+    "grouped": [
+      { "index": 21, "name": "Bass A" },
+      { "index": 22, "name": "Bass B" }
+    ],
+    "nameApplied": true,
+    "trackCountBefore": 23,
+    "trackCountAfter": 24,
+    "warnings": []
+  },
+  "verification": "verified"
+}`,
+    widget: groupTreeWidget(
+      [
+        { index: 20, name: 'Bass Group', type: 'Group', groupHead: true, badge: 'GROUP' },
+        { index: 21, name: 'Bass A', type: 'Instrument', child: true },
+        { index: 22, name: 'Bass B', type: 'Instrument', child: true },
+        { index: 23, name: 'Drums', type: 'Instrument' },
+      ],
+      'tracks grouped',
+      '23 → 24 tracks · verified',
+    ),
+  },
+
+  mixer_ungroup_tracks: {
+    summary:
+      'Ungroup one Group track, moving its children to the parent group and removing the group track. Indices shift after removal.',
+    inputs: [
+      { name: 'track selector', req: true, desc: 'Group track_name or track_index.' },
+    ],
+    output: `{
+  "ok": true,
+  "data": {
+    "ungrouped": { "index": 20, "name": "Bass Group", "type": "Group" },
+    "children": [
+      { "index": 20, "name": "Bass A" },
+      { "index": 21, "name": "Bass B" }
+    ],
+    "trackCountBefore": 24,
+    "trackCountAfter": 23,
+    "warnings": []
+  },
+  "verification": "verified"
+}`,
+    widget: groupTreeWidget(
+      [
+        { index: 20, name: 'Bass A', type: 'Instrument', badge: 'MOVED' },
+        { index: 21, name: 'Bass B', type: 'Instrument', badge: 'MOVED' },
+        { index: 22, name: 'Bass Group', type: 'Group', muted: true },
+        { index: 23, name: 'Drums', type: 'Instrument' },
+      ],
+      'group ungrouped',
+      '24 → 23 tracks · verified',
+    ),
+  },
+
+  mixer_move_track: {
+    summary:
+      'Move one track into an existing Group track. Rejects Master, non-group targets, cycles, and tracks already in the target group.',
+    inputs: [
+      { name: 'track selector', req: true, desc: 'Source track_name or track_index.' },
+      { name: 'target group', req: true, desc: 'target_group_name or target_group_index; must resolve to a Group track.' },
+    ],
+    output: `{
+  "ok": true,
+  "data": {
+    "moved": { "fromIndex": 23, "name": "Bass C", "index": 22 },
+    "group": { "index": 20, "name": "Bass Group", "type": "Group" },
+    "trackCount": 24,
+    "warnings": []
+  },
+  "verification": "verified"
+}`,
+    widget: groupTreeWidget(
+      [
+        { index: 20, name: 'Bass Group', type: 'Group', groupHead: true, badge: 'TARGET' },
+        { index: 21, name: 'Bass A', type: 'Instrument', child: true },
+        { index: 22, name: 'Bass C', type: 'Instrument', child: true, badge: 'MOVED' },
+        { index: 23, name: 'Drums', type: 'Instrument' },
+      ],
+      'track moved into group',
+      'verified read-back',
+    ),
   },
 };

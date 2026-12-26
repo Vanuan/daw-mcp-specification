@@ -2586,10 +2586,16 @@
       "note": "Realtime PipeWire/Pulse monitor capture of an Arrangement beat range with solo/trim/restore; not offline render."
     },
     "bridge_health": {
-      "canonical": "server_status",
-      "profile": "bitwig-mcp-core/v0",
-      "match": "server-specific",
-      "note": "Server-specific raw bridge diagnostic (host/API/importer/transport); not part of the core universe."
+     "canonical": "server_status",
+     "profile": "bitwig-mcp-core/v0",
+     "match": "server-specific",
+     "note": "Server-specific raw bridge diagnostic (host/API/importer/transport); not part of the core universe."
+    },
+    "set_track_state": {
+     "canonical": "mixer_set_track",
+     "profile": "bitwig-mcp-ext-mixing/v0",
+     "match": "partial",
+     "note": "Core track-edit state write also covers mixer_set_track: mute/solo/armed, normalized volume 0..1 with dB display, pan -1..1 with percent display, expected_name guard, readback verification."
     }
   },
   "bridgeEndpoints": {

@@ -385,6 +385,135 @@
   background: #141413;
 }
 
+/* Mixer strip widget */
+.tool-preview .mixer-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18px;
+  gap: 0.7rem;
+  padding: 0.75rem;
+  border: 1px solid var(--tp-line-soft);
+  border-radius: 10px;
+  background: var(--tp-card);
+  color: var(--tp-ink);
+}
+
+.tool-preview .mixer-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.tool-preview .mixer-identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+
+.tool-preview .mixer-name {
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+
+.tool-preview .mixer-group {
+  color: var(--tp-muted);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.6rem;
+}
+
+.tool-preview .mixer-group-none {
+  opacity: 0.7;
+}
+
+.tool-preview .mixer-control {
+  display: flex;
+  flex-direction: column;
+  gap: 0.24rem;
+}
+
+.tool-preview .mixer-row-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--tp-muted);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.tool-preview .mixer-raw {
+  color: var(--tp-faint);
+  text-transform: none;
+}
+
+.tool-preview .mixer-pan-track,
+.tool-preview .mixer-fader-track {
+  position: relative;
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(20, 20, 19, 0.1);
+}
+
+.tool-preview .mixer-pan-detent {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: 50%;
+  width: 1px;
+  background: rgba(20, 20, 19, 0.28);
+}
+
+.tool-preview .mixer-pan-knob,
+.tool-preview .mixer-fader-thumb {
+  position: absolute;
+  top: 50%;
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--tp-card);
+  border-radius: 50%;
+  background: #d9822b;
+  box-shadow: 0 0 0 1px rgba(20, 20, 19, 0.22);
+  transform: translate(-50%, -50%);
+}
+
+.tool-preview .mixer-fader-fill {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: #d9822b;
+}
+
+.tool-preview .mixer-meter {
+  position: relative;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #141413;
+}
+
+.tool-preview .mixer-meter span {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 99px;
+  background: linear-gradient(to top, #1f9d6c, #64c78f);
+}
+
+/* Group tree rows */
+.tool-preview .group-tree .w-track-row.group-child {
+  margin-left: 1.25rem;
+  border-left: 3px solid #d9822b;
+}
+
+.tool-preview .group-tree .w-track-row.group-ghost {
+  border-style: dashed;
+  opacity: 0.5;
+}
+
 .tool-preview .transport-strip {
   display: flex;
   flex-wrap: wrap;
