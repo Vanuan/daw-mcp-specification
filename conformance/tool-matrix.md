@@ -25,7 +25,7 @@ A server implements a subset of these tools. Percentages are computed from the c
 | `bitwig-mcp-ext-arrangement/v0` | extension | 34 | 0 | 34 |
 | `bitwig-mcp-ext-grid/v0` | extension | 5 | 0 | 5 |
 | `bitwig-mcp-ext-modulators/v0` | extension | 8 | 0 | 8 |
-| `bitwig-mcp-ext-devices/v0` | extension | 51 | 0 | 51 |
+| `bitwig-mcp-ext-devices/v0` | extension | 56 | 0 | 56 |
 | `bitwig-mcp-ext-mixing/v0` | extension | 26 | 0 | 26 |
 | `bitwig-mcp-ext-measurement/v0` | extension | 19 | 0 | 19 |
 | `bitwig-mcp-ext-midi/v0` | extension | 21 | 0 | 21 |
@@ -245,6 +245,11 @@ References: `dsp_status` (owner `bitwig-mcp-ext-dsp/v0`), `capture_audio_range` 
 | `devices_chain_navigate` | — | optional | write |
 | `devices_layer_list` | — | optional | read |
 | `devices_layer_set` | — | optional | write |
+| `devices_layer_add` | — | optional | write |
+| `devices_layer_device_insert` | — | optional | write |
+| `devices_layer_param_get` | — | optional | read |
+| `devices_layer_param_set` | — | optional | write |
+| `devices_layer_automation_set` | — | optional | write |
 | `devices_remote_list` | — | optional | read |
 | `devices_remote_define` | — | optional | write |
 | `devices_remote_delete` | — | optional | write |
@@ -648,7 +653,8 @@ These mappings let the granular matrix recognize reference-implementation tool n
 
 | Reference tool | Canonical tool | Profile / extension | Match | Notes |
 |---|---|---|---|---|
-| `list_arranger_clips` | `arranger_list` | `bitwig-mcp-ext-arrangement/v0` | partial | Enriched with trackEndBeat, sourceFilePath, displayName, includeEvents, and a write guard. |
+| `list_arranger_clips` | `arranger_list` | `bitwig-mcp-ext-arrangement/v0` | partial | Enriched with trackEndBeat, sourceFilePath, displayName, includeEvents, hidden group-child/flat selectors, and a write guard. |
+| `list_group_children` | `mixer_track_tree` | `bitwig-mcp-ext-mixing/v0` | server-specific | Helper for the bridge's fixed initialized group-child bank; `mixer_track_tree` lists all nested tracks and parent groups. |
 | `inspect_clip_container` | `clips_get` | `bitwig-mcp-ext-arrangement/v0` | partial | Unified Launcher/unselected-Arrangement/selected clip-container readback with guard. |
 | `inspect_audio_events` | `clips_get` | `bitwig-mcp-ext-arrangement/v0` | partial | Audio-event readback with sourceFilePath, clip-local bounds, and guard. |
 | `edit_clip_container` | `clips_set` | `bitwig-mcp-ext-arrangement/v0` | partial | Public play/loop/name edits; 5.2 reflection timeline move/resize with overlap protection. |
