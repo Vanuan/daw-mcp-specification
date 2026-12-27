@@ -129,7 +129,7 @@ in `results.matrix`.
 | Server | Manifest | Coverage |
 |---|---|---|
 | DrumsMCP (`drumsmcp`) | [`drumsmcp.json`](drumsmcp.json) | Core, Drum Machine profile, DSP/async/matching/project/UI; partial bank/clear-pad mappings |
-| `bitwig-core-mcp` | [`bitwig-core-mcp.json`](bitwig-core-mcp.json) | Core + track-edit, arrangement/device/layer/Polymer/Poly Grid/mixing/actions/UI with `partial` aliases |
+| `bitwig-core-mcp` | [`bitwig-core-mcp.json`](bitwig-core-mcp.json) | Core + track-edit, arrangement/device/layer/Polymer/Poly Grid/mixing/actions/UI with `partial` aliases, plus preset search and native device/preset insertion (`list_presets` → `presets_search`, `insert_device` → `devices_insert`/`presets_load`) |
 | `voice-mcp` | [`voice-mcp.json`](voice-mcp.json) | DSP vocal offset/alignment, async, project, media |
 | `bass-mcp` | [`bass-mcp.json`](bass-mcp.json) | Bass extension tools + shared `dsp_status` |
 | RamiWebDAW (`rdaw`, native backend `rdaw`) | [`ramiwebdaw.json`](ramiwebdaw.json) | Core session/tracks/transport/create+remove-track and selected project/DSP/mixing/library partial aliases; no capabilities, scenes, Clip Launcher, or Bitwig device surface; `ramiwebdaw_adapter.py` normalizers |

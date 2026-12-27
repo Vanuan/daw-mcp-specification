@@ -2753,13 +2753,28 @@
       "profile": "bitwig-drum-mcp-profile/v0",
       "match": "partial",
       "note": "Reference tool targets an absolute bank via pad_key (0..127) or bank_start (0..112), waits for DrumPadBank + UI pad-grid scroll to settle, ensures Device panel visibility, and reports UI focus fields."
+    },
+    "list_presets": {
+      "canonical": "presets_search",
+      "profile": "bitwig-mcp-ext-devices/v0",
+      "match": "partial",
+      "note": "Scans Bitwig factory installed-packages, user Library, and additive BITWIG_ASSET_ROOTS for .bwpreset files; deduplicates package versions preferring newest; returns name/path/device/pack/category/kind/source with rhodes/electric-piano/e-piano/wurly/keys/sub-bass aliases and limit default 25."
+    },
+    "insert_device": {
+      "canonical": "devices_insert",
+      "additionalCanonical": [
+        "presets_load"
+      ],
+      "profile": "bitwig-mcp-ext-devices/v0",
+      "match": "partial",
+      "note": "Inserts a native .bwdevice or .bwpreset via InsertionPoint.insertFile (POST /v1/track/device); waits for settlement, returns verified device info plus initial remote-control page; structured device_not_found/preset_not_found/ambiguous_preset errors; never loads a random fallback."
     }
   },
   "bridgeEndpoints": {
     "/v1/track/device": {
-      "canonical": "devices_insert",
-      "match": "bridge-only",
-      "note": "Generic native track-device insertion exists in the bridge but has no MCP wrapper in the reference servers."
+      "canonical": "devices_insert/presets_load",
+      "match": "partial",
+      "note": "Native .bwdevice/.bwpreset insertion via InsertionPoint.insertFile with settlement, verified device readback, and initial remote-control page; wrapped by bitwig-core-mcp insert_device (partial devices_insert/presets_load mapping)."
     },
     "/v1/track/group": {
       "canonical": "mixer_group_tracks",

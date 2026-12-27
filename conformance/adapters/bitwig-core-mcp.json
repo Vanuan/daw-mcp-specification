@@ -2,7 +2,7 @@
   "adapter": "bitwig-mcp-semantic-adapter/v0",
   "spec": "bitwig-mcp-core/v0",
   "server": "bitwig-core-mcp",
-  "description": "bitwig-core-mcp reference server: canonical core + track-edit, with reference-server aliases for arrangement/device/system extensions.",
+  "description": "bitwig-core-mcp reference server: canonical core + track-edit, with reference-server aliases for arrangement/device/system extensions including preset discovery and native device/preset insertion.",
   "tools": {
     "capabilities": "capabilities",
     "server_status": "server_status",
@@ -69,8 +69,25 @@
       "match": "partial"
     },
     "devices_delete": "devices_delete",
+    "devices_insert": {
+      "tool": "insert_device",
+      "match": "partial"
+    },
     "devices_set_param": {
       "tool": "set_device_param",
+      "match": "partial"
+    },
+    "presets_search": {
+      "tool": "list_presets",
+      "match": "partial"
+    },
+    "presets_load": {
+      "tool": "insert_device",
+      "args": {
+        "preset": "device_name_or_preset",
+        "preset_name": "device_name_or_preset",
+        "preset_path": "device_name_or_preset"
+      },
       "match": "partial"
     },
     "devices_layer_list": "devices_layer_list",
@@ -117,6 +134,7 @@
   "notes": [
     "set_track_state is the reference implementation of core track-edit and a partial equivalent of mixer_set_track.",
     "list_group_children is a server-specific helper for mixer_track_tree and is intentionally not mapped.",
-    "inspect_comp_regions/comp_* tools are implemented by bitwig-core-mcp but not yet canonized in the conformance registry."
+    "inspect_comp_regions/comp_* tools are implemented by bitwig-core-mcp but not yet canonized in the conformance registry.",
+    "list_presets is a partial presets_search (factory/user/BITWIG_ASSET_ROOTS scan, newest-package dedupe); insert_device is a partial devices_insert/presets_load (native .bwdevice or .bwpreset via InsertionPoint.insertFile with settlement and initial remote controls)."
   ]
 }

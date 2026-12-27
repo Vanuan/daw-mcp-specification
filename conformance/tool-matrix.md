@@ -61,7 +61,7 @@ Total canonical tool entries: **392** across **30** profiles/extensions, represe
 | `launch_clip` | `clip-slots` | required | write |  |
 | `launch_scene` | `scenes` | required | write |  |
 | `read_clip` | `clip-notes` | required | read |  |
-| `write_clip` | `clip-notes` | required | write |  |
+| `write_clip` | `clip-notes` | required | write | only `Instrument`/`Hybrid` tracks accept note clips; incompatible track types fail with `incompatible_track_type` before any slot mutation; supplied `track_name` resolves strictly (`track_not_found`, no index fallback) |
 | `list_devices` | `devices` | required | read |  |
 | `set_device_param` | `devices` | required | write |  |
 | `create_track` | `track-edit` | optional | write | optional capability; applicable only when `track-edit` is advertised |
@@ -76,7 +76,7 @@ Total canonical tool entries: **392** across **30** profiles/extensions, represe
 | `inspect_drum_kit` | `kit-inspect` | baseline | read | baseline for a profile claim |
 | `set_drum_params` | `kit-params` | optional | write | applicable when the capability is advertised |
 | `read_drum_pattern` | `drum-grid` | baseline | read | baseline for a profile claim |
-| `write_drum_pattern` | `drum-grid` | optional | write | applicable when the capability is advertised |
+| `write_drum_pattern` | `drum-grid` | optional | write | applicable when the capability is advertised; returns `perPadCounts`/`patternSpanBeats`/`warnings`; `repeat_grid=true` tiles a grid across `length_beats` before swing/per-pad/humanize; short grids emit `grid_shorter_than_length` |
 | `import_clip` | `import` | optional | write | applicable when the capability is advertised; also referenced by `bitwig-mcp-ext-audio-warp/v0` |
 | `delete_clip` | `delete` | optional | write | applicable when the capability is advertised |
 | `restore_snapshot` | `snapshots` | optional | write | applicable when the capability is advertised |
@@ -678,6 +678,8 @@ These mappings let the granular matrix recognize reference-implementation tool n
 | `bridge_health` | `server_status` | `bitwig-mcp-core/v0` | server-specific | Server-specific raw bridge diagnostic (host/API/importer/transport); not part of the core universe. |
 | `set_track_state` | `mixer_set_track` | `bitwig-mcp-ext-mixing/v0` | partial | Core track-edit state write also covers `mixer_set_track`: mute/solo/armed, normalized volume 0..1 with dB display, pan -1..1 with percent display, expected_name guard, readback verification. |
 | `scroll_drum_pad_bank` | `select_pad_bank` | `bitwig-drum-mcp-profile/v0` | partial | Absolute bank targeting via pad_key (0..127) or bank_start (0..112); waits for DrumPadBank + UI pad-grid scroll to settle, ensures Device panel visibility, returns UI focus fields. |
+| `list_presets` | `presets_search` | `bitwig-mcp-ext-devices/v0` | partial | Scans factory installed-packages, user Library, and additive `BITWIG_ASSET_ROOTS` for `.bwpreset` files; newest-package dedupe; name/path/device/pack/category/kind/source with `rhodes`/`electric-piano`/`e-piano`/`sub-bass` aliases; limit default 25. |
+| `insert_device` | `devices_insert`, `presets_load` | `bitwig-mcp-ext-devices/v0` | partial | Native `.bwdevice` or `.bwpreset` via `InsertionPoint.insertFile` (`POST /v1/track/device`); waits for settlement, returns verified device info plus initial remote-control page; structured `device_not_found`/`preset_not_found`/`ambiguous_preset` errors; never loads a random fallback. |
 
 ## 8. Bridge-only endpoints
 
@@ -685,7 +687,7 @@ These bridge HTTP endpoints exist in the reference backend but have no canonical
 
 | Endpoint | Canonical target | Match | Notes |
 |---|---|---|---|
-| `/v1/track/device` | `devices_insert` | bridge-only | Generic native track-device insertion exists in the bridge but has no MCP wrapper in the reference servers. |
+| `/v1/track/device` | `devices_insert/presets_load` | partial | Native `.bwdevice`/`.bwpreset` insertion via `InsertionPoint.insertFile` with settlement, verified device readback, and initial remote-control page; wrapped by `bitwig-core-mcp` `insert_device` (partial `devices_insert`/`presets_load` mapping). |
 | `/v1/track/group` | `mixer_group_tracks` | exact | Group tracks into a new Group track via 5.2/6.1 reflection; wrapped by `bitwig-core-mcp` `mixer_group_tracks` (bridge 1.23.0). |
 | `/v1/track/ungroup` | `mixer_ungroup_tracks` | exact | Ungroup one Group track via 5.2/6.1 reflection; wrapped by `bitwig-core-mcp` `mixer_ungroup_tracks` (bridge 1.23.0). |
 | `/v1/track/move` | `mixer_move_track` | exact | Move one track into an existing Group track via 5.2/6.1 reflection; wrapped by `bitwig-core-mcp` `mixer_move_track` (bridge 1.23.0). |
