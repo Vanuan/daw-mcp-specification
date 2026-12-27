@@ -1,6 +1,6 @@
 {
   "adapter": "bitwig-mcp-semantic-adapter/v0",
-  "spec": "bitwig-mcp-core/v0",
+  "spec": "daw-mcp-core/v0.2",
   "server": "bass-mcp",
   "description": "bass-mcp reference server: bass forensics, transcription/QA and render-backed A/B extension tools plus shared dsp_status.",
   "tools": {

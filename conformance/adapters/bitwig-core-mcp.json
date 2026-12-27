@@ -1,6 +1,6 @@
 {
   "adapter": "bitwig-mcp-semantic-adapter/v0",
-  "spec": "bitwig-mcp-core/v0",
+  "spec": "daw-mcp-core/v0.2",
   "server": "bitwig-core-mcp",
   "description": "bitwig-core-mcp reference server: canonical core + track-edit, with reference-server aliases for arrangement/device/system extensions including preset discovery and native device/preset insertion.",
   "tools": {
@@ -135,6 +135,6 @@
     "set_track_state is the reference implementation of core track-edit and a partial equivalent of mixer_set_track.",
     "list_group_children is a server-specific helper for mixer_track_tree and is intentionally not mapped.",
     "inspect_comp_regions/comp_* tools are implemented by bitwig-core-mcp but not yet canonized in the conformance registry.",
-    "list_presets is a partial presets_search (factory/user/BITWIG_ASSET_ROOTS scan, newest-package dedupe); insert_device is a partial devices_insert/presets_load (native .bwdevice or .bwpreset via InsertionPoint.insertFile with settlement and initial remote controls)."
+    "list_presets is a partial presets_search (factory/user/BITWIG_ASSET_ROOTS scan, newest-package dedupe, rhodes/ep/keys/pad/sub/bass aliases with keyboard/bass category preference); insert_device is a partial devices_insert/presets_load (native device name/UUID via InsertionPoint.insertBitwigDevice or .bwpreset/.bwdevice via insertFile, POST /v1/devices/insert alias /v1/track/device, position start/end/index, settlement, selection, and initial remote controls)."
   ]
 }

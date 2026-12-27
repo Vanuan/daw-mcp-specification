@@ -1,6 +1,6 @@
 # Conformance fixtures
 
-Fixtures for `bitwig-mcp-core/v0`, the optional [`bitwig-drum-mcp-profile/v0`](../profiles/drum-machine.md), and extensions use the format defined in [`../bitwig-mcp-core/v0.md`](../bitwig-mcp-core/v0.md#7-conformance-fixtures) and the conformance suite in [`../conformance/README.md`](../conformance/README.md).
+Fixtures for `daw-mcp-core/v0.2`, the optional [`bitwig-drum-mcp-profile/v0`](../profiles/drum-machine.md), and extensions use the format defined in [`../daw-mcp-core/v0.2.md`](../daw-mcp-core/v0.2.md#7-conformance-fixtures) and the conformance suite in [`../conformance/README.md`](../conformance/README.md).
 
 ## Storage
 
@@ -13,7 +13,7 @@ Fixtures for `bitwig-mcp-core/v0`, the optional [`bitwig-drum-mcp-profile/v0`](.
 ```json
 {
   "tool": "<canonical tool name>",
-  "profile": "bitwig-mcp-core/v0",
+  "profile": "daw-mcp-core/v0.2",
   "case": "<optional case name>",
   "capabilities": ["<capability>"],
   "input": {},

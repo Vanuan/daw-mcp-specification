@@ -94,7 +94,7 @@ public/favicon.svg         site icon
 | Repository path | Site route |
 |---|---|
 | `README.md` | `/docs/overview/` |
-| `bitwig-mcp-core/v0.md` | `/docs/bitwig-mcp-core/v0/` |
+| `daw-mcp-core/v0.2.md` | `/docs/daw-mcp-core/v0.2/` |
 | `profiles/drum-machine.md` | `/docs/profiles/drum-machine/` |
 | `conformance/README.md` | `/docs/conformance/` |
 | `conformance/tool-matrix.json` | `/docs/conformance/tool-matrix/` profile cards → `/docs/conformance/tool-matrix/<profile>/` tool cards → `/docs/conformance/tool-matrix/<profile>/<tool>/` |

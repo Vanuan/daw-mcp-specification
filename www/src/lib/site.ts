@@ -3,8 +3,8 @@ export const SITE = {
   shortName: 'DAW MCP',
   tagline: 'Independent human-computer interface specification for DAWs on the go.',
   description:
-    'The independent open specification bridging generative AI, tactile ultra-portable controllers, and mobile DAWs into professional timelines. Core profile: bitwig-mcp-core/v0.',
-  profileVersion: 'bitwig-mcp-core/v0',
+    'The independent open specification bridging generative AI, tactile ultra-portable controllers, and mobile DAWs into professional timelines. Core profile: daw-mcp-core/v0.2.',
+  profileVersion: 'daw-mcp-core/v0.2',
   status: 'Draft',
   date: '2026-12-24',
   repo: 'https://github.com/Vanuan/daw-mcp-specification',

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Executable benchmark/evaluation suite for bitwig-mcp-core/v0.
+"""Executable benchmark/evaluation suite for daw-mcp-core/v0.2.
 
 Connects to a stdio MCP server, checks the core discovery/capability/tool contract,
 and writes a benchmark result record compatible with bench/results/README.md.
@@ -22,7 +22,7 @@ from typing import Any
 
 from adapters import AdapterError, SemanticAdapter, load_adapter
 
-SPEC = "bitwig-mcp-core/v0"
+SPEC = "daw-mcp-core/v0.2"
 VALID_VERIFICATION = {"verified", "acknowledged", "unknown"}
 
 CORE_CAPABILITIES = [
@@ -158,7 +158,7 @@ def load_tool_registry() -> dict:
         except (OSError, ValueError):
             pass
     return {
-        "registry": "bitwig-mcp-tool-matrix/v0",
+        "registry": "daw-mcp-tool-matrix/v0.2",
         "profiles": [
             {"id": SPEC, "type": "core", "tools": CORE_TOOL_DEFS},
         ],
@@ -329,7 +329,7 @@ def build_tool_matrix(
         }
 
     return {
-        "registry": registry.get("registry", "bitwig-mcp-tool-matrix/v0"),
+        "registry": registry.get("registry", "daw-mcp-tool-matrix/v0.2"),
         "profiles": profile_matrix,
         "tools": tool_matrix,
     }

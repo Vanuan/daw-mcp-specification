@@ -3,7 +3,7 @@
 **Status:** Draft suite specification  
 **Date:** 2026-12-27
 
-The conformance suite evaluates an MCP server against [`bitwig-mcp-core/v0`](../bitwig-mcp-core/v0.md), optional profiles such as [`bitwig-drum-mcp-profile/v0`](../profiles/drum-machine.md), and optional extensions from [`extensions.md`](../extensions.md).
+The conformance suite evaluates an MCP server against [`daw-mcp-core/v0.2`](../daw-mcp-core/v0.2.md), optional profiles such as [`bitwig-drum-mcp-profile/v0`](../profiles/drum-machine.md), and optional extensions from [`extensions.md`](../extensions.md).
 
 Conformance is **capability-scoped** and **evidence-based**: a server claims only what its advertised capabilities and passing fixtures support. Tool names need not match byte-for-byte if the server provides a declared semantic adapter mapping.
 
@@ -100,7 +100,7 @@ Python output-normalizer functions beside the manifest:
 ```json
 {
   "adapter": "bitwig-mcp-semantic-adapter/v0",
-  "spec": "bitwig-mcp-core/v0",
+  "spec": "daw-mcp-core/v0.2",
   "server": "example-mcp",
   "tools": {
     "capabilities": "example_capabilities",
@@ -131,7 +131,7 @@ fixtures/checks to become `pass`.
 Each run produces a JSON result record (format in [`../bench/results/README.md`](../bench/results/README.md)) containing:
 
 - server name/version, repository commit/tag, Bitwig/API version, host OS;
-- suite version (`bitwig-mcp-core/v0` + profile/extension versions);
+- suite version (`daw-mcp-core/v0.2` + profile/extension versions);
 - declared capabilities/profiles/extensions;
 - tool inventory and adapter mapping;
 - fixture results (`pass`/`fail`/`skip`/`error` with fixture id and mismatch);

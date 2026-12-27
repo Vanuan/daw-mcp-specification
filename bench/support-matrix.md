@@ -4,7 +4,7 @@
 
 **Basis:** Documentation/source-level review of the surveyed servers (see `https://github.com/Vanuan/awesome-bitwig-mcp/tree/main/reviews`), refreshed against the current DrumsMCP reference implementation changes. This is **not** live verification, **not** schema compatibility, and **not** a conformance claim.
 
-See [`../bitwig-mcp-core/v0.md`](../bitwig-mcp-core/v0.md), [`../profiles/drum-machine.md`](../profiles/drum-machine.md), [`../extensions.md`](../extensions.md), and the granular registry in [`../conformance/tool-matrix.md`](../conformance/tool-matrix.md) for the normative tool definitions.
+See [`../daw-mcp-core/v0.2.md`](../daw-mcp-core/v0.2.md), [`../profiles/drum-machine.md`](../profiles/drum-machine.md), [`../extensions.md`](../extensions.md), and the granular registry in [`../conformance/tool-matrix.md`](../conformance/tool-matrix.md) for the normative tool definitions.
 
 ## Legend
 
@@ -16,7 +16,7 @@ See [`../bitwig-mcp-core/v0.md`](../bitwig-mcp-core/v0.md), [`../profiles/drum-m
 | `○` | Not documented in the reviewed material |
 | `—` | Explicitly out of scope for that project's positioning |
 
-## 1. Core tool matrix (`bitwig-mcp-core/v0`)
+## 1. Core tool matrix (`daw-mcp-core/v0.2`)
 
 | Project | `capabilities` | `server_status` | `get_session` | `transport` | `list_tracks` | `list_scenes` | `launch_scene` | `launch_clip` | `read_clip` | `write_clip` | `list_devices` | `set_device_param` | Scored (of 12) | Coverage |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -102,18 +102,18 @@ Coverage is the number of surveyed projects with documented support (`●` or `�
 
 | Profile | Tool | Capability | Documented projects (of 20) | Coverage |
 |---|---|---|---:|---:|
-| `bitwig-mcp-core/v0` | `capabilities` | `capabilities` | 6 | 30.0% |
-| `bitwig-mcp-core/v0` | `server_status` | `health` | 14 | 70.0% |
-| `bitwig-mcp-core/v0` | `get_session` | `session` | 19 | 95.0% |
-| `bitwig-mcp-core/v0` | `transport` | `transport` | 16 | 80.0% |
-| `bitwig-mcp-core/v0` | `list_tracks` | `tracks` | 19 | 95.0% |
-| `bitwig-mcp-core/v0` | `list_scenes` | `scenes` | 13 | 65.0% |
-| `bitwig-mcp-core/v0` | `launch_scene` | `scenes` | 13 | 65.0% |
-| `bitwig-mcp-core/v0` | `launch_clip` | `clip-slots` | 12 | 60.0% |
-| `bitwig-mcp-core/v0` | `read_clip` | `clip-notes` | 13 | 65.0% |
-| `bitwig-mcp-core/v0` | `write_clip` | `clip-notes` | 13 | 65.0% |
-| `bitwig-mcp-core/v0` | `list_devices` | `devices` | 16 | 80.0% |
-| `bitwig-mcp-core/v0` | `set_device_param` | `devices` | 16 | 80.0% |
+| `daw-mcp-core/v0.2` | `capabilities` | `capabilities` | 6 | 30.0% |
+| `daw-mcp-core/v0.2` | `server_status` | `health` | 14 | 70.0% |
+| `daw-mcp-core/v0.2` | `get_session` | `session` | 19 | 95.0% |
+| `daw-mcp-core/v0.2` | `transport` | `transport` | 16 | 80.0% |
+| `daw-mcp-core/v0.2` | `list_tracks` | `tracks` | 19 | 95.0% |
+| `daw-mcp-core/v0.2` | `list_scenes` | `scenes` | 13 | 65.0% |
+| `daw-mcp-core/v0.2` | `launch_scene` | `scenes` | 13 | 65.0% |
+| `daw-mcp-core/v0.2` | `launch_clip` | `clip-slots` | 12 | 60.0% |
+| `daw-mcp-core/v0.2` | `read_clip` | `clip-notes` | 13 | 65.0% |
+| `daw-mcp-core/v0.2` | `write_clip` | `clip-notes` | 13 | 65.0% |
+| `daw-mcp-core/v0.2` | `list_devices` | `devices` | 16 | 80.0% |
+| `daw-mcp-core/v0.2` | `set_device_param` | `devices` | 16 | 80.0% |
 | `bitwig-drum-mcp-profile/v0` | `inspect_drum_kit` | `kit-inspect` | 8 | 40.0% |
 | `bitwig-drum-mcp-profile/v0` | `set_drum_params` | `kit-params` | 15 | 75.0% |
 | `bitwig-drum-mcp-profile/v0` | `read_drum_pattern` | `drum-grid` | 13 | 65.0% |
@@ -150,7 +150,7 @@ This table is derived from the actual MCP tool inventories of the reference serv
 
 | Profile / extension | Canonical tools | DrumsMCP | bitwig-core-mcp | voice-mcp |
 |---|---:|---|---|---|
-| `bitwig-mcp-core/v0` (required) | 12 | 12/12 (100.0%) | 12/12 (100.0%); track-edit 4/4 | 1/12 (8.3%) |
+| `daw-mcp-core/v0.2` (required) | 12 | 12/12 (100.0%) | 12/12 (100.0%); track-edit 4/4 | 1/12 (8.3%) |
 | `bitwig-drum-mcp-profile/v0` | 29 | 25/29 (86.2%) | 0/29 (0.0%) | 0/29 (0.0%) |
 | `bitwig-mcp-ext-dsp/v0` | 11 | 9/11 (81.8%) | 0/11 (0.0%) | 3/11 (27.3%) |
 | `bitwig-mcp-ext-async/v0` | 2 | 2/2 (100.0%) | 0/2 (0.0%) | 2/2 (100.0%) |
@@ -169,6 +169,8 @@ Note: `bitwig-mcp-ext-discovery/v0` counts only the shared `capabilities` meta-t
 
 `bass-mcp` (reference for `bitwig-mcp-ext-bass/v0`, not a column above) implements all 7 bass-extension tools (`bass_harmonic_forensics`, `bass_stereo_forensics`, `bass_pitchtrack`, `bass_transcribe`, `bass_transcribe_qa`, `bass_ab_measure`, `bass_ab_compare`) plus the shared `dsp_status` diagnostic (owned by `bitwig-mcp-ext-dsp/v0`; counted as 1/11 for that catalog).
 
+`keys-mcp` (harmony/keys reference for `bitwig-mcp-ext-composition/v0`, not a column above) implements 5/11 composition tools (`chord_library`, `chord_suggest`, `chord_detect`, `notes_generate`, `notes_transform`) plus the shared `capabilities` meta-tool. It covers chord progressions/voicings/voice leading, arpeggio/comping generation, chord detection, and note transforms with optional Bitwig clip writes via `bitwig-core-mcp`; `song_plan_*`, `note_expressions_*`, and `project_transpose` are not implemented.
+
 ## 6. Extension support summary
 
 Tool-level prior art for the matching workflow is categorized by canonical extension ownership and deduplicated in [`prior-art.md`](prior-art.md).
@@ -184,7 +186,7 @@ Tool-level prior art for the matching workflow is categorized by canonical exten
 | `bitwig-mcp-ext-grid/v0` | `bitwig-agent`; `openwig`; `LogicCuteGuy/bitwig-mcp`; `bitwig-claude-connector`; DrumsMCP (experimental 5.2 pad-grid reflection only) |
 | `bitwig-mcp-ext-polymer-polygrid/v0` | DrumsMCP/`bitwig-mcp-backend` (5.2 voicing/modulation reflection and experimental module-grid endpoint); `bitwig-core-mcp` (`get_device_voicing`/`set_device_voicing`, `inspect_device_modulation`/`assign_device_modulation`, experimental `polygrid_inspect`/`polygrid_build_patch`/`polygrid_add_module`/`polygrid_move_module`/`polygrid_connect`/`polygrid_disconnect`/`polygrid_set_param`/`polygrid_set_curve`/`polygrid_set_setting`); related `bitwig-agent`/`openwig` Grid/modulator tools |
 | `bitwig-mcp-ext-modulators/v0` | `bitwig-agent`; `openwig`; `maestro-bridge` (partial); `bitwig-api-mcp` (partial); DrumsMCP/`bitwig-core-mcp` (partial 5.2 reflection: `inspect_device_modulation` → `modulators_get`, `assign_device_modulation` → `modulators_map`; sources/mappings/parameter table; mapping upsert and `amount=0` zeroing; no insert/delete/unmap/steps). `bitwig-claude-connector` documents inability to read/add/route modulators. |
-| `bitwig-mcp-ext-devices/v0` | `bitwig-mcp-rs`; `bitwig-agent`; `agent-bridge-for-bitwig`; `bitwig-control-deck`; `LogicCuteGuy/bitwig-mcp`; `openwig`; `bitwig-api-mcp`; `maestro-bridge`; `bitwig-claude-connector`; `beat-twin`; `MixBridge`; `WigAI`; `March7-code/Bitwig-mcp`; `CurePortal/bitwig-bridge`; `WeModulate/bitwig-mcp-server`; `dadavibe` (dispatcher); DrumsMCP (pad-scoped devices and `list_native_devices`); DrumsMCP/`bitwig-core-mcp` (partial: active-page remote-control discovery via `set_device_param(page_index=…, param_name=nonmatching)`, `devices_delete`, `get_device_voicing`/`set_device_voicing` → `devices_state_get`/`devices_state_set`, nested Instrument-Layer toolset `devices_layer_list`/`add`/`set`/`device_insert`/`param_get`/`param_set`/`automation_set` via bridge 1.26.1; `list_presets` → partial `presets_search` scanning factory installed-packages, user Library, and additive `BITWIG_ASSET_ROOTS` with newest-package dedupe and `rhodes`/`electric-piano`/`e-piano`/`sub`/`bass`/`delay`/`filter` aliases; `insert_device` → partial `devices_insert`/`presets_load` inserting native `.bwdevice` or `.bwpreset` via bridge `POST /v1/track/device` `InsertionPoint.insertFile` with settlement, verified device info, and initial remote-control page; structured `device_not_found`/`preset_not_found`/`ambiguous_preset` errors) |
+| `bitwig-mcp-ext-devices/v0` | `bitwig-mcp-rs`; `bitwig-agent`; `agent-bridge-for-bitwig`; `bitwig-control-deck`; `LogicCuteGuy/bitwig-mcp`; `openwig`; `bitwig-api-mcp`; `maestro-bridge`; `bitwig-claude-connector`; `beat-twin`; `MixBridge`; `WigAI`; `March7-code/Bitwig-mcp`; `CurePortal/bitwig-bridge`; `WeModulate/bitwig-mcp-server`; `dadavibe` (dispatcher); DrumsMCP (pad-scoped devices and `list_native_devices`); DrumsMCP/`bitwig-core-mcp` (partial: active-page remote-control discovery via `set_device_param(page_index=…, param_name=nonmatching)`, `devices_delete`, `get_device_voicing`/`set_device_voicing` → `devices_state_get`/`devices_state_set`, nested Instrument-Layer toolset `devices_layer_list`/`add`/`set`/`device_insert`/`param_get`/`param_set`/`automation_set` via bridge 1.26.1; `list_presets` → partial `presets_search` scanning factory installed-packages, user Library, and additive `BITWIG_ASSET_ROOTS` with newest-package dedupe and `rhodes`/`electric-piano`/`e-piano`/`sub`/`bass`/`delay`/`filter` aliases; `insert_device` → partial `devices_insert`/`presets_load` inserting native devices by name/UUID from the `list_native_devices` index via `InsertionPoint.insertBitwigDevice(UUID)` or `.bwpreset`/`.bwdevice` via `InsertionPoint.insertFile` at bridge `POST /v1/devices/insert` (alias `/v1/track/device`), supporting start/end/index positions, settlement, device selection, page-0 remote-control readback, and structured `device_not_found`/`ambiguous_device`/`preset_not_found`/`ambiguous_preset` errors) |
 | `bitwig-mcp-ext-mixing/v0` | `bitwig-mcp-rs`; `bitwig-agent`; `agent-bridge-for-bitwig`; `bitwig-control-deck`; `bitwig-api-mcp`; `maestro-bridge`; `bitwig-claude-connector`; `beat-twin`; `LogicCuteGuy/bitwig-mcp`; `openwig`; `WeModulate`; `bedri`; `CurePortal/bitwig-bridge`; DrumsMCP/`bitwig-core-mcp` (`mixer_get_track` via bridge `GET /v1/track/state`; `mixer_set_track` partial via `set_track_state`/`POST /v1/track/state` for mute/solo/armed, normalized `volume` `0..1` with dB display, and `pan` `-1..1` with percent display; `mixer_track_tree` via `GET /v1/flat/tracks` including hidden group children; `mixer_group_tracks`/`mixer_ungroup_tracks`/`mixer_move_track` via 5.2/6.1 reflection) |
 | `bitwig-mcp-ext-measurement/v0` | `MixBridge`; `bitwig-claude-connector`; `LogicCuteGuy/bitwig-mcp`; `bitwig-mcp-rs`; `bitwig-api-mcp`; DrumsMCP/`bitwig-core-mcp` (`render_audio_to_wav` → `capture_audio_range` realtime Arrangement-range capture; not offline render; DSP belongs to DSP extension); `maestro-bridge` (audio-probe script) |
 | `bitwig-mcp-ext-midi/v0` | `bitwig-mcp-rs`; `beat-twin`; `bitwig-api-mcp`; `maestro-bridge`; `LogicCuteGuy/bitwig-mcp`; `dadavibe` (dispatcher) |
@@ -195,7 +197,7 @@ Tool-level prior art for the matching workflow is categorized by canonical exten
 | `bitwig-mcp-ext-verification/v0` | `agent-bridge-for-bitwig`; `bitwig-control-deck`; `bitwig-agent`; `beat-twin`; `MixBridge`; `LogicCuteGuy/bitwig-mcp`; `bitwig-api-mcp`; DrumsMCP |
 | `bitwig-mcp-ext-settings/v0` | `bitwig-api-mcp`; `maestro-bridge`; `beat-twin`; `March7-code/Bitwig-mcp`; `bitwig-agent` (`project.key.*`); `bitwig-claude-connector`; `LogicCuteGuy/bitwig-mcp` (`bitwig_groove`) |
 | `bitwig-mcp-ext-actions/v0` | `bitwig-mcp-rs`; `bitwig-agent`; `agent-bridge-for-bitwig`; `bitwig-control-deck`; `bitwig-claude-connector`; `maestro-bridge`; `bitwig-api-mcp`; `beat-twin`; `LogicCuteGuy/bitwig-mcp`; DrumsMCP/`bitwig-core-mcp` partial (`actions_list` via bridge `GET /v1/app/actions` and `actions_invoke` via `POST /v1/app/action`; no bulk/history tools) |
-| `bitwig-mcp-ext-composition/v0` | `bitwig-mcp-rs`; `bitwig-api-mcp`; `bitwig-claude-connector`; `daw-mcp`; `beat-twin`; `March7-code/Bitwig-mcp` (`scene_analyze_harmony`) |
+| `bitwig-mcp-ext-composition/v0` | `bitwig-mcp-rs`; `bitwig-api-mcp`; `bitwig-claude-connector`; `daw-mcp`; `beat-twin`; `March7-code/Bitwig-mcp` (`scene_analyze_harmony`); `keys-mcp` (partial: harmony/chord-progression `chord_library`/`chord_suggest`/`chord_detect`, `notes_generate` chord-progression/comping/arpeggio patterns, and `notes_transform`; optional write via `bitwig-core-mcp`; no song plans/note expressions/project transpose) |
 | `bitwig-mcp-ext-performance/v0` | `bitwig-claude-connector` (`perform_*`); `bitwig-mcp-rs` (`record_automation`); `bitwig-agent` (automation lanes/clips); `March7-code/Bitwig-mcp` (`automation_ramp_parameter`); `LogicCuteGuy/bitwig-mcp` |
 | `bitwig-mcp-ext-session-snapshots/v0` | `bitwig-claude-connector`; `LogicCuteGuy/bitwig-mcp`; `March7-code/Bitwig-mcp`; `bitwig-agent`; `bitwig-api-mcp` (session snapshot read); `MixBridge` (changes journal/rollback/recover) |
 | `bitwig-mcp-ext-scenes/v0` | `bitwig-api-mcp`; `beat-twin`; `maestro-bridge`; `bitwig-agent`; `March7-code/Bitwig-mcp`; `bitwig-claude-connector`; `WigAI` (`get_clips_in_scene`) |

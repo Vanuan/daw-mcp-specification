@@ -3,7 +3,7 @@
 **Registry:** [`tool-matrix.json`](tool-matrix.json)  
 **Status:** Draft  
 **Date:** 2026-12-27
-**Core:** `bitwig-mcp-core/v0`
+**Core:** `daw-mcp-core/v0.2`
 
 This is the granular, machine-readable denominator for conformance scoring. Every canonical tool from the core profile, optional profiles, and extensions is listed under its owning profile/extension with its capability, tier, and kind. A tool defined by more than one profile (currently `capabilities`, shared by core and discovery) is listed in each defining profile and deduplicated in [Section 5](#5-tools-shared-across-profiles). The JSON registry is the source of truth for the tables below and for result-record scoring.
 
@@ -15,7 +15,7 @@ A server implements a subset of these tools. Percentages are computed from the c
 
 | Profile / extension | Type | Canonical tools | Required / baseline | Capability- or extension-scoped |
 |---|---|---:|---:|---:|
-| `bitwig-mcp-core/v0` | core | 16 | 12 | 4 |
+| `daw-mcp-core/v0.2` | core | 16 | 12 | 4 |
 | `bitwig-drum-mcp-profile/v0` | profile | 29 | 2 | 27 |
 | `bitwig-mcp-ext-dsp/v0` | extension | 11 | 0 | 11 |
 | `bitwig-mcp-ext-async/v0` | extension | 2 | 0 | 2 |
@@ -48,7 +48,7 @@ A server implements a subset of these tools. Percentages are computed from the c
 
 Total canonical tool entries: **392** across **30** profiles/extensions, representing **391** unique tool names (the extra entries are shared tools such as `capabilities` in core and discovery). Cross-profile references are recorded separately and are not double-counted.
 
-## 2. Core profile (`bitwig-mcp-core/v0`)
+## 2. Core profile (`daw-mcp-core/v0.2`)
 
 | Tool | Capability | Tier | Kind | Notes |
 |---|---|---|---|---|
@@ -602,7 +602,7 @@ Cross-cutting result/guard contract (verification, expected_value, expected_chai
 
 | Tool | Profiles | Note |
 |---|---|---|
-| `capabilities` | `bitwig-mcp-core/v0`, `bitwig-mcp-ext-discovery/v0` | Counted in every profile that defines it |
+| `capabilities` | `daw-mcp-core/v0.2`, `bitwig-mcp-ext-discovery/v0` | Counted in every profile that defines it |
 | `align_vocal_track` | `bitwig-mcp-ext-dsp/v0` (referenced by `bitwig-mcp-ext-audio-warp/v0`) | Reference only; not double-counted in the referencing profile |
 | `import_clip` | `bitwig-drum-mcp-profile/v0` (referenced by `bitwig-mcp-ext-audio-warp/v0`) | Reference only; not double-counted in the referencing profile |
 | `dsp_status` | `bitwig-mcp-ext-dsp/v0` (referenced by `bitwig-mcp-ext-bass/v0`) | Reference only; not double-counted in the referencing profile |
@@ -675,11 +675,11 @@ These mappings let the granular matrix recognize reference-implementation tool n
 | `inspect_device_modulation` | `polymer_modulation_get` | `bitwig-mcp-ext-polymer-polygrid/v0` | partial | 5.2 reflection modulation snapshot; sources/mappings plus internal parameter table. |
 | `assign_device_modulation` | `polymer_modulation_set` | `bitwig-mcp-ext-polymer-polygrid/v0` | partial | 5.2 reflection mapping upsert in raw target units; amount=0 zeroes. |
 | `render_audio_to_wav` | `capture_audio_range` | `bitwig-mcp-ext-measurement/v0` | partial | Realtime PipeWire/Pulse monitor capture of an Arrangement beat range with solo/trim/restore; not offline render. |
-| `bridge_health` | `server_status` | `bitwig-mcp-core/v0` | server-specific | Server-specific raw bridge diagnostic (host/API/importer/transport); not part of the core universe. |
+| `bridge_health` | `server_status` | `daw-mcp-core/v0.2` | server-specific | Server-specific raw bridge diagnostic (host/API/importer/transport); not part of the core universe. |
 | `set_track_state` | `mixer_set_track` | `bitwig-mcp-ext-mixing/v0` | partial | Core track-edit state write also covers `mixer_set_track`: mute/solo/armed, normalized volume 0..1 with dB display, pan -1..1 with percent display, expected_name guard, readback verification. |
 | `scroll_drum_pad_bank` | `select_pad_bank` | `bitwig-drum-mcp-profile/v0` | partial | Absolute bank targeting via pad_key (0..127) or bank_start (0..112); waits for DrumPadBank + UI pad-grid scroll to settle, ensures Device panel visibility, returns UI focus fields. |
-| `list_presets` | `presets_search` | `bitwig-mcp-ext-devices/v0` | partial | Scans factory installed-packages, user Library, and additive `BITWIG_ASSET_ROOTS` for `.bwpreset` files; newest-package dedupe; name/path/device/pack/category/kind/source with `rhodes`/`electric-piano`/`e-piano`/`sub-bass` aliases; limit default 25. |
-| `insert_device` | `devices_insert`, `presets_load` | `bitwig-mcp-ext-devices/v0` | partial | Native `.bwdevice` or `.bwpreset` via `InsertionPoint.insertFile` (`POST /v1/track/device`); waits for settlement, returns verified device info plus initial remote-control page; structured `device_not_found`/`preset_not_found`/`ambiguous_preset` errors; never loads a random fallback. |
+| `list_presets` | `presets_search` | `bitwig-mcp-ext-devices/v0` | partial | Scans factory installed-packages, user Library, and additive `BITWIG_ASSET_ROOTS` for `.bwpreset` files; newest-package dedupe; name/path/device/pack/category/kind/source with `rhodes`/`ep`/`electric-piano`/`e-piano`/`wurly`/`keys`/`pad`/`sub`/`bass` aliases and keyboard/bass category preference; limit default 25. |
+| `insert_device` | `devices_insert`, `presets_load` | `bitwig-mcp-ext-devices/v0` | partial | Native device name/UUID from the `list_native_devices` index via `InsertionPoint.insertBitwigDevice(UUID)`, or `.bwpreset`/`.bwdevice` via `InsertionPoint.insertFile` (`POST /v1/devices/insert`, alias `/v1/track/device`); `position` start/end/index; waits for settlement, selects device, resets page 0, returns verified device info plus initial remote-control page; structured errors; never loads a random fallback. |
 
 ## 8. Bridge-only endpoints
 
@@ -687,7 +687,8 @@ These bridge HTTP endpoints exist in the reference backend but have no canonical
 
 | Endpoint | Canonical target | Match | Notes |
 |---|---|---|---|
-| `/v1/track/device` | `devices_insert/presets_load` | partial | Native `.bwdevice`/`.bwpreset` insertion via `InsertionPoint.insertFile` with settlement, verified device readback, and initial remote-control page; wrapped by `bitwig-core-mcp` `insert_device` (partial `devices_insert`/`presets_load` mapping). |
+| `/v1/devices/insert` | `devices_insert/presets_load` | partial | Native device insertion by UUID (`InsertionPoint.insertBitwigDevice`) or `.bwpreset`/`.bwdevice` file (`InsertionPoint.insertFile`) with start/end/index `position`, settlement, device selection, page-0 remote-control readback; wrapped by `bitwig-core-mcp` `insert_device` (partial `devices_insert`/`presets_load` mapping). Also served at `/v1/track/device`. |
+| `/v1/track/device` | `devices_insert/presets_load` | partial | Backwards-compatible alias of `/v1/devices/insert`; wrapped by `bitwig-core-mcp` `insert_device`. |
 | `/v1/track/group` | `mixer_group_tracks` | exact | Group tracks into a new Group track via 5.2/6.1 reflection; wrapped by `bitwig-core-mcp` `mixer_group_tracks` (bridge 1.23.0). |
 | `/v1/track/ungroup` | `mixer_ungroup_tracks` | exact | Ungroup one Group track via 5.2/6.1 reflection; wrapped by `bitwig-core-mcp` `mixer_ungroup_tracks` (bridge 1.23.0). |
 | `/v1/track/move` | `mixer_move_track` | exact | Move one track into an existing Group track via 5.2/6.1 reflection; wrapped by `bitwig-core-mcp` `mixer_move_track` (bridge 1.23.0). |

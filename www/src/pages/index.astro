@@ -64,7 +64,7 @@ const evalFixtureData = evalResult
 
           <div class="lp-actions">
             <button class="lp-btn lp-btn-dark" type="button" data-open-spec="overview">
-              Read Core v0 Spec
+              Read Core v0.2 Spec
               <span aria-hidden="true">→</span>
             </button>
             <button class="lp-btn lp-btn-light" type="button" data-run-eval>
@@ -79,7 +79,7 @@ const evalFixtureData = evalResult
           </div>
 
           <div class="sp-stack-body">
-            <a class="sp-stack-layer" href={href('/docs/bitwig-mcp-core/v0/')}>
+            <a class="sp-stack-layer" href={href('/docs/daw-mcp-core/v0.2/')}>
               <div class="sp-stack-layer-top">
                 <div class="sp-stack-layer-title">
                   <span class="sp-stack-num">01</span>
@@ -358,7 +358,7 @@ const evalFixtureData = evalResult
     pushLine(
       evalData
         ? `# ${evalData.server} v${evalData.version} · ${evalData.file}`
-        : '# bitwig-mcp-core/v0 fixture suite',
+        : '# daw-mcp-core/v0.2 fixture suite',
       'dim',
     );
 
@@ -366,7 +366,7 @@ const evalFixtureData = evalResult
     const rows = fixtures.length
       ? fixtures
       : [
-          { id: 'capabilities.present', tool: 'capabilities', capability: null, status: 'pass', message: 'spec=bitwig-mcp-core/v0', durationMs: null },
+          { id: 'capabilities.present', tool: 'capabilities', capability: null, status: 'pass', message: 'spec=daw-mcp-core/v0.2', durationMs: null },
           { id: 'get_session', tool: 'get_session', capability: 'session', status: 'pass', message: 'bounded snapshot', durationMs: null },
           { id: 'list_tracks', tool: 'list_tracks', capability: 'tracks', status: 'pass', message: 'deterministic selectors', durationMs: null },
           { id: 'transport.validation', tool: 'transport', capability: 'transport', status: 'pass', message: 'tempo range validation', durationMs: null },

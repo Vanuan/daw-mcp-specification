@@ -33,7 +33,7 @@ See [`schema.json`](schema.json) for the formal shape. Minimal example:
 ```json
 {
   "adapter": "bitwig-mcp-semantic-adapter/v0",
-  "spec": "bitwig-mcp-core/v0",
+  "spec": "daw-mcp-core/v0.2",
   "server": "example-mcp",
   "tools": {
     "capabilities": "example_capabilities",
@@ -132,4 +132,5 @@ in `results.matrix`.
 | `bitwig-core-mcp` | [`bitwig-core-mcp.json`](bitwig-core-mcp.json) | Core + track-edit, arrangement/device/layer/Polymer/Poly Grid/mixing/actions/UI with `partial` aliases, plus preset search and native device/preset insertion (`list_presets` → `presets_search`, `insert_device` → `devices_insert`/`presets_load`) |
 | `voice-mcp` | [`voice-mcp.json`](voice-mcp.json) | DSP vocal offset/alignment, async, project, media |
 | `bass-mcp` | [`bass-mcp.json`](bass-mcp.json) | Bass extension tools + shared `dsp_status` |
+| `keys-mcp` | [`keys-mcp.json`](keys-mcp.json) | Composition/harmony partial tools: `chord_library`, `chord_suggest`, `chord_detect`, `notes_generate`, `notes_transform`; optional Bitwig clip writes via `bitwig-core-mcp` |
 | RamiWebDAW (`rdaw`, native backend `rdaw`) | [`ramiwebdaw.json`](ramiwebdaw.json) | Core session/tracks/transport/create+remove-track and selected project/DSP/mixing/library partial aliases; no capabilities, scenes, Clip Launcher, or Bitwig device surface; `ramiwebdaw_adapter.py` normalizers |

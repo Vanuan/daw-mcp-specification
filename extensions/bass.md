@@ -2,10 +2,10 @@
 
 **Status:** Draft extension contract  
 **Date:** 2026-12-26  
-**Parent:** [`bitwig-mcp-core/v0`](../bitwig-mcp-core/v0.md)  
+**Parent:** [`daw-mcp-core/v0.2`](../daw-mcp-core/v0.2.md)  
 **Related:** [`bitwig-mcp-ext-dsp/v0`](../extensions.md#bitwig-mcp-ext-dspv0), [`bitwig-mcp-ext-measurement/v0`](../extensions.md#bitwig-mcp-ext-measurementv0), [`bitwig-mcp-ext-async/v0`](../extensions.md#bitwig-mcp-ext-asyncv0), [`bitwig-mcp-ext-polymer-polygrid/v0`](../extensions.md#bitwig-mcp-ext-polymer-polygridv0), [`bitwig-mcp-ext-matching/v0`](../extensions.md#bitwig-mcp-ext-matchingv0), [`bitwig-mcp-ext-verification/v0`](../extensions.md#bitwig-mcp-ext-verificationv0-cross-cutting)
 
-This extension covers bass-specific audio forensics, bass-stem transcription plus quality-assurance gates, and render-backed A/B tuning against a bass reference. It is an **extension**, not part of `bitwig-mcp-core/v0`: the core 8-capability count is unchanged. A server advertises the extension as `bitwig-mcp-ext-bass/v0` in `capabilities().data.extensions`. Extension capability tags are extension-scoped and do not count toward the core capability universe.
+This extension covers bass-specific audio forensics, bass-stem transcription plus quality-assurance gates, and render-backed A/B tuning against a bass reference. It is an **extension**, not part of `daw-mcp-core/v0.2`: the core 8-capability count is unchanged. A server advertises the extension as `bitwig-mcp-ext-bass/v0` in `capabilities().data.extensions`. Extension capability tags are extension-scoped and do not count toward the core capability universe.
 
 > **Implementation status (2026-12-26):** The reference `bass-mcp` server implements all seven bass-extension tools plus the shared canonical `dsp_status` diagnostic (owned by `bitwig-mcp-ext-dsp/v0`; not double-counted here). Offline tools (`bass_harmonic_forensics`, `bass_stereo_forensics`, `bass_pitchtrack`, `bass_transcribe`, `bass_transcribe_qa`) decode through `ffmpeg` at 48 kHz and run without a Bitwig bridge. Render-backed tools (`bass_ab_measure`, `bass_ab_compare`) depend on `bitwig-core-mcp`'s `render_audio_to_wav` realtime monitor capture, which maps partially to `capture_audio_range` in `bitwig-mcp-ext-measurement/v0`. Reference wrappers return pretty-printed JSON payloads directly rather than the core `{ok, backend, verification, data}` envelope, and surface script failures as `ToolError` containing `{returncode, stdout, stderr}`; normalizing those payloads to the core envelope is a pending spec decision. Reference `bass_ab_*` defaults also embed project-specific track indices, beat ranges, cached WAV names, and a cached harmonic-reference JSON path; conformant implementations MUST expose these as parameters and MUST NOT depend on user-specific absolute paths.
 
@@ -528,7 +528,7 @@ Reference wrapper payload: `{returncode, stdout, stderr, json_path}`. The JSON a
 
 ## Error and naming notes
 
-Extension-specific error codes extend [`../bitwig-mcp-core/v0.md`](../bitwig-mcp-core/v0.md) §4. Servers MAY use core `unsupported_capability`/`unsupported_action` where more precise:
+Extension-specific error codes extend [`../daw-mcp-core/v0.2.md`](../daw-mcp-core/v0.2.md) §4. Servers MAY use core `unsupported_capability`/`unsupported_action` where more precise:
 
 - Paths: `path_outside_root`, `not_found`, `temporary_path`, `permission_denied`, `bad_request`
 - Analysis: `bad_note_spec`, `missing_f_guess`, `decode_failed`, `analysis_failed`, `output_write_failed`, `invalid_range`

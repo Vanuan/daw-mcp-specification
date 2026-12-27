@@ -30,7 +30,7 @@ const IGNORED_DIRS = new Set([
 ]);
 
 const SECTION_BY_TOP = {
-  'bitwig-mcp-core': 'core',
+  'daw-mcp-core': 'core',
   profiles: 'profiles',
   extensions: 'extensions',
   conformance: 'conformance',
@@ -40,7 +40,7 @@ const SECTION_BY_TOP = {
 
 const ORDER_BY_PATH = {
   'README.md': 1,
-  'bitwig-mcp-core/v0.md': 1,
+  'daw-mcp-core/v0.2.md': 1,
   'profiles/drum-machine.md': 1,
   'extensions.md': 1,
   'extensions/matching.md': 2,
@@ -564,7 +564,7 @@ async function buildSiteData() {
   return {
     generatedAt: new Date().toISOString().slice(0, 10),
     core: {
-      id: coreProfile.id ?? 'bitwig-mcp-core/v0',
+      id: coreProfile.id ?? 'daw-mcp-core/v0.2',
       tools: coreProfile.tools ?? 16,
       required: coreProfile.required ?? 12,
       optional: coreProfile.scoped ?? 4,

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://bitwig-mcp-specification.invalid/conformance/adapters/schema.json",
+  "$id": "https://daw-mcp-specification.invalid/conformance/adapters/schema.json",
   "title": "Bitwig MCP semantic adapter manifest",
   "type": "object",
   "additionalProperties": false,
@@ -13,7 +13,7 @@
     "spec": {
       "type": "string",
       "description": "Specification profile this adapter targets.",
-      "enum": ["bitwig-mcp-core/v0"]
+      "enum": ["daw-mcp-core/v0.2"]
     },
     "server": {
       "type": "string",

@@ -2,10 +2,10 @@
 
 **Status:** Draft extension contract  
 **Date:** 2026-12-25  
-**Parent:** [`bitwig-mcp-core/v0`](../bitwig-mcp-core/v0.md)  
+**Parent:** [`daw-mcp-core/v0.2`](../daw-mcp-core/v0.2.md)  
 **Related:** [`bitwig-mcp-ext-grid/v0`](../extensions.md#bitwig-mcp-ext-gridv0), [`bitwig-mcp-ext-modulators/v0`](../extensions.md#bitwig-mcp-ext-modulatorsv0), [`bitwig-mcp-ext-devices/v0`](../extensions.md#bitwig-mcp-ext-devicesv0), [`bitwig-mcp-ext-verification/v0`](../extensions.md#bitwig-mcp-ext-verificationv0-cross-cutting), [`bitwig-drum-mcp-profile/v0`](../profiles/drum-machine.md)
 
-This extension covers Bitwig 5.2/6.x native synth and modular-device editing that the public Controller API did not expose at the time of writing: Polymer Inspector voicing, internal device parameter/modulation state, and Poly Grid module-graph reflection/editing. It is a **reflection-backed, profile/version-gated** extension, not part of `bitwig-mcp-core/v0`.
+This extension covers Bitwig 5.2/6.x native synth and modular-device editing that the public Controller API did not expose at the time of writing: Polymer Inspector voicing, internal device parameter/modulation state, and Poly Grid module-graph reflection/editing. It is a **reflection-backed, profile/version-gated** extension, not part of `daw-mcp-core/v0.2`.
 
 Servers advertise it as `bitwig-mcp-ext-polymer-polygrid/v0` in `capabilities().data.extensions`. Requests on hosts/profiles without the required reflection surface MUST fail closed with `reflection_unavailable` (or `unsupported_capability`/`unsupported_action`) instead of emulating a partial write.
 
@@ -30,7 +30,7 @@ Relationship to other extensions:
 - All result envelopes follow the core logical model: success `{ok, backend, verification, data}`; failure `{ok, backend, error, message, details?}`.
 - Read tools MUST NOT mutate device, grid, selection, or document state. Write tools validate all targets and fields before mutation; no partial writes.
 - **Target resolution.** Device-scoped tools accept a core track selector (`track_name`, `track_index`) and device selector (`device_index`, `device_name`):
-  - Track selector resolution follows [`bitwig-mcp-core/v0.md`](../bitwig-mcp-core/v0.md) §2.1. If omitted, servers MAY use the selected track only if documented; otherwise return `precondition_failed`/`track_not_found`.
+  - Track selector resolution follows [`daw-mcp-core/v0.2.md`](../daw-mcp-core/v0.2.md) §2.1. If omitted, servers MAY use the selected track only if documented; otherwise return `precondition_failed`/`track_not_found`.
   - `device_index` is a non-negative integer; default `0` when `device_name` is omitted. `device_name` matches the device name on the resolved track; missing -> `device_not_found`, multiple/ambiguous -> `ambiguous_device`. If both are supplied they MUST resolve to the same device.
   - `polygrid_*` tools additionally accept an optional Drum Machine pad target: `pad_key` (integer `0..127`); servers MAY also accept `pad_name` (kit name) as a convenience. When a pad selector is present, `device_index` selects the pad's device chain slot (default `0`) and `device_name` MUST NOT be combined (`bad_request`); pad resolution follows the Drum profile (`pad_not_found`, `ambiguous_pad`, `pad_not_supported`, `device_not_found`).
   - Device/pad targeting MAY change track/device/pad selection or document cursor state; servers MUST document that side effect.

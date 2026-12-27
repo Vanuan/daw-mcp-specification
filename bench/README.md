@@ -3,7 +3,7 @@
 **Status:** Draft evaluation  
 **Date:** 2026-12-22
 
-This directory is the public evaluation of Bitwig MCP servers against the specification in [`../bitwig-mcp-core/v0.md`](../bitwig-mcp-core/v0.md), the optional [`../profiles/drum-machine.md`](../profiles/drum-machine.md), and [`../extensions.md`](../extensions.md).
+This directory is the public evaluation of Bitwig MCP servers against the specification in [`../daw-mcp-core/v0.2.md`](../daw-mcp-core/v0.2.md), the optional [`../profiles/drum-machine.md`](../profiles/drum-machine.md), and [`../extensions.md`](../extensions.md).
 
 Two distinct kinds of evidence are tracked:
 
@@ -22,7 +22,7 @@ The granular tool universe is defined in [`../conformance/tool-matrix.md`](../co
 
 ### Core coverage
 
-Core required universe (`bitwig-mcp-core/v0`): 12 tools (`capabilities`, `server_status`, `get_session`, `transport`, `list_tracks`, `list_scenes`, `launch_scene`, `launch_clip`, `read_clip`, `write_clip`, `list_devices`, `set_device_param`). Optional `track-edit` tools (`create_track`, `duplicate_track`, `remove_track`, `set_track_state`) are tracked separately and excluded from this percentage.
+Core required universe (`daw-mcp-core/v0.2`): 12 tools (`capabilities`, `server_status`, `get_session`, `transport`, `list_tracks`, `list_scenes`, `launch_scene`, `launch_clip`, `read_clip`, `write_clip`, `list_devices`, `set_device_param`). Optional `track-edit` tools (`create_track`, `duplicate_track`, `remove_track`, `set_track_state`) are tracked separately and excluded from this percentage.
 
 Core coverage is the count of required core tools with at least documented semantic support divided by 12. It is a **readiness indicator**, not a conformance claim. A server must still implement canonical behavior, advertise capabilities honestly, and pass fixtures.
 
@@ -77,7 +77,7 @@ A submission must include the server version, Bitwig/API version, declared capab
 ## 5. Executable core evaluation suite
 
 [`eval/run_eval.py`](eval/run_eval.py) is a self-contained stdio evaluator for the generic
-`bitwig-mcp-core/v0` contract. It checks discovery/schema health, capability declaration and
+`daw-mcp-core/v0.2` contract. It checks discovery/schema health, capability declaration and
 tool mapping, canonical envelopes, session/track/scene shapes, negative clip/target validation,
 transport validation, and an optional safe `setPosition` round-trip. It also records tool
 inventory, core capability coverage, and per-tool latency. See [`eval/README.md`](eval/README.md)
@@ -92,7 +92,7 @@ Reference results (2026-12-22, Bitwig Studio 5.2 / API 19, `--include-writes`):
 
 Both expose all 12 canonical core tools and advertise all eight core capabilities, including
 `launch_scene`, `read_clip`, `write_clip`, `list_devices`, and `set_device_param` (bridge 1.2.0).
-`get_session` and transport validation errors use formatted-text wire output, which v0 permits.
+`get_session` and transport validation errors use formatted-text wire output, which v0.2 permits.
 The existing [`results/drumsmcp.1.0.0.json`](results/drumsmcp.1.0.0.json) remains the separate
 16-fixture Drum Machine profile run.
 

@@ -1,0 +1,34 @@
+{
+  "adapter": "bitwig-mcp-semantic-adapter/v0",
+  "spec": "daw-mcp-core/v0.2",
+  "server": "keys-mcp",
+  "description": "keys-mcp reference server: harmony, chord progression/voicing, chord detection, and MIDI generation tools for the composition extension.",
+  "tools": {
+    "capabilities": "capabilities",
+    "chord_library": {
+      "tool": "chord_library",
+      "match": "partial"
+    },
+    "chord_suggest": {
+      "tool": "chord_suggest",
+      "match": "partial"
+    },
+    "chord_detect": {
+      "tool": "chord_detect",
+      "match": "partial"
+    },
+    "notes_generate": {
+      "tool": "notes_generate",
+      "match": "partial"
+    },
+    "notes_transform": {
+      "tool": "notes_transform",
+      "match": "partial"
+    }
+  },
+  "notes": [
+    "keys-mcp implements a harmony/chord-progression-focused subset of bitwig-mcp-ext-composition/v0; song_plan_get/set/build, note_expressions_get/set, and project_transpose are not implemented.",
+    "scale_notes and keys_status are server-specific helpers and are intentionally not mapped.",
+    "notes_generate and notes_transform optionally delegate Bitwig clip writes to bitwig-core-mcp write_clip on Instrument/Hybrid tracks."
+  ]
+}

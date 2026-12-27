@@ -273,7 +273,7 @@ export const TOOL_CARDS: Record<string, ToolCardContent> = {
     output: `{
   "ok": true,
   "data": {
-    "spec": "bitwig-mcp-core/v0",
+    "spec": "daw-mcp-core/v0.2",
     "server": { "name": "example-mcp", "version": "1.0.0" },
     "backend": "bitwig",
     "capabilities": ["health", "session", "transport", "tracks", "scenes", "clip-slots", "clip-notes", "devices"],
@@ -285,7 +285,7 @@ export const TOOL_CARDS: Record<string, ToolCardContent> = {
     widget: `
       <div class="w-top"><span><span class="w-dot"></span>capability advertisement</span><span>core/read</span></div>
       <div class="w-kv-grid">
-        <div class="w-kv"><div class="w-kv-label">spec</div><div class="w-kv-val">bitwig-mcp-core/v0</div></div>
+        <div class="w-kv"><div class="w-kv-label">spec</div><div class="w-kv-val">daw-mcp-core/v0.2</div></div>
         <div class="w-kv"><div class="w-kv-label">backend</div><div class="w-kv-val">bitwig</div></div>
         <div class="w-kv"><div class="w-kv-label">server</div><div class="w-kv-val">example-mcp 1.0</div></div>
         <div class="w-kv"><div class="w-kv-label">conformance</div><div class="w-kv-val">core/read</div></div>

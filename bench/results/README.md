@@ -7,7 +7,7 @@ Store benchmark/conformance result records here as `<server>.<version>.json` (fo
 ```json
 {
   "suite": {
-    "core": "bitwig-mcp-core/v0",
+    "core": "daw-mcp-core/v0.2",
     "profiles": [],
     "extensions": []
   },
@@ -47,9 +47,9 @@ Store benchmark/conformance result records here as `<server>.<version>.json` (fo
       "error": 0
     },
     "matrix": {
-      "registry": "bitwig-mcp-tool-matrix/v0",
+      "registry": "daw-mcp-tool-matrix/v0.2",
       "profiles": {
-        "bitwig-mcp-core/v0": {
+        "daw-mcp-core/v0.2": {
           "applicableTools": 12,
           "implementedTools": 12,
           "passedTools": 8,
@@ -70,7 +70,7 @@ Store benchmark/conformance result records here as `<server>.<version>.json` (fo
           "profilesApplicable": 1,
           "profilesPassed": 1,
           "toolProfilePercent": 100.0,
-          "statusByProfile": {"bitwig-mcp-core/v0": "pass"}
+          "statusByProfile": {"daw-mcp-core/v0.2": "pass"}
         }
       }
     }

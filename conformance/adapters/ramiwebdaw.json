@@ -1,6 +1,6 @@
 {
   "adapter": "bitwig-mcp-semantic-adapter/v0",
-  "spec": "bitwig-mcp-core/v0",
+  "spec": "daw-mcp-core/v0.2",
   "server": "rdaw",
   "backend": "rdaw",
   "description": "RamiWebDAW (rdaw-headless --mcp-stdio): a non-Bitwig project/document DAW. Maps the canonical core tool names onto rdaw commands/queries and marks every partial mapping; rdaw has no capabilities/server_status, scenes/Clip Launcher, Bitwig-device, or bridge surface.",

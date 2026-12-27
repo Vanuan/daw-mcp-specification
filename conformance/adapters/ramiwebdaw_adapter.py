@@ -1,7 +1,7 @@
 """Output normalizers for the RamiWebDAW (rdaw-headless) semantic adapter.
 
 rdaw returns bare JSON payloads (and plain-text CoreError messages), while
-bitwig-mcp-core/v0 checks canonical envelopes or formatted session text. These
+daw-mcp-core/v0.2 checks canonical envelopes or formatted session text. These
 functions only reshape the actual rdaw payloads; they never call the server,
 simulate state, or invent values. All envelopes keep the native backend id
 ``rdaw`` declared by the manifest.

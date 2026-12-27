@@ -2,7 +2,7 @@
 
 **Status:** Draft optional profile  
 **Date:** 2026-12-27
-**Parent:** [`bitwig-mcp-core/v0`](../bitwig-mcp-core/v0.md)  
+**Parent:** [`daw-mcp-core/v0.2`](../daw-mcp-core/v0.2.md)  
 **Reference implementation:** DrumsMCP (`drum-mcp/server.py`, `drum-mcp/bitwig.py`, `bitwig-mcp-backend/`)
 
 This profile standardizes Drum Machine semantics that generic core tools do not capture: kit-specific pad resolution, the step-grid ASCII grammar, dual grid/import writes, and clip-slot snapshots. It is optional: a server can be core-conformant without implementing it.

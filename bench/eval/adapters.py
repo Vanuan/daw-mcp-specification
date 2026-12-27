@@ -161,7 +161,7 @@ class SemanticAdapter:
         if not isinstance(manifest, dict):
             raise AdapterError("adapter manifest must be a JSON object")
         declared_spec = manifest.get("spec")
-        if declared_spec not in (None, "bitwig-mcp-core/v0"):
+        if declared_spec not in (None, "daw-mcp-core/v0.2"):
             raise AdapterError(f"unsupported adapter spec {declared_spec!r}")
         tools = manifest.get("tools", {})
         if not isinstance(tools, dict):

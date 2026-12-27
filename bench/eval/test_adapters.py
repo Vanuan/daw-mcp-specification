@@ -49,7 +49,7 @@ class AdapterManifestTests(unittest.TestCase):
         self.assertTrue(expected.issubset(manifests), f"missing manifests: {expected - manifests}")
         for name in sorted(expected):
             adapter = load_adapter(ADAPTERS_DIR / name)
-            self.assertEqual(adapter.manifest["spec"], "bitwig-mcp-core/v0")
+            self.assertEqual(adapter.manifest["spec"], "daw-mcp-core/v0.2")
             self.assertTrue(adapter.server)
             self.assertIsInstance(adapter.tools, dict)
             self.assertTrue(adapter.server_tools("capabilities"))
@@ -92,7 +92,7 @@ class AdapterManifestTests(unittest.TestCase):
     def test_action_routing(self) -> None:
         manifest = {
             "adapter": "bitwig-mcp-semantic-adapter/v0",
-            "spec": "bitwig-mcp-core/v0",
+            "spec": "daw-mcp-core/v0.2",
             "server": "example",
             "tools": {
                 "transport": {
@@ -135,7 +135,7 @@ class AdapterManifestTests(unittest.TestCase):
             )
             manifest = {
                 "adapter": "bitwig-mcp-semantic-adapter/v0",
-                "spec": "bitwig-mcp-core/v0",
+                "spec": "daw-mcp-core/v0.2",
                 "server": "example",
                 "tools": {},
                 "output_adapters": {
@@ -334,7 +334,7 @@ class AdapterManifestTests(unittest.TestCase):
             registry,
             adapter,
         )
-        core = matrix["profiles"]["bitwig-mcp-core/v0"]
+        core = matrix["profiles"]["daw-mcp-core/v0.2"]
         self.assertEqual(core["applicableTools"], 16)
         self.assertEqual(core["implementedTools"], 16)
         arrangement = matrix["profiles"]["bitwig-mcp-ext-arrangement/v0"]

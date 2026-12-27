@@ -2,7 +2,7 @@
   <div class="lp-modal-card">
     <div class="lp-modal-head">
       <div>
-        <span class="lp-modal-badge" id="modal-badge">bitwig-mcp-core/v0</span>
+        <span class="lp-modal-badge" id="modal-badge">daw-mcp-core/v0.2</span>
         <h3 id="spec-modal-title">Core contract</h3>
       </div>
       <button type="button" class="lp-modal-close" data-close-modal aria-label="Close modal">
@@ -27,7 +27,7 @@
 <script>
   const specContent: Record<string, { badge: string; title: string; html: string }> = {
     overview: {
-      badge: 'bitwig-mcp-core/v0 · Normative Core Profile',
+      badge: 'daw-mcp-core/v0.2 · Normative Core Profile',
       title: 'Core universe (12 required tools + optional track-edit)',
       html: `
         <p><strong>Transport-neutral contract:</strong> HTTP, TCP, OSC, BLE MIDI bridges, controller scripts, or stdio wrappers are backend details. Conformance is defined strictly by observable MCP behavior.</p>
@@ -36,7 +36,7 @@
   "backend": "bitwig",
   "verification": "verified",
   "data": {
-    "spec": "bitwig-mcp-core/v0",
+    "spec": "daw-mcp-core/v0.2",
     "capabilities": ["health", "session", "transport", "tracks", "scenes", "clip-slots", "clip-notes", "devices"],
     "conformance": "core/full"
   }

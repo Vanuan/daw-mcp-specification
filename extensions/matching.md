@@ -2,12 +2,12 @@
 
 **Status:** Draft extension contract  
 **Date:** 2026-12-27
-**Parent:** [`bitwig-mcp-core/v0`](../bitwig-mcp-core/v0.md)  
+**Parent:** [`daw-mcp-core/v0.2`](../daw-mcp-core/v0.2.md)  
 **Related:** [`bitwig-mcp-ext-arrangement/v0`](../extensions.md#bitwig-mcp-ext-arrangementv0), [`bitwig-mcp-ext-dsp/v0`](../extensions.md#bitwig-mcp-ext-dspv0), [`bitwig-mcp-ext-verification/v0`](../extensions.md#bitwig-mcp-ext-verificationv0-cross-cutting)
 
 This extension closes the workflow gap between locating an existing audio asset, reading its Arrangement placement, rendering a Clip Launcher slot for comparison, and correcting an Arrangement audio clip's placement/source offset without resampling.
 
-It is an **extension**, not part of `bitwig-mcp-core/v0`: the core 8-capability count is unchanged. A server advertises the extension as `bitwig-mcp-ext-matching/v0` in `capabilities().data.extensions`. Extension capability tags are extension-scoped and do not count toward the core capability universe.
+It is an **extension**, not part of `daw-mcp-core/v0.2`: the core 8-capability count is unchanged. A server advertises the extension as `bitwig-mcp-ext-matching/v0` in `capabilities().data.extensions`. Extension capability tags are extension-scoped and do not count toward the core capability universe.
 
 > **Implementation status (2026-12-27):** The reference `DrumsMCP`, `bitwig-core-mcp`, and `voice-mcp` `list_audio_files` implementation uses scoped audio roots (`project`, `recordings`, `samples`, `assets`) and short `fileId` handles (`rec:`/`smp:`/`proj:`/`asset:`), plus header-only `soundfile.info` metadata. Multi-root `subdir` resolution and duplicate suppression across `installed-packages` versions are specified in §1 (`Behavior and safety`). `bitwig-core-mcp` exposes the canonical `media` tool `list_project_audio_references` (contract below in §1.1). Normalizing the `list_audio_files` contract below to that scoped-root/`fileId` shape is still a pending spec decision for the remaining input/output fields. `get_arrangement`, `bounce_clip_to_wav`, and `set_audio_clip_offset` are not yet implemented by the reference servers.
 
@@ -361,7 +361,7 @@ Read back clip state after write; `verified` on match, `unknown` on mismatch.
 
 ## Error and naming notes
 
-Extension-specific error codes extend [`../bitwig-mcp-core/v0.md`](../bitwig-mcp-core/v0.md) §4:
+Extension-specific error codes extend [`../daw-mcp-core/v0.2.md`](../daw-mcp-core/v0.2.md) §4:
 
 - Media: `path_outside_root`, `not_found`, `permission_denied`
 - Arrangement/render: `invalid_range`, `slot_empty`, `render_failed`, `wrong_clip_type`, `clip_not_found`, `ambiguous_clip`, `mutation_failed`

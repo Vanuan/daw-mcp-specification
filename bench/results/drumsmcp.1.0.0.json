@@ -1,6 +1,6 @@
 {
   "suite": {
-    "core": "bitwig-mcp-core/v0",
+    "core": "daw-mcp-core/v0.2",
     "profiles": [
       "bitwig-drum-mcp-profile/v0"
     ],

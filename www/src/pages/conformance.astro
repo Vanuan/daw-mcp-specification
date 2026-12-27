@@ -16,7 +16,7 @@ const EXTENSION_NAMES: Record<string, string> = {
 };
 
 function profileLabel(id: string) {
-  if (id === 'bitwig-mcp-core/v0') return 'Core';
+  if (id === 'daw-mcp-core/v0.2') return 'Core';
   if (id === 'bitwig-drum-mcp-profile/v0') return 'Drum Machine';
   const raw = id.replace(/^bitwig-mcp-ext-/, '').replace(/\/v0$/, '');
   if (EXTENSION_NAMES[raw]) return EXTENSION_NAMES[raw];

@@ -1,8 +1,8 @@
 {
-  "registry": "bitwig-mcp-tool-matrix/v0",
-  "core": "bitwig-mcp-core/v0",
+  "registry": "daw-mcp-tool-matrix/v0.2",
+  "core": "daw-mcp-core/v0.2",
   "sources": [
-    "bitwig-mcp-core/v0.md",
+    "daw-mcp-core/v0.2.md",
     "profiles/drum-machine.md",
     "extensions.md",
     "extensions/matching.md",
@@ -16,7 +16,7 @@
   },
   "profiles": [
     {
-      "id": "bitwig-mcp-core/v0",
+      "id": "daw-mcp-core/v0.2",
       "type": "core",
       "capabilities": [
         "health",
@@ -1712,7 +1712,7 @@
           "tier": "optional",
           "kind": "read",
           "sharedWith": [
-            "bitwig-mcp-core/v0"
+            "daw-mcp-core/v0.2"
           ]
         }
       ]
@@ -2732,7 +2732,7 @@
     },
     "bridge_health": {
       "canonical": "server_status",
-      "profile": "bitwig-mcp-core/v0",
+      "profile": "daw-mcp-core/v0.2",
       "match": "server-specific",
       "note": "Server-specific raw bridge diagnostic (host/API/importer/transport); not part of the core universe."
     },
@@ -2758,7 +2758,7 @@
       "canonical": "presets_search",
       "profile": "bitwig-mcp-ext-devices/v0",
       "match": "partial",
-      "note": "Scans Bitwig factory installed-packages, user Library, and additive BITWIG_ASSET_ROOTS for .bwpreset files; deduplicates package versions preferring newest; returns name/path/device/pack/category/kind/source with rhodes/electric-piano/e-piano/wurly/keys/sub-bass aliases and limit default 25."
+      "note": "Scans Bitwig factory installed-packages, user Library, and additive BITWIG_ASSET_ROOTS for .bwpreset files; deduplicates package versions preferring newest; returns name/path/device/pack/category/kind/source with rhodes/ep/electric-piano/e-piano/wurly/keys/pad/sub/bass aliases, keyboard/bass category preference, and limit default 25."
     },
     "insert_device": {
       "canonical": "devices_insert",
@@ -2767,14 +2767,19 @@
       ],
       "profile": "bitwig-mcp-ext-devices/v0",
       "match": "partial",
-      "note": "Inserts a native .bwdevice or .bwpreset via InsertionPoint.insertFile (POST /v1/track/device); waits for settlement, returns verified device info plus initial remote-control page; structured device_not_found/preset_not_found/ambiguous_preset errors; never loads a random fallback."
+      "note": "Inserts a native device by name or UUID from the list_native_devices index via InsertionPoint.insertBitwigDevice(UUID), or a .bwpreset/.bwdevice via InsertionPoint.insertFile (POST /v1/devices/insert, alias /v1/track/device); position start/end/index; waits for settlement, selects the device, resets page 0, returns verified device info plus initial remote-control page; structured track_not_found/ambiguous_track/device_not_found/ambiguous_device/preset_not_found/ambiguous_preset errors; never loads a random fallback."
     }
   },
   "bridgeEndpoints": {
+    "/v1/devices/insert": {
+      "canonical": "devices_insert/presets_load",
+      "match": "partial",
+      "note": "Native device insertion by UUID (InsertionPoint.insertBitwigDevice) or .bwpreset/.bwdevice file (InsertionPoint.insertFile) with start/end/index position, settlement, device selection, page-0 remote-control readback; wrapped by bitwig-core-mcp insert_device. Also served at /v1/track/device."
+    },
     "/v1/track/device": {
       "canonical": "devices_insert/presets_load",
       "match": "partial",
-      "note": "Native .bwdevice/.bwpreset insertion via InsertionPoint.insertFile with settlement, verified device readback, and initial remote-control page; wrapped by bitwig-core-mcp insert_device (partial devices_insert/presets_load mapping)."
+      "note": "Backwards-compatible alias of /v1/devices/insert; wrapped by bitwig-core-mcp insert_device."
     },
     "/v1/track/group": {
       "canonical": "mixer_group_tracks",

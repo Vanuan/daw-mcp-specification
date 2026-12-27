@@ -2,7 +2,7 @@
 
 **Independent specification and conformance benchmark for MCP servers that control Bitwig Studio.**
 
-**Profile version:** `bitwig-mcp-core/v0`  
+**Profile version:** `daw-mcp-core/v0.2`  
 **Status:** Draft for implementation and review  
 **Date:** 2026-12-27
 
@@ -25,7 +25,7 @@ This project codifies the useful convergence:
 
 | Document | Purpose |
 |---|---|
-| [`bitwig-mcp-core/v0.md`](bitwig-mcp-core/v0.md) | Normative core profile: generic Bitwig MCP tools, capabilities, error taxonomy, result/verification model, safety rules, fixtures |
+| [`daw-mcp-core/v0.2.md`](daw-mcp-core/v0.2.md) | Normative core profile: generic Bitwig MCP tools, capabilities, error taxonomy, result/verification model, safety rules, fixtures |
 | [`profiles/drum-machine.md`](profiles/drum-machine.md) | Optional Drum Machine profile: kit resolution, step-grid grammar, `.bwmcp` import, clip snapshots, arrangement print |
 | [`extensions.md`](extensions.md) | Optional workflow extensions: DSP, bass forensics/transcription/AB, async jobs, arrangement, matching, Grid, modulators, devices, mixing, measurement, MIDI, project files, settings, actions, composition, performance, session snapshots, scenes, library, discovery, escape hatches, UI, polymer/Poly Grid, modding, protocol, governance |
 | [`extensions/matching.md`](extensions/matching.md) | `bitwig-mcp-ext-matching/v0`: audio asset listing, Arrangement readback/audio offset correction, and slot bounce render contracts |
@@ -35,7 +35,7 @@ This project codifies the useful convergence:
 | [`conformance/tool-matrix.md`](conformance/tool-matrix.md) | Granular canonical tool registry per profile/extension (`conformance/tool-matrix.json`), scoring formulas, and cross-profile tool ownership |
 | [`conformance/adapters/README.md`](conformance/adapters/README.md) | Per-server semantic adapter manifests (`tool-matrix` → native tool/argument/action mapping and optional output normalizers) used by the executable evaluator |
 | [`bench/README.md`](bench/README.md) | Benchmark/evaluation methodology and scoreboard for surveyed servers |
-| [`bench/eval/README.md`](bench/eval/README.md) | Executable `bitwig-mcp-core/v0` evaluation runner, checks, and benchmark metrics |
+| [`bench/eval/README.md`](bench/eval/README.md) | Executable `daw-mcp-core/v0.2` evaluation runner, checks, and benchmark metrics |
 | [`bench/support-matrix.md`](bench/support-matrix.md) | Tool-level documented support matrices and per-tool coverage percentages across the surveyed ecosystem |
 | [`bench/prior-art.md`](bench/prior-art.md) | Deduplicated matching-workflow prior art categorized by specification extension |
 | [`bench/capability-gaps.md`](bench/capability-gaps.md) | Ecosystem-wide register of capabilities documented in surveyed projects that are not yet canonized, with proposed extension homes |
@@ -45,7 +45,7 @@ This project codifies the useful convergence:
 
 ```
 ┌──────────────────────────────────────────────────────────┐
-│ bitwig-mcp-core/v0  (generic, small, required base)      │
+│ daw-mcp-core/v0.2   (generic, small, required base)     │
 │ capabilities · status · session · transport · tracks     │
 │ scenes · clip-slots · clip-notes · devices · track-edit  │
 └──────────────────┬───────────────────────────────────────┘
@@ -100,7 +100,7 @@ The benchmark in [`bench/`](bench/README.md) evaluates the surveyed servers agai
 
 ## Quick start for server authors
 
-1. Read [`bitwig-mcp-core/v0.md`](bitwig-mcp-core/v0.md).
+1. Read [`daw-mcp-core/v0.2.md`](daw-mcp-core/v0.2.md).
 2. Expose a `capabilities` tool (or equivalent machine-readable capability metadata) and implement a core subset.
 3. Add the reference fixtures under `fixtures/tools/` and run the suite; for a quick core checklist run `bench/eval/run_eval.py` (see [`bench/eval/README.md`](bench/eval/README.md)).
 4. If you implement Drum Machine semantics, implement [`profiles/drum-machine.md`](profiles/drum-machine.md).

@@ -1,7 +1,7 @@
 # Executable core evaluation
 
 `run_eval.py` evaluates any stdio MCP server against the generic
-[`bitwig-mcp-core/v0`](../../bitwig-mcp-core/v0.md) contract and writes a benchmark result
+[`daw-mcp-core/v0.2`](../../daw-mcp-core/v0.2.md) contract and writes a benchmark result
 record compatible with [`../results/README.md`](../results/README.md).
 
 It needs the MCP Python client (`mcp`) in the interpreter running the script; no server-specific
@@ -43,7 +43,7 @@ The suite is read-only by default. With `--include-writes`, it also performs a s
 | Check id | Tool / capability | What is asserted |
 | --- | --- | --- |
 | `tools.list` | `tools/list` | Non-empty inventory; every tool has a parseable `inputSchema`. |
-| `capabilities.present` | `capabilities` | Canonical success envelope, `data.spec == bitwig-mcp-core/v0`, valid/unique capability tags, server name/version, list-shaped profiles/extensions. |
+| `capabilities.present` | `capabilities` | Canonical success envelope, `data.spec == daw-mcp-core/v0.2`, valid/unique capability tags, server name/version, list-shaped profiles/extensions. |
 | `capabilities.tool-mapping` | `tools/list` | Every advertised core capability maps to the canonical core tool(s) from the spec, directly or through the supplied semantic adapter. |
 | `server_status` | `server_status` (`health`) | Canonical envelope, `data.connected == true`, host version and API version present. |
 | `get_session` | `get_session` (`session`) | Either canonical JSON (`data.transport`, `data.tracks`) or formatted-text session sections (`Transport:`, `Tracks:`). |
@@ -74,12 +74,12 @@ Per-check `durationMs` is also recorded. Results follow the record rules in
 Each result record also includes `results.matrix`, the granular tool-level projection
 against [`../../conformance/tool-matrix.json`](../../conformance/tool-matrix.json):
 
-- `profiles["bitwig-mcp-core/v0"].byTool` maps each canonical core tool to
+- `profiles["daw-mcp-core/v0.2"].byTool` maps each canonical core tool to
   `{capability, tier, kind, status}` (`pass`, `fail`, `not_run`, `unsupported`,
   `not_applicable`). Tools resolved through a documented alias mapping in
   `tool-matrix.json` add `resolvedBy`; `partial` mappings count as implemented
   but not as `pass`, and `server-specific` mappings are excluded.
-- `profiles["bitwig-mcp-core/v0"]` reports `applicableTools`, `implementedTools`,
+- `profiles["daw-mcp-core/v0.2"]` reports `applicableTools`, `implementedTools`,
   `passedTools`, `toolPercent`, `catalogPercent`, and `implementationPercent`.
   Optional `track-edit` tools are applicable only when advertised.
 - `tools[T]` aggregates each tool across defining/applicable profiles

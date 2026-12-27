@@ -1,6 +1,6 @@
 {
   "suite": {
-    "core": "bitwig-mcp-core/v0",
+    "core": "daw-mcp-core/v0.2",
     "profiles": [
       "bitwig-drum-mcp-profile/v0"
     ],
@@ -60,7 +60,7 @@
         "tool": "capabilities",
         "capability": null,
         "status": "pass",
-        "message": "spec=bitwig-mcp-core/v0",
+        "message": "spec=daw-mcp-core/v0.2",
         "durationMs": 4.96
       },
       {

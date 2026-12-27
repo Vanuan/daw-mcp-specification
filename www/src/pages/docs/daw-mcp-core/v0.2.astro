@@ -22,7 +22,7 @@ import type { SiteStats } from '../../../lib/types';
 
 const tools = toolsJson as ToolsData;
 const stats = statsJson as SiteStats;
-const coreId = 'bitwig-mcp-core/v0';
+const coreId = 'daw-mcp-core/v0.2';
 
 const profile = tools.profiles.find((candidate) => candidate.id === coreId) as ToolProfile | undefined;
 if (!profile) throw new Error(`Missing core profile ${coreId} in tools.json`);
@@ -125,7 +125,7 @@ const description =
     <span aria-hidden="true">·</span>
     <a href={href('/spec/conformance/tool-matrix.json')}>Registry JSON ↗</a>
     <span aria-hidden="true">·</span>
-    <a href={SITE.repoFile('bitwig-mcp-core/v0.md')} target="_blank" rel="noreferrer">
+    <a href={SITE.repoFile('daw-mcp-core/v0.2.md')} target="_blank" rel="noreferrer">
       Source markdown ↗
     </a>
   </Fragment>

@@ -56,7 +56,7 @@ export const SECTION_BY_ID = Object.fromEntries(SECTIONS.map((section) => [secti
 
 const NAV_LABELS: Record<string, string> = {
   README: 'Specification overview',
-  'bitwig-mcp-core/v0': 'Core profile (v0)',
+  'daw-mcp-core/v0.2': 'Core profile (v0.2)',
   'profiles/drum-machine': 'Drum Machine profile',
   extensions: 'Extension catalog',
   'extensions/matching': 'Matching extension',

@@ -41,7 +41,7 @@ export interface ToolsData {
 }
 
 const PROFILE_SLUGS: Record<string, string> = {
-  'bitwig-mcp-core/v0': 'core',
+  'daw-mcp-core/v0.2': 'core',
   'bitwig-drum-mcp-profile/v0': 'drum-machine',
 };
 
@@ -57,7 +57,7 @@ export function profileSlug(id: string): string {
 }
 
 export function profileLabel(id: string): string {
-  if (id === 'bitwig-mcp-core/v0') return 'Core';
+  if (id === 'daw-mcp-core/v0.2') return 'Core';
   if (id === 'bitwig-drum-mcp-profile/v0') return 'Drum Machine';
   const raw = id.replace(/^bitwig-mcp-ext-/, '').replace(/\/v0$/, '');
   if (EXTENSION_NAMES[raw]) return EXTENSION_NAMES[raw];
@@ -88,7 +88,7 @@ export function profileAccent(type: string): string {
 }
 
 export function profileDocHref(id: string): string {
-  if (id === 'bitwig-mcp-core/v0') return href('/docs/bitwig-mcp-core/v0/');
+  if (id === 'daw-mcp-core/v0.2') return href('/docs/daw-mcp-core/v0.2/');
   if (id === 'bitwig-drum-mcp-profile/v0') return href('/docs/profiles/drum-machine/');
   return href('/docs/extensions/');
 }
