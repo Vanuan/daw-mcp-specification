@@ -63,6 +63,7 @@ const NAV_LABELS: Record<string, string> = {
   'extensions/bass': 'Bass extension',
   'conformance/README': 'Conformance suite',
   'conformance/tool-matrix': 'Tool conformance matrix',
+  'conformance/adapters/README': 'Semantic adapters',
   'bench/README': 'Benchmark & scoreboard',
   'bench/eval/README': 'Executable core evaluation',
   'bench/support-matrix': 'Support matrix',

@@ -1,0 +1,264 @@
+{
+  "adapter": "bitwig-mcp-semantic-adapter/v0",
+  "spec": "bitwig-mcp-core/v0",
+  "server": "rdaw",
+  "backend": "rdaw",
+  "description": "RamiWebDAW (rdaw-headless --mcp-stdio): a non-Bitwig project/document DAW. Maps the canonical core tool names onto rdaw commands/queries and marks every partial mapping; rdaw has no capabilities/server_status, scenes/Clip Launcher, Bitwig-device, or bridge surface.",
+  "tools": {
+    "get_session": {
+      "tool": "get_context",
+      "fixed": {"full": true},
+      "match": "partial"
+    },
+    "transport": {
+      "match": "partial",
+      "actions": {
+        "play": "play",
+        "stop": "stop",
+        "set_tempo": {
+          "tool": "set_tempo",
+          "args": {"tempo": "bpm"}
+        },
+        "set_position": {
+          "tool": "set_playhead",
+          "args": {"beats": "ticks"},
+          "transforms": {
+            "beats": {"scale": 960, "round": "nearest"}
+          }
+        },
+        "undo": "undo",
+        "redo": "redo"
+      }
+    },
+    "list_tracks": {
+      "tool": "get_context",
+      "fixed": {"full": true},
+      "match": "partial"
+    },
+    "create_track": {
+      "tool": "add_track",
+      "args": {"track_type": "kind", "position": "index"},
+      "transforms": {
+        "position": {"map": {"-1": null}}
+      },
+      "match": "partial"
+    },
+    "remove_track": {
+      "tool": "remove_track",
+      "args": {"track_id": "track"},
+      "reject": ["track_index", "track_name", "expected_name", "allow_group"],
+      "match": "partial"
+    },
+
+    "analyze_audio": {
+      "tool": "analyze_audio",
+      "args": {"wav_path": "source", "file_ref": "source"},
+      "drop": [
+        "start_sec",
+        "end_sec",
+        "run_stems",
+        "transcribe_midi",
+        "precise_beats"
+      ],
+      "match": "partial"
+    },
+    "search_samples": {
+      "tool": "search_samples",
+      "args": {"name_contains": "query"},
+      "match": "partial"
+    },
+    "get_job_status": {
+      "tool": "job_status",
+      "drop": ["wait_seconds"],
+      "match": "partial"
+    },
+
+    "get_project": {
+      "tool": "get_context",
+      "fixed": {"full": true},
+      "match": "partial"
+    },
+    "project_settings_get": {
+      "tool": "get_context",
+      "fixed": {"full": true},
+      "match": "partial"
+    },
+    "project_save": {
+      "tool": "save_project",
+      "match": "partial"
+    },
+    "project_save_as": {
+      "tool": "save_project",
+      "match": "partial"
+    },
+    "project_open": {
+      "tool": "open_project",
+      "match": "partial"
+    },
+
+    "history_list": {
+      "tool": "list_history",
+      "match": "partial"
+    },
+    "changes_journal_get": {
+      "tool": "list_history",
+      "match": "partial"
+    },
+
+    "arranger_time": {
+      "tool": "get_transport",
+      "match": "partial"
+    },
+    "arranger_selection_get": {
+      "tool": "get_context",
+      "fixed": {"full": true},
+      "match": "partial"
+    },
+    "clips_gain": {
+      "tool": "set_clip_gain",
+      "args": {"clip_id": "clip"},
+      "match": "partial"
+    },
+    "export_audio": {
+      "tool": "export_mix",
+      "match": "partial"
+    },
+
+    "mixer_get_track": {
+      "tool": "get_track",
+      "args": {"track_id": "track"},
+      "match": "partial"
+    },
+    "mixer_get_master": {
+      "tool": "get_context",
+      "fixed": {"full": true},
+      "match": "partial"
+    },
+    "mixer_get_send": {
+      "tool": "get_track",
+      "args": {"track_id": "track"},
+      "drop": ["return_id"],
+      "match": "partial"
+    },
+    "mixer_get_return": {
+      "tool": "get_context",
+      "fixed": {"full": true},
+      "match": "partial"
+    },
+    "mixer_track_tree": {
+      "tool": "get_context",
+      "fixed": {"full": true},
+      "match": "partial"
+    },
+    "mixer_track_properties_set": {
+      "tool": "rename_track",
+      "args": {"track_id": "track"},
+      "match": "partial"
+    },
+    "automation_get": {
+      "tool": "get_track",
+      "args": {"track_id": "track"},
+      "match": "partial"
+    },
+    "automation_set": {
+      "tool": "set_automation_points",
+      "args": {"track_id": "track"},
+      "match": "partial"
+    },
+
+    "devices_list": {
+      "tool": "get_track",
+      "args": {"track_id": "track"},
+      "match": "partial"
+    },
+    "devices_sampler_get": {
+      "tool": "list_param_descriptors",
+      "args": {"track_id": "track"},
+      "match": "partial"
+    },
+    "samples_search": {
+      "tool": "search_samples",
+      "match": "partial"
+    },
+    "samples_preview": {
+      "tool": "preview_sample",
+      "match": "partial"
+    },
+
+    "measure_levels": {
+      "tool": "get_meters",
+      "match": "partial"
+    },
+    "measure_master": {
+      "tool": "get_meters",
+      "match": "partial"
+    },
+    "analyze_master": {
+      "tool": "render_and_analyze",
+      "match": "partial"
+    },
+    "mix_audit": {
+      "tool": "hear",
+      "match": "partial"
+    },
+
+    "transport_settings_get": {
+      "tool": "get_transport",
+      "match": "partial"
+    },
+    "get_view_context": {
+      "tool": "get_context",
+      "fixed": {"full": true},
+      "match": "partial"
+    },
+
+    "plugins_list": {
+      "tool": "list_plugins",
+      "match": "partial"
+    },
+    "plugin_index_refresh": {
+      "tool": "scan_plugins",
+      "match": "partial"
+    },
+    "inspect_midi_file": {
+      "tool": "read_midi_file",
+      "match": "partial"
+    },
+    "bookmark_list": {
+      "tool": "list_library_folders",
+      "match": "partial"
+    },
+    "bookmark_add": {
+      "tool": "add_library_folder",
+      "match": "partial"
+    },
+    "bookmark_remove": {
+      "tool": "remove_library_folder",
+      "match": "partial"
+    },
+
+    "inspect_drum_kit": {
+      "tool": "get_track",
+      "args": {"track_id": "track"},
+      "match": "partial"
+    }
+  },
+  "output_adapters": {
+    "get_session": "ramiwebdaw_adapter.session",
+    "list_tracks": "ramiwebdaw_adapter.tracks",
+    "transport": "ramiwebdaw_adapter.transport_result",
+    "get_project": "ramiwebdaw_adapter.project_context",
+    "project_settings_get": "ramiwebdaw_adapter.project_context"
+  },
+  "notes": [
+    "Native backend id is 'rdaw'; the manifest declares backend=rdaw so canonical envelope checks accept that id instead of 'bitwig'. Because rdaw has no capabilities tool to report server.name/version, pass --label rdaw to the evaluator.",
+    "No capabilities or server_status tool exists in rdaw, and no scenes / Clip Launcher / Bitwig device API exists; those core tools are intentionally unmapped and remain unsupported rather than simulated.",
+    "transport maps only the actions rdaw actually has: play, stop, set_tempo (tempo -> bpm), set_position (beats -> PPQ 960 ticks), undo, redo. toggle_play/continue/restart/record/toggle_loop are absent; rdaw has no global arranger-record toggle.",
+    "get_session is derived from get_context (full=true) and rendered as formatted text; get_context carries project tempo/key/tracks but not the live playing flag or playhead (get_transport carries those).",
+    "list_tracks derives hasDrumPads from a sampler track in Kit mode and maps strip.volume_db (-120..+6 dB) to normalized volume 0..1 with the dB value preserved as volumeDb.",
+    "create_track requires the canonical track_type (rdaw's add_track requires kind); 'effect' tracks are unsupported and position -1 maps to rdaw's null append sentinel. remove_track supports track_id only and rejects track_index/track_name/expected_name/allow_group fail-closed (rdaw has no index/name selector or expected-name guard); duplicate_track and set_track_state are not mapped because rdaw lacks a combined track-state/duplicate command.",
+    "analyze_audio and search_samples share names with rdaw tools but are partial: rdaw analyze_audio takes an imported audio/clip id (not a wav path/file ref) and has no slice/stems/transcription options; rdaw search_samples is text/CLAP sample-library search, not fingerprint similarity search. Slice arguments are dropped rather than silently reinterpreted.",
+    "RamiWebDAW concepts with no canonical core/extension tool include branches/merge/conflict resolution, history preview/restore, transactions, multiplayer/P2P invites, taste memory, music review (open/correct/apply analysis), resynthesis/morphing, beatbox/hum capture, stems, and Pandora DSP programs; these are left unmapped as server-specific.",
+    "Extension mappings are partial aliases for related operations; canonical arguments that rdaw lacks (for example device/parameter selectors, lanes, named preset ids) are not fabricated. Check each mapping's args/drop before running extension fixtures."
+  ]
+}

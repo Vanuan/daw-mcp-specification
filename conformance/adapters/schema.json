@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bitwig-mcp-specification.invalid/conformance/adapters/schema.json",
+  "title": "Bitwig MCP semantic adapter manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["spec", "server", "tools"],
+  "properties": {
+    "adapter": {
+      "type": "string",
+      "description": "Adapter manifest format id. Current value: bitwig-mcp-semantic-adapter/v0."
+    },
+    "spec": {
+      "type": "string",
+      "description": "Specification profile this adapter targets.",
+      "enum": ["bitwig-mcp-core/v0"]
+    },
+    "server": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Server identifier, normally minus the native server name reported by capabilities."
+    },
+    "backend": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Native backend identifier for servers that are not built on Bitwig (for example 'rdaw'). Canonical envelope checks accept this id in place of 'bitwig' when the adapter is supplied. Defaults to 'bitwig'."
+    },
+    "description": {
+      "type": "string"
+    },
+    "tools": {
+      "type": "object",
+      "description": "Canonical tool name -> server tool mapping. Unlisted canonical tools resolve to themselves (identity).",
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "description": "Server tool name; canonical arguments pass through unchanged."
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "tool": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Server tool name. Optional when actions are supplied and each action names a tool."
+              },
+              "match": {
+                "type": "string",
+                "enum": ["exact", "partial"],
+                "default": "exact",
+                "description": "Mapping fidelity. Partial mappings count as implemented but not as fixture-passed until checks pass."
+              },
+              "args": {
+                "type": "object",
+                "additionalProperties": {"type": "string"},
+                "description": "Canonical argument name -> server argument name."
+              },
+              "fixed": {
+                "type": "object",
+                "description": "Server arguments always set to the given values (merged last)."
+              },
+              "drop": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Canonical arguments omitted from the server call."
+              },
+              "reject": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Canonical arguments that fail closed with an adapter error when supplied (non-null), before any server call. Use for safety guards or selectors the mapping cannot honor."
+              },
+              "transforms": {
+                "$ref": "#/$defs/transforms"
+              },
+              "actions": {
+                "type": "object",
+                "description": "Action routing for action-based tools such as transport. Keys are canonical snake_case action names; incoming camelCase names are normalized before lookup.",
+                "additionalProperties": {
+                  "oneOf": [
+                    {"type": "string", "minLength": 1},
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "tool": {"type": "string", "minLength": 1},
+                        "match": {"type": "string", "enum": ["exact", "partial"]},
+                        "args": {
+                          "type": "object",
+                          "additionalProperties": {"type": "string"}
+                        },
+                        "fixed": {"type": "object"},
+                        "drop": {
+                          "type": "array",
+                          "items": {"type": "string"}
+                        },
+                        "reject": {
+                          "type": "array",
+                          "items": {"type": "string"}
+                        },
+                        "transforms": {
+                          "$ref": "#/$defs/transforms"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "output_adapters": {
+      "type": "object",
+      "description": "Canonical tool name -> dotted Python function path (module.function) used to normalize the raw MCP text into the canonical result shape. The module file lives next to the manifest.",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[A-Za-z_][A-Za-z0-9_.]*\\.[A-Za-z_][A-Za-z0-9_]*$"
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {"type": "string"}
+    }
+  },
+  "$defs": {
+    "transforms": {
+      "type": "object",
+      "description": "Canonical argument name -> value transform applied after renaming.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "properties": {
+          "map": {
+            "type": "object",
+            "description": "Replace a value whose string form (or 'null'/'true'/'false') matches a key."
+          },
+          "scale": {
+            "type": "number",
+            "description": "Multiply the numeric value."
+          },
+          "offset": {
+            "type": "number",
+            "description": "Add to the numeric value after scale."
+          },
+          "round": {
+            "type": "string",
+            "enum": ["nearest", "floor", "ceil", "truncate"],
+            "description": "Round the numeric value after scale/offset."
+          },
+          "min": {"type": "number"},
+          "max": {"type": "number"}
+        }
+      }
+    }
+  }
+}

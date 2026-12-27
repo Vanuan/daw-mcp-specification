@@ -90,16 +90,23 @@ The runner compares logical fields, not necessarily byte-identical text. A fixtu
 
 ### 2.4 Semantic adapters
 
-If a server uses different tool names or output shapes, the submitter provides an adapter manifest:
+If a server uses different tool names, argument names, action names, or output shapes, the
+submitter commits a per-server adapter manifest under [`adapters/`](adapters/README.md)
+(`adapters/<server>.json`; format `bitwig-mcp-semantic-adapter/v0`, schema in
+[`adapters/schema.json`](adapters/schema.json)). It maps canonical tools to server tools, renames
+arguments, routes action-based tools (for example `transport` actions), and can name optional
+Python output-normalizer functions beside the manifest:
 
 ```json
 {
+  "adapter": "bitwig-mcp-semantic-adapter/v0",
   "spec": "bitwig-mcp-core/v0",
   "server": "example-mcp",
   "tools": {
     "capabilities": "example_capabilities",
     "get_session": "example_get_project",
-    "read_clip": "example_read_notes"
+    "read_clip": {"tool": "example_read_notes", "args": {"slot": "clip_index"}},
+    "transport": {"actions": {"set_tempo": {"tool": "set_tempo", "args": {"tempo": "bpm"}}}}
   },
   "output_adapters": {
     "read_clip": "adapter.extract_read_clip"
@@ -107,7 +114,17 @@ If a server uses different tool names or output shapes, the submitter provides a
 }
 ```
 
-Adapters are reviewed as part of the conformance result. They must not change semantics (for example, they may rename tools or normalize fields, but must not simulate snapshot behavior the server does not provide).
+The executable core evaluator applies a supplied manifest with
+`python bench/eval/run_eval.py --adapter conformance/adapters/<server>.json ...`; calls use the
+mapped server tools/arguments, capability/tool resolution uses the adapter mapping, and the
+result record stores the adapter summary plus `resolvedBy` entries in `results.matrix`. Without
+`--adapter` it expects canonical names and records `"adapter": null`.
+
+Adapters are reviewed as part of the conformance result. They must not change semantics (for
+example, they may rename tools, route actions, or normalize fields, but must not simulate
+snapshot behavior or synthesize results the server does not provide). Mapping fidelity is
+recorded with `exact`/`partial`; `partial` counts as implemented but still needs passing
+fixtures/checks to become `pass`.
 
 ## 3. Result record
 

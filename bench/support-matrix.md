@@ -146,7 +146,7 @@ Coverage is the number of surveyed projects with documented support (`‚óè` or `‚
 
 ## 5. Reference implementation tool coverage (actual inventories, mappings applied)
 
-This table is derived from the actual MCP tool inventories of the reference servers (`drum-mcp/server.py`, `bitwig-core-mcp` `server.py`, `voice-mcp/server.py`) resolved through the canonical registry and reference-server mappings in [`../conformance/tool-matrix.json`](../conformance/tool-matrix.json). Cells are canonical tools present / canonical tools defined by the profile, with percentage; core uses the 12 required tools and notes optional `track-edit` separately. This is a tool-inventory count, not fixture-level conformance.
+This table is derived from the actual MCP tool inventories of the reference servers (`drum-mcp/server.py`, `bitwig-core-mcp` `server.py`, `voice-mcp/server.py`) resolved through the canonical registry, reference-server mappings in [`../conformance/tool-matrix.json`](../conformance/tool-matrix.json), and the per-server semantic adapter manifests in [`../conformance/adapters/`](../conformance/adapters/README.md). Cells are canonical tools present / canonical tools defined by the profile, with percentage; core uses the 12 required tools and notes optional `track-edit` separately. This is a tool-inventory count, not fixture-level conformance.
 
 | Profile / extension | Canonical tools | DrumsMCP | bitwig-core-mcp | voice-mcp |
 |---|---:|---|---|---|

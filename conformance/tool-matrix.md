@@ -657,7 +657,7 @@ Result records store this matrix under `results.matrix`; see [`../bench/results/
 
 ## 7. Reference-server tool → canonical mappings
 
-These mappings let the granular matrix recognize reference-implementation tool names. A `partial` match counts as implemented for `implementationPercent` and must still pass fixtures to become `pass`; a `server-specific` match is not a canonical tool and is excluded from profile denominators.
+These mappings let the granular matrix recognize reference-implementation tool names. A `partial` match counts as implemented for `implementationPercent` and must still pass fixtures to become `pass`; a `server-specific` match is not a canonical tool and is excluded from profile denominators. For executable per-server resolution (tool/argument/action mapping and optional output normalizers), see the semantic adapter manifests in [`adapters/`](adapters/README.md); the evaluator applies one with `run_eval.py --adapter` and records it in the result record.
 
 | Reference tool | Canonical tool | Profile / extension | Match | Notes |
 |---|---|---|---|---|

@@ -19,7 +19,17 @@ python bench/eval/run_eval.py \
 Run from the specification repository root (paths above are examples; adjust to your checkout).
 `--command` accepts a shell-like command string. `--cwd` sets the server working directory,
 `--env KEY=VALUE` adds environment overrides, and `--label` supplies a fallback name if the
-server's `capabilities` output omits `server.name`.
+server's `capabilities` output omits `server.name`. `--adapter PATH` loads a semantic adapter
+manifest from [`../../conformance/adapters/`](../../conformance/adapters/README.md), so a server
+whose native tool/argument/action names differ from the canonical registry can be evaluated
+without renaming its tools:
+
+```sh
+python bench/eval/run_eval.py \
+  --command "../some-server/run.sh" \
+  --adapter conformance/adapters/some-server.json \
+  --result bench/results/some-server.1.0.0.json
+```
 
 With `--include-writes`, run evaluations **sequentially** against a given live Bitwig session:
 the write round-trip moves and restores the playhead, so concurrent runs can read each other's
@@ -34,7 +44,7 @@ The suite is read-only by default. With `--include-writes`, it also performs a s
 | --- | --- | --- |
 | `tools.list` | `tools/list` | Non-empty inventory; every tool has a parseable `inputSchema`. |
 | `capabilities.present` | `capabilities` | Canonical success envelope, `data.spec == bitwig-mcp-core/v0`, valid/unique capability tags, server name/version, list-shaped profiles/extensions. |
-| `capabilities.tool-mapping` | `tools/list` | Every advertised core capability maps to the canonical core tool(s) from the spec (or a declared adapter, which this evaluator does not yet parameterize). |
+| `capabilities.tool-mapping` | `tools/list` | Every advertised core capability maps to the canonical core tool(s) from the spec, directly or through the supplied semantic adapter. |
 | `server_status` | `server_status` (`health`) | Canonical envelope, `data.connected == true`, host version and API version present. |
 | `get_session` | `get_session` (`session`) | Either canonical JSON (`data.transport`, `data.tracks`) or formatted-text session sections (`Transport:`, `Tracks:`). |
 | `list_tracks` | `list_tracks` (`tracks`) | Canonical envelope; track fields `index`, `name`, `type`, `hasDrumPads`, `mute`, `solo`, `volume` have expected types; `count` matches when present. |
@@ -76,6 +86,14 @@ against [`../../conformance/tool-matrix.json`](../../conformance/tool-matrix.jso
   (`profilesDefining`, `profilesApplicable`, `profilesPassed`, `toolProfilePercent`,
   `statusByProfile`). Declared profiles/extensions that this core runner does not
   exercise are recorded with `evaluated: false` and `not_run` tool statuses.
+
+When `--adapter` is supplied, the manifest is recorded in the result record's `adapter` object
+(manifest path, server, native `backend` when declared, mapped-tool count, partial tools, output
+adapters) and matrix entries resolved through it include `resolvedBy` and `adapterMatch` when
+applicable. Calls target the mapped server tool/arguments and pass result text through any
+declared `output_adapters` function before the standard contract checks inspect it. A manifest
+may declare a non-Bitwig native `backend` id; canonical envelope checks then expect that id
+instead of `bitwig` (recorded as an observation in the result).
 
 This evaluator exercises only a subset of core tools with fixtures (`capabilities`,
 `server_status`, `get_session`, `list_tracks`, `list_scenes`, `launch_clip`,

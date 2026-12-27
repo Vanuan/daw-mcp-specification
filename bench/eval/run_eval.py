@@ -20,6 +20,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from adapters import AdapterError, SemanticAdapter, load_adapter
+
 SPEC = "bitwig-mcp-core/v0"
 VALID_VERIFICATION = {"verified", "acknowledged", "unknown"}
 
@@ -66,6 +68,13 @@ READ_CAPABILITIES = {"health", "session", "tracks", "scenes", "clip-notes", "dev
 
 REGISTRY_PATH = Path(__file__).resolve().parents[2] / "conformance" / "tool-matrix.json"
 
+
+class _AdaptedResult:
+    """Minimal result handle needed by the checks after adapter output mapping."""
+
+    def __init__(self, is_error: bool):
+        self.isError = is_error
+
 CORE_TOOL_DEFS = [
     {"tool": "capabilities", "capability": "meta", "tier": "required", "kind": "read"},
     {"tool": "server_status", "capability": "health", "tier": "required", "kind": "read"},
@@ -104,14 +113,14 @@ def parse_json_text(text: str | None) -> Any:
         return None
 
 
-def envelope_errors(obj: Any) -> list[str]:
+def envelope_errors(obj: Any, expected_backend: str = "bitwig") -> list[str]:
     errors: list[str] = []
     if not isinstance(obj, dict):
         return ["output is not a JSON object"]
     if obj.get("ok") is not True:
         errors.append("ok != true")
-    if obj.get("backend") != "bitwig":
-        errors.append("backend != bitwig")
+    if obj.get("backend") != expected_backend:
+        errors.append(f"backend != {expected_backend}")
     if obj.get("verification") not in VALID_VERIFICATION:
         errors.append(f"verification invalid ({obj.get('verification')!r})")
     if not isinstance(obj.get("data"), dict):
@@ -169,6 +178,7 @@ def build_tool_matrix(
     tool_names: set[str],
     checks: list[dict],
     registry: dict,
+    adapter: SemanticAdapter | None = None,
 ) -> dict:
     """Build the granular per-profile / per-tool conformance matrix.
 
@@ -211,9 +221,15 @@ def build_tool_matrix(
                 continue
             capability = tool_def.get("capability")
             tier = tool_def.get("tier")
-            alias_hits = [a for a in mapping_aliases.get(tool, []) if a in tool_names]
-            present = tool in tool_names or bool(alias_hits)
-            resolved_by = [tool] if tool in tool_names else alias_hits
+            if adapter is not None:
+                adapter_tools = adapter.server_tools(tool)
+                alias_hits = [a for a in adapter_tools if a in tool_names]
+                present = bool(adapter_tools) and len(alias_hits) == len(adapter_tools)
+                resolved_by = alias_hits
+            else:
+                alias_hits = [a for a in mapping_aliases.get(tool, []) if a in tool_names]
+                present = tool in tool_names or bool(alias_hits)
+                resolved_by = [tool] if tool in tool_names else alias_hits
             if pid == SPEC:
                 is_optional_unadvertised = (
                     tier == "optional" and capability not in declared_capabilities
@@ -266,8 +282,10 @@ def build_tool_matrix(
                 "kind": tool_def.get("kind"),
                 "status": status,
             }
-            if alias_hits and tool not in tool_names:
+            if resolved_by and (tool not in tool_names or any(r != tool for r in resolved_by)):
                 entry["resolvedBy"] = resolved_by
+            if adapter is not None and adapter.match(tool) != "exact":
+                entry["adapterMatch"] = adapter.match(tool)
             by_tool[tool] = entry
         evaluated = pid == SPEC
         profile_matrix[pid] = {
@@ -326,6 +344,16 @@ async def evaluate(args: argparse.Namespace) -> int:
         print("error: --command is empty", file=sys.stderr)
         return 2
 
+    adapter: SemanticAdapter | None = None
+    expected_backend = "bitwig"
+    if getattr(args, "adapter", None) is not None:
+        try:
+            adapter = load_adapter(args.adapter)
+        except AdapterError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
+        expected_backend = adapter.backend
+
     env = {**os.environ}
     for item in args.env:
         if "=" not in item:
@@ -372,17 +400,42 @@ async def evaluate(args: argparse.Namespace) -> int:
             await session.initialize()
 
             async def call(name: str, arguments: dict) -> tuple[Any, str, float]:
+                actual_name = name
+                actual_args = arguments
+                if adapter is not None:
+                    try:
+                        actual_name, actual_args = adapter.resolve(name, arguments)
+                    except AdapterError as exc:
+                        return _AdaptedResult(True), f"adapter error: {exc}", 0.0
                 started = time.perf_counter()
-                result = await session.call_tool(name, arguments)
+                result = await session.call_tool(actual_name, actual_args)
                 elapsed_ms = (time.perf_counter() - started) * 1000
-                timings.setdefault(name, []).append(elapsed_ms)
+                timings.setdefault(actual_name, []).append(elapsed_ms)
                 text = result.content[0].text if result.content else ""
-                return result, text, elapsed_ms
+                is_error = bool(getattr(result, "isError", False))
+                if adapter is not None:
+                    try:
+                        text = adapter.output(
+                            name,
+                            text,
+                            is_error=is_error,
+                            tool=actual_name,
+                            args=actual_args,
+                        )
+                    except AdapterError as exc:
+                        return _AdaptedResult(True), f"adapter output error: {exc}", elapsed_ms
+                return _AdaptedResult(is_error), text, elapsed_ms
 
             # ---------------- discovery ----------------
             tools_result = await session.list_tools()
             tool_list = tools_result.tools
             tool_names = {t.name for t in tool_list}
+
+            def has_tool(canonical: str) -> bool:
+                if adapter is not None:
+                    return adapter.present(canonical, tool_names)
+                return canonical in tool_names
+
             schemas_ok = [bool(t.name) and isinstance(tool_schema(t), dict) for t in tool_list]
             described = [bool(getattr(t, "description", None)) for t in tool_list]
             if not tool_list:
@@ -412,7 +465,7 @@ async def evaluate(args: argparse.Namespace) -> int:
             server_version = None
             capabilities_ok = False
 
-            if "capabilities" not in tool_names:
+            if not has_tool("capabilities"):
                 add_check(
                     "capabilities.present",
                     "capabilities",
@@ -429,7 +482,7 @@ async def evaluate(args: argparse.Namespace) -> int:
                 elif not isinstance(obj, dict):
                     errors.append("output is not JSON")
                 else:
-                    errors.extend(envelope_errors(obj))
+                    errors.extend(envelope_errors(obj, expected_backend))
                     data = obj.get("data") if isinstance(obj.get("data"), dict) else {}
                     if data.get("spec") != SPEC:
                         errors.append(f"data.spec != {SPEC} ({data.get('spec')!r})")
@@ -480,11 +533,11 @@ async def evaluate(args: argparse.Namespace) -> int:
                 )
             else:
                 missing: list[str] = []
-                if "capabilities" not in tool_names:
+                if not has_tool("capabilities"):
                     missing.append("capabilities (meta)")
                 for cap in declared["capabilities"]:
                     for tool in TOOLS_BY_CAPABILITY.get(cap, []):
-                        if tool not in tool_names:
+                        if not has_tool(tool):
                             missing.append(f"{cap}->{tool}")
                 add_check(
                     "capabilities.tool-mapping",
@@ -497,7 +550,7 @@ async def evaluate(args: argparse.Namespace) -> int:
 
             def tool_check_availability(tool: str, capability: str | None) -> str | None:
                 """Return skip/fail status when a tool is unavailable, else None."""
-                if tool in tool_names:
+                if has_tool(tool):
                     return None
                 if capability is not None and capability not in declared["capabilities"]:
                     return "skip"
@@ -521,7 +574,7 @@ async def evaluate(args: argparse.Namespace) -> int:
                     errors.append(f"tool error: {text[:160]}")
                 else:
                     obj = parse_json_text(text)
-                    errors.extend(envelope_errors(obj))
+                    errors.extend(envelope_errors(obj, expected_backend))
                     if isinstance(obj, dict) and isinstance(obj.get("data"), dict):
                         status_data = obj["data"]
                         if status_data.get("connected") is not True:
@@ -560,7 +613,7 @@ async def evaluate(args: argparse.Namespace) -> int:
                     obj = parse_json_text(text)
                     if isinstance(obj, dict) and ("ok" in obj or "error" in obj):
                         session_format = "json"
-                        errors.extend(envelope_errors(obj))
+                        errors.extend(envelope_errors(obj, expected_backend))
                         data = obj.get("data") if isinstance(obj.get("data"), dict) else {}
                         if not isinstance(data.get("transport"), dict):
                             errors.append("data.transport missing")
@@ -597,7 +650,7 @@ async def evaluate(args: argparse.Namespace) -> int:
                     errors.append(f"tool error: {text[:160]}")
                 else:
                     obj = parse_json_text(text)
-                    errors.extend(envelope_errors(obj))
+                    errors.extend(envelope_errors(obj, expected_backend))
                     if isinstance(obj, dict) and isinstance(obj.get("data"), dict):
                         data = obj["data"]
                         tracks = data.get("tracks")
@@ -657,7 +710,7 @@ async def evaluate(args: argparse.Namespace) -> int:
                     errors.append(f"tool error: {text[:160]}")
                 else:
                     obj = parse_json_text(text)
-                    errors.extend(envelope_errors(obj))
+                    errors.extend(envelope_errors(obj, expected_backend))
                     if isinstance(obj, dict) and isinstance(obj.get("data"), dict):
                         data = obj["data"]
                         scenes = data.get("scenes")
@@ -719,8 +772,8 @@ async def evaluate(args: argparse.Namespace) -> int:
                 else:
                     obj = parse_json_text(text)
                     if isinstance(obj, dict) and obj.get("ok") is False:
-                        if obj.get("backend") != "bitwig":
-                            errors.append("error envelope backend != bitwig")
+                        if obj.get("backend") != expected_backend:
+                            errors.append(f"error envelope backend != {expected_backend}")
                         if obj.get("error") != "bad_request":
                             errors.append(f"error != bad_request ({obj.get('error')!r})")
                         if "slot >= 0" not in str(obj.get("message", "")):
@@ -748,8 +801,8 @@ async def evaluate(args: argparse.Namespace) -> int:
                 else:
                     obj = parse_json_text(text)
                     if isinstance(obj, dict) and obj.get("ok") is False:
-                        if obj.get("backend") != "bitwig":
-                            errors.append("error envelope backend != bitwig")
+                        if obj.get("backend") != expected_backend:
+                            errors.append(f"error envelope backend != {expected_backend}")
                         if obj.get("error") != "track_not_found":
                             errors.append(f"error != track_not_found ({obj.get('error')!r})")
                     else:
@@ -913,7 +966,7 @@ async def evaluate(args: argparse.Namespace) -> int:
     # core/full requires all 12 required canonical tools (or explicit unsupported
     # handling, which this evaluator cannot infer from tools/list alone). Optional
     # capabilities such as track-edit are validated only when advertised.
-    if all(t in tool_names for t in CANONICAL_CORE_TOOLS):
+    if all(has_tool(t) for t in CANONICAL_CORE_TOOLS):
         levels.append("core/full")
 
     benchmark = {
@@ -921,8 +974,8 @@ async def evaluate(args: argparse.Namespace) -> int:
             "count": len(tool_names),
             "withDescriptions": sum(described),
             "withInputSchema": sum(schemas_ok),
-            "canonicalCoreToolsPresent": sorted(t for t in CANONICAL_CORE_TOOLS if t in tool_names),
-            "canonicalCoreToolsMissing": sorted(t for t in CANONICAL_CORE_TOOLS if t not in tool_names),
+            "canonicalCoreToolsPresent": sorted(t for t in CANONICAL_CORE_TOOLS if has_tool(t)),
+            "canonicalCoreToolsMissing": sorted(t for t in CANONICAL_CORE_TOOLS if not has_tool(t)),
         },
         "capabilityCoverage": {
             "advertised": declared["capabilities"],
@@ -944,6 +997,16 @@ async def evaluate(args: argparse.Namespace) -> int:
 
     if not args.include_writes:
         observations.append("Write checks were skipped; pass --include-writes to exercise safe write round-trips.")
+    if adapter is not None:
+        observations.append(
+            f"Semantic adapter applied: {adapter.manifest_ref()} "
+            f"({len(adapter.tools)} explicit tool mappings)."
+        )
+        if expected_backend != "bitwig":
+            observations.append(
+                f"Semantic adapter declares native backend {expected_backend!r}; "
+                "canonical envelope checks accept that backend id."
+            )
     if declared["profiles"] or declared["extensions"]:
         observations.append(
             "Advertised profiles/extensions are not scored by this core evaluation suite; "
@@ -968,6 +1031,7 @@ async def evaluate(args: argparse.Namespace) -> int:
         set(tool_names),
         checks,
         registry,
+        adapter,
     )
     core_matrix = matrix["profiles"].get(SPEC, {})
     if core_matrix:
@@ -998,7 +1062,7 @@ async def evaluate(args: argparse.Namespace) -> int:
         "evaluatedAt": datetime.now(timezone.utc).date().isoformat(),
         "method": "evaluation-suite",
         "declared": declared,
-        "adapter": None,
+        "adapter": adapter.summary() if adapter is not None else None,
         "results": {
             "fixtures": checks,
             "levels": levels,
@@ -1053,6 +1117,15 @@ def main() -> int:
     )
     parser.add_argument("--repository", default=None, help="server repository URL for the record")
     parser.add_argument("--commit", default=None, help="server commit/tag for the record")
+    parser.add_argument(
+        "--adapter",
+        type=Path,
+        default=None,
+        help=(
+            "semantic adapter manifest (JSON) mapping canonical tools/arguments "
+            "to this server; see conformance/adapters/README.md"
+        ),
+    )
     parser.add_argument(
         "--env",
         action="append",

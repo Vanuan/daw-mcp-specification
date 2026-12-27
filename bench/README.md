@@ -12,6 +12,8 @@ Two distinct kinds of evidence are tracked:
 
 As of 2026-12-22, DrumsMCP has a local fixture-suite record covering 16 fixtures (all pass, recorded at level `declared`): [`results/drumsmcp.1.0.0.json`](results/drumsmcp.1.0.0.json). The other entries below are documentation-level readiness observations, not fixture-verified conformance claims.
 
+The benchmark therefore runs in two distinct modes. The **ecosystem scoreboard** is the manual documentation review below and in [`support-matrix.md`](support-matrix.md), using `◐` semantic equivalents. The **executable core evaluation** ([`eval/run_eval.py`](eval/run_eval.py)) actually calls a server over MCP; it uses canonical names directly or applies a per-server semantic adapter manifest from [`../conformance/adapters/`](../conformance/adapters/README.md) via `--adapter`, and writes the result record.
+
 ## 1. Scoring model
 
 ### Granular tool universe
@@ -70,7 +72,7 @@ The tool-level core and Drum Machine matrices, per-tool documented coverage perc
 3. Save the result record under `bench/results/<server>.<version>.json` (see [`results/README.md`](results/README.md)).
 4. Open a pull request linking the commit/tag and the record.
 
-A submission must include the server version, Bitwig/API version, declared capabilities, adapter mapping (if any), and per-fixture outcomes. Unsupported capabilities should be listed as unsupported, not silently omitted.
+A submission must include the server version, Bitwig/API version, declared capabilities, adapter mapping (if any), and per-fixture outcomes. Unsupported capabilities should be listed as unsupported, not silently omitted. Semantic adapter manifests live in [`../conformance/adapters/`](../conformance/adapters/README.md) and are passed to the executable evaluator with `--adapter`.
 
 ## 5. Executable core evaluation suite
 
@@ -97,7 +99,7 @@ The existing [`results/drumsmcp.1.0.0.json`](results/drumsmcp.1.0.0.json) remain
 ## 6. Current gaps and priorities
 
 - **Capability declaration is rare.** `capabilities` is a core meta-tool; DrumsMCP now exposes it, but most surveyed servers do not yet expose a dedicated capability tool.
-- **Canonical names differ.** Servers should either adopt the core names or publish an adapter mapping; the benchmark records semantic equivalents until then.
+- **Canonical names differ.** Servers should either adopt the core names or publish a semantic adapter manifest under [`../conformance/adapters/`](../conformance/adapters/README.md); the executable evaluator applies it with `--adapter`, and the manual support matrix records documented semantic equivalents until a server has an adapter/tested run.
 - **Verification is uneven.** `agent-bridge-for-bitwig`, `bitwig-control-deck`, `bitwig-agent`, `beat-twin`, and `MixBridge` have the strongest write-safety models; others rely on direct dispatch.
 - **DrumsMCP uniqueness remains.** Kit-specific pad resolution, step-grid ASCII, `.bwmcp` audio-warp semantics, clip snapshots, and DSP are not implemented by other surveyed servers.
 - **Arrangement is an extension.** Several servers provide strong arrangement tools; the core deliberately remains Clip Launcher/session-oriented.

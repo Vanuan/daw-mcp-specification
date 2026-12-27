@@ -47,6 +47,7 @@ const ORDER_BY_PATH = {
   'extensions/bass.md': 3,
   'conformance/README.md': 1,
   'conformance/tool-matrix.md': 2,
+  'conformance/adapters/README.md': 3,
   'bench/README.md': 1,
   'bench/eval/README.md': 2,
   'bench/support-matrix.md': 3,

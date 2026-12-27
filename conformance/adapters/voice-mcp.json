@@ -1,0 +1,19 @@
+{
+  "adapter": "bitwig-mcp-semantic-adapter/v0",
+  "spec": "bitwig-mcp-core/v0",
+  "server": "voice-mcp",
+  "description": "voice-mcp reference server: vocal DSP/alignment extension tools plus shared discovery/project/media diagnostics.",
+  "tools": {
+    "capabilities": "capabilities",
+    "get_project": "get_project",
+    "list_audio_files": "list_audio_files",
+    "dsp_status": "dsp_status",
+    "analyze_vocal_offset": "analyze_vocal_offset",
+    "align_vocal_track": "align_vocal_track",
+    "start_job": "start_job",
+    "get_job_status": "get_job_status"
+  },
+  "notes": [
+    "suggest_comp_splits, suggest_take_comp_splits and measure_comp_takes are comping helpers not yet canonized in the conformance registry."
+  ]
+}

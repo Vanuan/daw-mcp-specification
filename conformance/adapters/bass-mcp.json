@@ -1,0 +1,17 @@
+{
+  "adapter": "bitwig-mcp-semantic-adapter/v0",
+  "spec": "bitwig-mcp-core/v0",
+  "server": "bass-mcp",
+  "description": "bass-mcp reference server: bass forensics, transcription/QA and render-backed A/B extension tools plus shared dsp_status.",
+  "tools": {
+    "capabilities": "capabilities",
+    "dsp_status": "dsp_status",
+    "bass_harmonic_forensics": "bass_harmonic_forensics",
+    "bass_stereo_forensics": "bass_stereo_forensics",
+    "bass_pitchtrack": "bass_pitchtrack",
+    "bass_transcribe": "bass_transcribe",
+    "bass_transcribe_qa": "bass_transcribe_qa",
+    "bass_ab_measure": "bass_ab_measure",
+    "bass_ab_compare": "bass_ab_compare"
+  }
+}

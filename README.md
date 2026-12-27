@@ -33,6 +33,7 @@ This project codifies the useful convergence:
 | [`extensions/polymer-polygrid.md`](extensions/polymer-polygrid.md) | `bitwig-mcp-ext-polymer-polygrid/v0`: Polymer Inspector voicing/modulation reflection and Poly Grid module-graph inspect/edit and declarative patch-build contracts |
 | [`conformance/README.md`](conformance/README.md) | Conformance suite: certification levels, granular scoring, fixture execution, how a server claims conformance |
 | [`conformance/tool-matrix.md`](conformance/tool-matrix.md) | Granular canonical tool registry per profile/extension (`conformance/tool-matrix.json`), scoring formulas, and cross-profile tool ownership |
+| [`conformance/adapters/README.md`](conformance/adapters/README.md) | Per-server semantic adapter manifests (`tool-matrix` → native tool/argument/action mapping and optional output normalizers) used by the executable evaluator |
 | [`bench/README.md`](bench/README.md) | Benchmark/evaluation methodology and scoreboard for surveyed servers |
 | [`bench/eval/README.md`](bench/eval/README.md) | Executable `bitwig-mcp-core/v0` evaluation runner, checks, and benchmark metrics |
 | [`bench/support-matrix.md`](bench/support-matrix.md) | Tool-level documented support matrices and per-tool coverage percentages across the surveyed ecosystem |

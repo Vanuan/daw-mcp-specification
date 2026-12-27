@@ -79,6 +79,26 @@ Store benchmark/conformance result records here as `<server>.<version>.json` (fo
 }
 ```
 
+### `adapter`
+
+`null` when the server used canonical tool names directly. When a semantic adapter was
+supplied to the evaluator, it is an object such as:
+
+```json
+{
+  "manifest": "conformance/adapters/example-mcp.json",
+  "adapter": "bitwig-mcp-semantic-adapter/v0",
+  "server": "example-mcp",
+  "toolsMapped": 12,
+  "outputAdapters": ["get_session"],
+  "partialTools": ["read_clip"]
+}
+```
+
+The manifest lives in [`../../conformance/adapters/`](../../conformance/adapters/README.md) and
+is committed with the result record. Adapter mappings are semantic translation only; they do not
+alter fixture outcomes.
+
 ### `results.matrix`
 
 Optional but recommended for every conformance record. It is the granular, tool-level projection of the run against the canonical registry in [`../../conformance/tool-matrix.json`](../../conformance/tool-matrix.json); definitions and formulas are in [`../../conformance/tool-matrix.md`](../../conformance/tool-matrix.md#6-scoring).

@@ -1,0 +1,103 @@
+{
+  "adapter": "bitwig-mcp-semantic-adapter/v0",
+  "spec": "bitwig-mcp-core/v0",
+  "server": "drumsmcp",
+  "description": "DrumsMCP (drum-mcp) reference server: canonical core names plus the Drum Machine profile and DSP/async/matching extensions.",
+  "tools": {
+    "capabilities": "capabilities",
+    "server_status": "server_status",
+    "get_session": "get_session",
+    "transport": "transport",
+    "list_tracks": "list_tracks",
+    "list_scenes": "list_scenes",
+    "launch_clip": "launch_clip",
+    "launch_scene": "launch_scene",
+    "read_clip": "read_clip",
+    "write_clip": "write_clip",
+    "list_devices": "list_devices",
+    "set_device_param": "set_device_param",
+
+    "inspect_drum_kit": "inspect_drum_kit",
+    "set_drum_params": "set_drum_params",
+    "read_drum_pattern": "read_drum_pattern",
+    "write_drum_pattern": "write_drum_pattern",
+    "import_clip": "import_clip",
+    "delete_clip": "delete_clip",
+    "restore_snapshot": "restore_snapshot",
+    "list_snapshots": "list_snapshots",
+    "print_slot_to_arrangement": "print_slot_to_arrangement",
+    "assign_drum_machine": "assign_drum_machine",
+    "list_drum_kits": "list_drum_kits",
+    "load_drum_kit_preset": "load_drum_kit_preset",
+    "list_native_devices": "list_native_devices",
+    "insert_pad_device": "insert_pad_device",
+    "delete_pad_device": "delete_pad_device",
+    "load_sample_to_pad": "load_sample_to_pad",
+    "inspect_pad_params": "inspect_pad_params",
+    "set_pad_param": "set_pad_param",
+    "read_clip_notes": "read_clip_notes",
+    "adjust_drum_pattern": "adjust_drum_pattern",
+    "edit_clip_notes": "edit_clip_notes",
+    "clip_properties": "clip_properties",
+    "focus_drum_kit": "focus_drum_kit",
+    "get_pad_triggers": "get_pad_triggers",
+    "inspect_pad_bank": {
+      "tool": "inspect_drum_kit",
+      "args": {
+        "track_name": "track_name",
+        "track_index": "track_index"
+      },
+      "drop": ["start_key", "limit"],
+      "match": "partial"
+    },
+    "select_pad_bank": {
+      "tool": "scroll_drum_pad_bank",
+      "args": {
+        "start_key": "pad_key",
+        "track_name": "track_name",
+        "track_index": "track_index"
+      },
+      "match": "partial"
+    },
+    "clear_pad_mutes": {
+      "tool": "set_drum_params",
+      "args": {
+        "track_name": "track_name",
+        "track_index": "track_index"
+      },
+      "fixed": {"clear_pad_mutes": true},
+      "match": "partial"
+    },
+    "clear_pad_solos": {
+      "tool": "set_drum_params",
+      "args": {
+        "track_name": "track_name",
+        "track_index": "track_index"
+      },
+      "fixed": {"clear_pad_solos": true},
+      "match": "partial"
+    },
+
+    "dsp_status": "dsp_status",
+    "extract_drum_pattern": "extract_drum_pattern",
+    "push_drum_pattern_to_bitwig": "push_drum_pattern_to_bitwig",
+    "analyze_audio": "analyze_audio",
+    "compare_tracks": "compare_tracks",
+    "match_audio": "match_audio",
+    "search_samples": "search_samples",
+    "analyze_beat_wave": "analyze_beat_wave",
+    "synthesize_beat_wave": "synthesize_beat_wave",
+    "start_job": "start_job",
+    "get_job_status": "get_job_status",
+    "list_audio_files": "list_audio_files",
+    "get_project": "get_project",
+    "get_view_context": "get_view_context",
+    "set_view_context": "set_view_context",
+    "get_panels": "get_panels",
+    "set_panels": "set_panels"
+  },
+  "notes": [
+    "scroll_drum_pad_bank implements absolute bank targeting, so it is mapped partially to select_pad_bank (start_key -> pad_key); delta scrolling (scroll_pad_bank) is not implemented.",
+    "clear_pad_mutes/clear_pad_solos are flags on set_drum_params instead of separate tools."
+  ]
+}

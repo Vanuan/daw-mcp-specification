@@ -1,0 +1,122 @@
+{
+  "adapter": "bitwig-mcp-semantic-adapter/v0",
+  "spec": "bitwig-mcp-core/v0",
+  "server": "bitwig-core-mcp",
+  "description": "bitwig-core-mcp reference server: canonical core + track-edit, with reference-server aliases for arrangement/device/system extensions.",
+  "tools": {
+    "capabilities": "capabilities",
+    "server_status": "server_status",
+    "get_session": "get_session",
+    "transport": "transport",
+    "list_tracks": "list_tracks",
+    "list_scenes": "list_scenes",
+    "launch_clip": "launch_clip",
+    "launch_scene": "launch_scene",
+    "read_clip": "read_clip",
+    "write_clip": "write_clip",
+    "list_devices": "list_devices",
+    "set_device_param": "set_device_param",
+    "create_track": "create_track",
+    "duplicate_track": "duplicate_track",
+    "remove_track": "remove_track",
+    "set_track_state": "set_track_state",
+
+    "get_project": "get_project",
+    "list_project_audio_references": "list_project_audio_references",
+    "mixer_get_track": "mixer_get_track",
+    "mixer_set_track": {
+      "tool": "set_track_state",
+      "match": "partial"
+    },
+    "mixer_track_tree": "mixer_track_tree",
+    "mixer_group_tracks": "mixer_group_tracks",
+    "mixer_ungroup_tracks": "mixer_ungroup_tracks",
+    "mixer_move_track": "mixer_move_track",
+    "mixer_track_properties_set": {
+      "tool": "rename_track",
+      "match": "partial"
+    },
+    "actions_list": "actions_list",
+    "actions_invoke": "actions_invoke",
+    "markers_list": "markers_list",
+    "markers_insert": "markers_insert",
+    "markers_set": "markers_set",
+    "markers_delete": "markers_delete",
+    "arranger_list": {
+      "tool": "list_arranger_clips",
+      "match": "partial"
+    },
+    "clips_get": {
+      "tool": "inspect_clip_container",
+      "match": "partial"
+    },
+    "clips_set": {
+      "tool": "edit_clip_container",
+      "match": "partial"
+    },
+    "clips_fades_set": {
+      "tool": "edit_audio_event_mix_and_fades",
+      "match": "partial"
+    },
+    "clips_stretch": {
+      "tool": "set_audio_stretch_and_tempo",
+      "match": "partial"
+    },
+    "clips_analyze_lengths": "analyze_clip_lengths",
+    "clips_trim_to_audio": "trim_arranger_clip_to_audio",
+    "devices_list": {
+      "tool": "list_devices",
+      "match": "partial"
+    },
+    "devices_delete": "devices_delete",
+    "devices_set_param": {
+      "tool": "set_device_param",
+      "match": "partial"
+    },
+    "devices_layer_list": "devices_layer_list",
+    "devices_layer_add": "devices_layer_add",
+    "devices_layer_set": "devices_layer_set",
+    "devices_layer_device_insert": "devices_layer_device_insert",
+    "devices_layer_param_get": "devices_layer_param_get",
+    "devices_layer_param_set": "devices_layer_param_set",
+    "devices_layer_automation_set": "devices_layer_automation_set",
+    "polymer_voicing_get": {
+      "tool": "get_device_voicing",
+      "match": "partial"
+    },
+    "polymer_voicing_set": {
+      "tool": "set_device_voicing",
+      "match": "partial"
+    },
+    "polymer_modulation_get": {
+      "tool": "inspect_device_modulation",
+      "match": "partial"
+    },
+    "polymer_modulation_set": {
+      "tool": "assign_device_modulation",
+      "match": "partial"
+    },
+    "polygrid_inspect": "polygrid_inspect",
+    "polygrid_build_patch": "polygrid_build_patch",
+    "polygrid_add_module": "polygrid_add_module",
+    "polygrid_move_module": "polygrid_move_module",
+    "polygrid_connect": "polygrid_connect",
+    "polygrid_disconnect": "polygrid_disconnect",
+    "polygrid_set_param": "polygrid_set_param",
+    "polygrid_set_curve": "polygrid_set_curve",
+    "polygrid_set_setting": "polygrid_set_setting",
+    "capture_audio_range": {
+      "tool": "render_audio_to_wav",
+      "match": "partial"
+    },
+    "get_view_context": "get_view_context",
+    "set_view_context": "set_view_context",
+    "get_panels": "get_panels",
+    "set_panels": "set_panels"
+  },
+  "notes": [
+    "set_track_state is the reference implementation of core track-edit and a partial equivalent of mixer_set_track.",
+    "list_group_children is a server-specific helper for mixer_track_tree and is intentionally not mapped.",
+    "inspect_comp_regions/comp_* tools are implemented by bitwig-core-mcp but not yet canonized in the conformance registry."
+  ]
+}
